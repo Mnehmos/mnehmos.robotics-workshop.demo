@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mnehmos-robotics-workshop-demo"
+version = "0.1.0"
+description = "A physically verified six-wrench cleanup demonstration in MuJoCo."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "mujoco==3.13.0",
+  "numpy==2.5.3",
+  "glfw==2.10.2",
+  "pillow==12.3.0",
+]
+
+[project.optional-dependencies]
+video = ["imageio==2.37.4", "imageio-ffmpeg==0.6.0"]
+dev = ["pytest==9.1.1", "ruff==0.16.7"]
+
+[project.scripts]
+workshop-demo = "workshop.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/workshop"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"sim" = "workshop/_assets/sim"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["scenario: complete physical cleanup scenarios"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]

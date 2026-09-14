@@ -1,0 +1,1503 @@
+<mujoco model="Mnehmos | Expanded workshop">
+  <compiler angle="radian" autolimits="true" meshdir="../robots/panda/assets" />
+  <option timestep="0.002" gravity="0 0 -9.81" iterations="60" cone="elliptic" integrator="implicitfast" />
+  <size njmax="6000" nconmax="2000" />
+  <visual>
+    <global offwidth="1600" offheight="1000" azimuth="135" elevation="-40" />
+    <quality shadowsize="4096" offsamples="4" />
+    <headlight ambient="0.35 0.38 0.42" diffuse="0.55 0.55 0.55" specular="0.3 0.3 0.3" />
+    <rgba haze="0.055 0.075 0.095 1" />
+  </visual>
+  <statistic center="0.40 0.02 0.16" extent="1.9" />
+  <default>
+    <default class="panda">
+      <material specular="0.5" shininess="0.25" />
+      <joint armature="0.1" damping="1" axis="0 0 1" range="-2.8973 2.8973" />
+      <general dyntype="none" biastype="affine" ctrlrange="-2.8973 2.8973" forcerange="-87 87" />
+      <default class="finger">
+        <joint axis="0 1 0" type="slide" range="0 0.04" />
+      </default>
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" />
+      </default>
+      <default class="collision">
+        <geom type="mesh" group="3" />
+        <default class="fingertip_pad_collision_1">
+          <geom type="box" size="0.0085 0.004 0.0085" pos="0 0.0055 0.0445" />
+        </default>
+        <default class="fingertip_pad_collision_2">
+          <geom type="box" size="0.003 0.002 0.003" pos="0.0055 0.002 0.05" />
+        </default>
+        <default class="fingertip_pad_collision_3">
+          <geom type="box" size="0.003 0.002 0.003" pos="-0.0055 0.002 0.05" />
+        </default>
+        <default class="fingertip_pad_collision_4">
+          <geom type="box" size="0.003 0.002 0.0035" pos="0.0055 0.002 0.0395" />
+        </default>
+        <default class="fingertip_pad_collision_5">
+          <geom type="box" size="0.003 0.002 0.0035" pos="-0.0055 0.002 0.0395" />
+        </default>
+      </default>
+    </default>
+    <default class="a2_panda">
+      <material specular="0.5" shininess="0.25" />
+      <joint armature="0.1" damping="1" axis="0 0 1" range="-2.8973 2.8973" />
+      <general dyntype="none" biastype="affine" ctrlrange="-2.8973 2.8973" forcerange="-87 87" />
+      <default class="a2_finger">
+        <joint axis="0 1 0" type="slide" range="0 0.04" />
+      </default>
+      <default class="a2_visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" />
+      </default>
+      <default class="a2_collision">
+        <geom type="mesh" group="3" />
+        <default class="a2_fingertip_pad_collision_1">
+          <geom type="box" size="0.0085 0.004 0.0085" pos="0 0.0055 0.0445" />
+        </default>
+        <default class="a2_fingertip_pad_collision_2">
+          <geom type="box" size="0.003 0.002 0.003" pos="0.0055 0.002 0.05" />
+        </default>
+        <default class="a2_fingertip_pad_collision_3">
+          <geom type="box" size="0.003 0.002 0.003" pos="-0.0055 0.002 0.05" />
+        </default>
+        <default class="a2_fingertip_pad_collision_4">
+          <geom type="box" size="0.003 0.002 0.0035" pos="0.0055 0.002 0.0395" />
+        </default>
+        <default class="a2_fingertip_pad_collision_5">
+          <geom type="box" size="0.003 0.002 0.0035" pos="-0.0055 0.002 0.0395" />
+        </default>
+      </default>
+    </default>
+    <default class="tool">
+      <geom type="box" material="steel" friction="1.3 0.02 0.002" condim="4" solref="0.004 1" solimp="0.95 0.99 0.001" density="2200" />
+    </default>
+    <geom conaffinity="3" />
+  </default>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.10 0.14 0.18" rgb2="0.025 0.04 0.06" width="512" height="3072" />
+    <material name="bench_mat" rgba="0.14 0.19 0.23 1" specular="0.25" shininess="0.25" />
+    <material name="steel" rgba="0.68 0.75 0.80 1" specular="0.9" shininess="0.7" />
+    <material name="rack_mat" rgba="0.07 0.105 0.135 1" specular="0.3" shininess="0.2" />
+    <material name="wall_mat" rgba="0.16 0.20 0.24 1" specular="0.2" />
+    <material class="panda" name="white" rgba="1 1 1 1" />
+    <material class="panda" name="off_white" rgba="0.901961 0.921569 0.929412 1" />
+    <material class="panda" name="black" rgba="0.25 0.25 0.25 1" />
+    <material class="panda" name="green" rgba="0 1 0 1" />
+    <material class="panda" name="light_blue" rgba="0.039216 0.541176 0.780392 1" />
+    <mesh name="link0_c" file="link0.stl" />
+    <mesh name="link1_c" file="link1.stl" />
+    <mesh name="link2_c" file="link2.stl" />
+    <mesh name="link3_c" file="link3.stl" />
+    <mesh name="link4_c" file="link4.stl" />
+    <mesh name="link5_c0" file="link5_collision_0.obj" />
+    <mesh name="link5_c1" file="link5_collision_1.obj" />
+    <mesh name="link5_c2" file="link5_collision_2.obj" />
+    <mesh name="link6_c" file="link6.stl" />
+    <mesh name="link7_c" file="link7.stl" />
+    <mesh name="hand_c" file="hand.stl" />
+    <mesh file="link0_0.obj" />
+    <mesh file="link0_1.obj" />
+    <mesh file="link0_2.obj" />
+    <mesh file="link0_3.obj" />
+    <mesh file="link0_4.obj" />
+    <mesh file="link0_5.obj" />
+    <mesh file="link0_7.obj" />
+    <mesh file="link0_8.obj" />
+    <mesh file="link0_9.obj" />
+    <mesh file="link0_10.obj" />
+    <mesh file="link0_11.obj" />
+    <mesh file="link1.obj" />
+    <mesh file="link2.obj" />
+    <mesh file="link3_0.obj" />
+    <mesh file="link3_1.obj" />
+    <mesh file="link3_2.obj" />
+    <mesh file="link3_3.obj" />
+    <mesh file="link4_0.obj" />
+    <mesh file="link4_1.obj" />
+    <mesh file="link4_2.obj" />
+    <mesh file="link4_3.obj" />
+    <mesh file="link5_0.obj" />
+    <mesh file="link5_1.obj" />
+    <mesh file="link5_2.obj" />
+    <mesh file="link6_0.obj" />
+    <mesh file="link6_1.obj" />
+    <mesh file="link6_2.obj" />
+    <mesh file="link6_3.obj" />
+    <mesh file="link6_4.obj" />
+    <mesh file="link6_5.obj" />
+    <mesh file="link6_6.obj" />
+    <mesh file="link6_7.obj" />
+    <mesh file="link6_8.obj" />
+    <mesh file="link6_9.obj" />
+    <mesh file="link6_10.obj" />
+    <mesh file="link6_11.obj" />
+    <mesh file="link6_12.obj" />
+    <mesh file="link6_13.obj" />
+    <mesh file="link6_14.obj" />
+    <mesh file="link6_15.obj" />
+    <mesh file="link6_16.obj" />
+    <mesh file="link7_0.obj" />
+    <mesh file="link7_1.obj" />
+    <mesh file="link7_2.obj" />
+    <mesh file="link7_3.obj" />
+    <mesh file="link7_4.obj" />
+    <mesh file="link7_5.obj" />
+    <mesh file="link7_6.obj" />
+    <mesh file="link7_7.obj" />
+    <mesh file="hand_0.obj" />
+    <mesh file="hand_1.obj" />
+    <mesh file="hand_2.obj" />
+    <mesh file="hand_3.obj" />
+    <mesh file="hand_4.obj" />
+    <mesh file="finger_0.obj" />
+    <mesh file="finger_1.obj" />
+    <material class="a2_panda" name="a2_white" rgba="1 1 1 1" />
+    <material class="a2_panda" name="a2_off_white" rgba="0.901961 0.921569 0.929412 1" />
+    <material class="a2_panda" name="a2_black" rgba="0.25 0.25 0.25 1" />
+    <material class="a2_panda" name="a2_green" rgba="0 1 0 1" />
+    <material class="a2_panda" name="a2_light_blue" rgba="0.039216 0.541176 0.780392 1" />
+    <mesh name="a2_link0_c" file="link0.stl" />
+    <mesh name="a2_link1_c" file="link1.stl" />
+    <mesh name="a2_link2_c" file="link2.stl" />
+    <mesh name="a2_link3_c" file="link3.stl" />
+    <mesh name="a2_link4_c" file="link4.stl" />
+    <mesh name="a2_link5_c0" file="link5_collision_0.obj" />
+    <mesh name="a2_link5_c1" file="link5_collision_1.obj" />
+    <mesh name="a2_link5_c2" file="link5_collision_2.obj" />
+    <mesh name="a2_link6_c" file="link6.stl" />
+    <mesh name="a2_link7_c" file="link7.stl" />
+    <mesh name="a2_hand_c" file="hand.stl" />
+    <mesh file="link0_0.obj" name="a2_link0_0" />
+    <mesh file="link0_1.obj" name="a2_link0_1" />
+    <mesh file="link0_2.obj" name="a2_link0_2" />
+    <mesh file="link0_3.obj" name="a2_link0_3" />
+    <mesh file="link0_4.obj" name="a2_link0_4" />
+    <mesh file="link0_5.obj" name="a2_link0_5" />
+    <mesh file="link0_7.obj" name="a2_link0_7" />
+    <mesh file="link0_8.obj" name="a2_link0_8" />
+    <mesh file="link0_9.obj" name="a2_link0_9" />
+    <mesh file="link0_10.obj" name="a2_link0_10" />
+    <mesh file="link0_11.obj" name="a2_link0_11" />
+    <mesh file="link1.obj" name="a2_link1" />
+    <mesh file="link2.obj" name="a2_link2" />
+    <mesh file="link3_0.obj" name="a2_link3_0" />
+    <mesh file="link3_1.obj" name="a2_link3_1" />
+    <mesh file="link3_2.obj" name="a2_link3_2" />
+    <mesh file="link3_3.obj" name="a2_link3_3" />
+    <mesh file="link4_0.obj" name="a2_link4_0" />
+    <mesh file="link4_1.obj" name="a2_link4_1" />
+    <mesh file="link4_2.obj" name="a2_link4_2" />
+    <mesh file="link4_3.obj" name="a2_link4_3" />
+    <mesh file="link5_0.obj" name="a2_link5_0" />
+    <mesh file="link5_1.obj" name="a2_link5_1" />
+    <mesh file="link5_2.obj" name="a2_link5_2" />
+    <mesh file="link6_0.obj" name="a2_link6_0" />
+    <mesh file="link6_1.obj" name="a2_link6_1" />
+    <mesh file="link6_2.obj" name="a2_link6_2" />
+    <mesh file="link6_3.obj" name="a2_link6_3" />
+    <mesh file="link6_4.obj" name="a2_link6_4" />
+    <mesh file="link6_5.obj" name="a2_link6_5" />
+    <mesh file="link6_6.obj" name="a2_link6_6" />
+    <mesh file="link6_7.obj" name="a2_link6_7" />
+    <mesh file="link6_8.obj" name="a2_link6_8" />
+    <mesh file="link6_9.obj" name="a2_link6_9" />
+    <mesh file="link6_10.obj" name="a2_link6_10" />
+    <mesh file="link6_11.obj" name="a2_link6_11" />
+    <mesh file="link6_12.obj" name="a2_link6_12" />
+    <mesh file="link6_13.obj" name="a2_link6_13" />
+    <mesh file="link6_14.obj" name="a2_link6_14" />
+    <mesh file="link6_15.obj" name="a2_link6_15" />
+    <mesh file="link6_16.obj" name="a2_link6_16" />
+    <mesh file="link7_0.obj" name="a2_link7_0" />
+    <mesh file="link7_1.obj" name="a2_link7_1" />
+    <mesh file="link7_2.obj" name="a2_link7_2" />
+    <mesh file="link7_3.obj" name="a2_link7_3" />
+    <mesh file="link7_4.obj" name="a2_link7_4" />
+    <mesh file="link7_5.obj" name="a2_link7_5" />
+    <mesh file="link7_6.obj" name="a2_link7_6" />
+    <mesh file="link7_7.obj" name="a2_link7_7" />
+    <mesh file="hand_0.obj" name="a2_hand_0" />
+    <mesh file="hand_1.obj" name="a2_hand_1" />
+    <mesh file="hand_2.obj" name="a2_hand_2" />
+    <mesh file="hand_3.obj" name="a2_hand_3" />
+    <mesh file="hand_4.obj" name="a2_hand_4" />
+    <mesh file="finger_0.obj" name="a2_finger_0" />
+    <mesh file="finger_1.obj" name="a2_finger_1" />
+    <material name="accent_wrench_m8" rgba="0.25 0.78 0.72 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m8" type="2d" file="../assets/label_wrench_m8.png" />
+    <material name="label_material_wrench_m8" texture="label_texture_wrench_m8" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m9" rgba="0.31 0.65 0.92 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m9" type="2d" file="../assets/label_wrench_m9.png" />
+    <material name="label_material_wrench_m9" texture="label_texture_wrench_m9" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m10" rgba="0.69 0.53 0.87 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m10" type="2d" file="../assets/label_wrench_m10.png" />
+    <material name="label_material_wrench_m10" texture="label_texture_wrench_m10" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m11" rgba="0.94 0.65 0.32 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m11" type="2d" file="../assets/label_wrench_m11.png" />
+    <material name="label_material_wrench_m11" texture="label_texture_wrench_m11" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m12" rgba="0.91 0.43 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m12" type="2d" file="../assets/label_wrench_m12.png" />
+    <material name="label_material_wrench_m12" texture="label_texture_wrench_m12" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m13" rgba="0.75 0.8 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m13" type="2d" file="../assets/label_wrench_m13.png" />
+    <material name="label_material_wrench_m13" texture="label_texture_wrench_m13" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m14" rgba="0.25 0.78 0.72 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m14" type="2d" file="../assets/label_wrench_m14.png" />
+    <material name="label_material_wrench_m14" texture="label_texture_wrench_m14" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m15" rgba="0.31 0.65 0.92 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m15" type="2d" file="../assets/label_wrench_m15.png" />
+    <material name="label_material_wrench_m15" texture="label_texture_wrench_m15" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m16" rgba="0.69 0.53 0.87 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m16" type="2d" file="../assets/label_wrench_m16.png" />
+    <material name="label_material_wrench_m16" texture="label_texture_wrench_m16" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m17" rgba="0.94 0.65 0.32 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m17" type="2d" file="../assets/label_wrench_m17.png" />
+    <material name="label_material_wrench_m17" texture="label_texture_wrench_m17" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m18" rgba="0.91 0.43 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m18" type="2d" file="../assets/label_wrench_m18.png" />
+    <material name="label_material_wrench_m18" texture="label_texture_wrench_m18" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_m19" rgba="0.75 0.8 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_m19" type="2d" file="../assets/label_wrench_m19.png" />
+    <material name="label_material_wrench_m19" texture="label_texture_wrench_m19" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_quarter" rgba="0.25 0.78 0.72 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_quarter" type="2d" file="../assets/label_wrench_sae_quarter.png" />
+    <material name="label_material_wrench_sae_quarter" texture="label_texture_wrench_sae_quarter" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_five_sixteenths" rgba="0.31 0.65 0.92 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_five_sixteenths" type="2d" file="../assets/label_wrench_sae_five_sixteenths.png" />
+    <material name="label_material_wrench_sae_five_sixteenths" texture="label_texture_wrench_sae_five_sixteenths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_three_eighths" rgba="0.69 0.53 0.87 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_three_eighths" type="2d" file="../assets/label_wrench_sae_three_eighths.png" />
+    <material name="label_material_wrench_sae_three_eighths" texture="label_texture_wrench_sae_three_eighths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_seven_sixteenths" rgba="0.94 0.65 0.32 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_seven_sixteenths" type="2d" file="../assets/label_wrench_sae_seven_sixteenths.png" />
+    <material name="label_material_wrench_sae_seven_sixteenths" texture="label_texture_wrench_sae_seven_sixteenths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_half" rgba="0.91 0.43 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_half" type="2d" file="../assets/label_wrench_sae_half.png" />
+    <material name="label_material_wrench_sae_half" texture="label_texture_wrench_sae_half" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_nine_sixteenths" rgba="0.75 0.8 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_nine_sixteenths" type="2d" file="../assets/label_wrench_sae_nine_sixteenths.png" />
+    <material name="label_material_wrench_sae_nine_sixteenths" texture="label_texture_wrench_sae_nine_sixteenths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_five_eighths" rgba="0.25 0.78 0.72 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_five_eighths" type="2d" file="../assets/label_wrench_sae_five_eighths.png" />
+    <material name="label_material_wrench_sae_five_eighths" texture="label_texture_wrench_sae_five_eighths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_eleven_sixteenths" rgba="0.31 0.65 0.92 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_eleven_sixteenths" type="2d" file="../assets/label_wrench_sae_eleven_sixteenths.png" />
+    <material name="label_material_wrench_sae_eleven_sixteenths" texture="label_texture_wrench_sae_eleven_sixteenths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_wrench_sae_three_quarters" rgba="0.69 0.53 0.87 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_wrench_sae_three_quarters" type="2d" file="../assets/label_wrench_sae_three_quarters.png" />
+    <material name="label_material_wrench_sae_three_quarters" texture="label_texture_wrench_sae_three_quarters" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_m8" rgba="0.94 0.65 0.32 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_m8" type="2d" file="../assets/label_socket_m8.png" />
+    <material name="label_material_socket_m8" texture="label_texture_socket_m8" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_m10" rgba="0.91 0.43 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_m10" type="2d" file="../assets/label_socket_m10.png" />
+    <material name="label_material_socket_m10" texture="label_texture_socket_m10" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_m11" rgba="0.75 0.8 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_m11" type="2d" file="../assets/label_socket_m11.png" />
+    <material name="label_material_socket_m11" texture="label_texture_socket_m11" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_m13" rgba="0.25 0.78 0.72 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_m13" type="2d" file="../assets/label_socket_m13.png" />
+    <material name="label_material_socket_m13" texture="label_texture_socket_m13" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_m14" rgba="0.31 0.65 0.92 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_m14" type="2d" file="../assets/label_socket_m14.png" />
+    <material name="label_material_socket_m14" texture="label_texture_socket_m14" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_m17" rgba="0.69 0.53 0.87 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_m17" type="2d" file="../assets/label_socket_m17.png" />
+    <material name="label_material_socket_m17" texture="label_texture_socket_m17" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_sae_quarter" rgba="0.94 0.65 0.32 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_sae_quarter" type="2d" file="../assets/label_socket_sae_quarter.png" />
+    <material name="label_material_socket_sae_quarter" texture="label_texture_socket_sae_quarter" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_sae_five_sixteenths" rgba="0.91 0.43 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_sae_five_sixteenths" type="2d" file="../assets/label_socket_sae_five_sixteenths.png" />
+    <material name="label_material_socket_sae_five_sixteenths" texture="label_texture_socket_sae_five_sixteenths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_sae_three_eighths" rgba="0.75 0.8 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_sae_three_eighths" type="2d" file="../assets/label_socket_sae_three_eighths.png" />
+    <material name="label_material_socket_sae_three_eighths" texture="label_texture_socket_sae_three_eighths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_sae_seven_sixteenths" rgba="0.25 0.78 0.72 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_sae_seven_sixteenths" type="2d" file="../assets/label_socket_sae_seven_sixteenths.png" />
+    <material name="label_material_socket_sae_seven_sixteenths" texture="label_texture_socket_sae_seven_sixteenths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_sae_half" rgba="0.31 0.65 0.92 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_sae_half" type="2d" file="../assets/label_socket_sae_half.png" />
+    <material name="label_material_socket_sae_half" texture="label_texture_socket_sae_half" texrepeat="1 1" texuniform="false" />
+    <material name="accent_socket_sae_nine_sixteenths" rgba="0.69 0.53 0.87 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_socket_sae_nine_sixteenths" type="2d" file="../assets/label_socket_sae_nine_sixteenths.png" />
+    <material name="label_material_socket_sae_nine_sixteenths" texture="label_texture_socket_sae_nine_sixteenths" texrepeat="1 1" texuniform="false" />
+    <material name="accent_level_230" rgba="0.94 0.65 0.32 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_level_230" type="2d" file="../assets/label_level_230.png" />
+    <material name="label_material_level_230" texture="label_texture_level_230" texrepeat="1 1" texuniform="false" />
+    <material name="accent_level_300" rgba="0.91 0.43 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_level_300" type="2d" file="../assets/label_level_300.png" />
+    <material name="label_material_level_300" texture="label_texture_level_300" texrepeat="1 1" texuniform="false" />
+    <material name="accent_pry_bar_200" rgba="0.75 0.8 0.4 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_pry_bar_200" type="2d" file="../assets/label_pry_bar_200.png" />
+    <material name="label_material_pry_bar_200" texture="label_texture_pry_bar_200" texrepeat="1 1" texuniform="false" />
+    <material name="accent_pry_bar_260" rgba="0.25 0.78 0.72 1.0" specular="0.45" shininess="0.3" />
+    <texture name="label_texture_pry_bar_260" type="2d" file="../assets/label_pry_bar_260.png" />
+    <material name="label_material_pry_bar_260" texture="label_texture_pry_bar_260" texrepeat="1 1" texuniform="false" />
+  </asset>
+  <worldbody>
+    <light name="top" pos="0.5 -0.6 1.8" mode="trackcom" diffuse="0.85 0.88 0.92" castshadow="true" />
+    <light pos="0.8 0.8 1.3" dir="-0.4 -0.5 -1" diffuse="0.45 0.55 0.7" castshadow="false" />
+    <body name="link0" childclass="panda" gravcomp="1">
+      <inertial mass="0.629769" pos="-0.041018 -0.00014 0.049974" fullinertia="0.00315 0.00388 0.004285 8.2904e-7 0.00015 8.2299e-6" />
+      <geom mesh="link0_0" material="off_white" class="visual" />
+      <geom mesh="link0_1" material="black" class="visual" />
+      <geom mesh="link0_2" material="off_white" class="visual" />
+      <geom mesh="link0_3" material="black" class="visual" />
+      <geom mesh="link0_4" material="off_white" class="visual" />
+      <geom mesh="link0_5" material="black" class="visual" />
+      <geom mesh="link0_7" material="white" class="visual" />
+      <geom mesh="link0_8" material="white" class="visual" />
+      <geom mesh="link0_9" material="black" class="visual" />
+      <geom mesh="link0_10" material="off_white" class="visual" />
+      <geom mesh="link0_11" material="white" class="visual" />
+      <geom mesh="link0_c" class="collision" />
+      <body name="link1" pos="0 0 0.333" gravcomp="1">
+        <inertial mass="4.970684" pos="0.003875 0.002081 -0.04762" fullinertia="0.70337 0.70661 0.0091170 -0.00013900 0.0067720 0.019169" />
+        <joint name="joint1" />
+        <geom material="white" mesh="link1" class="visual" />
+        <geom mesh="link1_c" class="collision" />
+        <body name="link2" quat="1 -1 0 0" gravcomp="1">
+          <inertial mass="0.646926" pos="-0.003141 -0.02872 0.003495" fullinertia="0.0079620 2.8110e-2 2.5995e-2 -3.925e-3 1.0254e-2 7.04e-4" />
+          <joint name="joint2" range="-1.7628 1.7628" />
+          <geom material="white" mesh="link2" class="visual" />
+          <geom mesh="link2_c" class="collision" />
+          <body name="link3" pos="0 -0.316 0" quat="1 1 0 0" gravcomp="1">
+            <joint name="joint3" />
+            <inertial mass="3.228604" pos="2.7518e-2 3.9252e-2 -6.6502e-2" fullinertia="3.7242e-2 3.6155e-2 1.083e-2 -4.761e-3 -1.1396e-2 -1.2805e-2" />
+            <geom mesh="link3_0" material="white" class="visual" />
+            <geom mesh="link3_1" material="white" class="visual" />
+            <geom mesh="link3_2" material="white" class="visual" />
+            <geom mesh="link3_3" material="black" class="visual" />
+            <geom mesh="link3_c" class="collision" />
+            <body name="link4" pos="0.0825 0 0" quat="1 1 0 0" gravcomp="1">
+              <inertial mass="3.587895" pos="-5.317e-2 1.04419e-1 2.7454e-2" fullinertia="2.5853e-2 1.9552e-2 2.8323e-2 7.796e-3 -1.332e-3 8.641e-3" />
+              <joint name="joint4" range="-3.0718 -0.0698" />
+              <geom mesh="link4_0" material="white" class="visual" />
+              <geom mesh="link4_1" material="white" class="visual" />
+              <geom mesh="link4_2" material="black" class="visual" />
+              <geom mesh="link4_3" material="white" class="visual" />
+              <geom mesh="link4_c" class="collision" />
+              <body name="link5" pos="-0.0825 0.384 0" quat="1 -1 0 0" gravcomp="1">
+                <inertial mass="1.225946" pos="-1.1953e-2 4.1065e-2 -3.8437e-2" fullinertia="3.5549e-2 2.9474e-2 8.627e-3 -2.117e-3 -4.037e-3 2.29e-4" />
+                <joint name="joint5" />
+                <geom mesh="link5_0" material="black" class="visual" />
+                <geom mesh="link5_1" material="white" class="visual" />
+                <geom mesh="link5_2" material="white" class="visual" />
+                <geom mesh="link5_c0" class="collision" />
+                <geom mesh="link5_c1" class="collision" />
+                <geom mesh="link5_c2" class="collision" />
+                <body name="link6" quat="1 1 0 0" gravcomp="1">
+                  <inertial mass="1.666555" pos="6.0149e-2 -1.4117e-2 -1.0517e-2" fullinertia="1.964e-3 4.354e-3 5.433e-3 1.09e-4 -1.158e-3 3.41e-4" />
+                  <joint name="joint6" range="-0.0175 3.7525" />
+                  <geom mesh="link6_0" material="off_white" class="visual" />
+                  <geom mesh="link6_1" material="white" class="visual" />
+                  <geom mesh="link6_2" material="black" class="visual" />
+                  <geom mesh="link6_3" material="white" class="visual" />
+                  <geom mesh="link6_4" material="white" class="visual" />
+                  <geom mesh="link6_5" material="white" class="visual" />
+                  <geom mesh="link6_6" material="white" class="visual" />
+                  <geom mesh="link6_7" material="light_blue" class="visual" />
+                  <geom mesh="link6_8" material="light_blue" class="visual" />
+                  <geom mesh="link6_9" material="black" class="visual" />
+                  <geom mesh="link6_10" material="black" class="visual" />
+                  <geom mesh="link6_11" material="white" class="visual" />
+                  <geom mesh="link6_12" material="green" class="visual" />
+                  <geom mesh="link6_13" material="white" class="visual" />
+                  <geom mesh="link6_14" material="black" class="visual" />
+                  <geom mesh="link6_15" material="black" class="visual" />
+                  <geom mesh="link6_16" material="white" class="visual" />
+                  <geom mesh="link6_c" class="collision" />
+                  <body name="link7" pos="0.088 0 0" quat="1 1 0 0" gravcomp="1">
+                    <inertial mass="7.35522e-01" pos="1.0517e-2 -4.252e-3 6.1597e-2" fullinertia="1.2516e-2 1.0027e-2 4.815e-3 -4.28e-4 -1.196e-3 -7.41e-4" />
+                    <joint name="joint7" />
+                    <geom mesh="link7_0" material="white" class="visual" />
+                    <geom mesh="link7_1" material="black" class="visual" />
+                    <geom mesh="link7_2" material="black" class="visual" />
+                    <geom mesh="link7_3" material="black" class="visual" />
+                    <geom mesh="link7_4" material="black" class="visual" />
+                    <geom mesh="link7_5" material="black" class="visual" />
+                    <geom mesh="link7_6" material="black" class="visual" />
+                    <geom mesh="link7_7" material="white" class="visual" />
+                    <geom mesh="link7_c" class="collision" />
+                    <body name="hand" pos="0 0 0.107" quat="0.9238795 0 0 -0.3826834" gravcomp="1">
+                      <inertial mass="0.73" pos="-0.01 0 0.03" diaginertia="0.001 0.0025 0.0017" />
+                      <geom mesh="hand_0" material="off_white" class="visual" />
+                      <geom mesh="hand_1" material="black" class="visual" />
+                      <geom mesh="hand_2" material="black" class="visual" />
+                      <geom mesh="hand_3" material="white" class="visual" />
+                      <geom mesh="hand_4" material="off_white" class="visual" />
+                      <geom mesh="hand_c" class="collision" />
+                      <body name="left_finger" pos="0 0 0.0584" gravcomp="1">
+                        <inertial mass="0.015" pos="0 0 0" diaginertia="2.375e-6 2.375e-6 7.5e-7" />
+                        <joint name="finger_joint1" class="finger" />
+                        <geom mesh="finger_0" material="off_white" class="visual" />
+                        <geom mesh="finger_1" material="black" class="visual" />
+                        <geom mesh="finger_0" class="collision" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_1" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_2" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_3" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_4" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_5" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                      </body>
+                      <body name="right_finger" pos="0 0 0.0584" quat="0 0 0 1" gravcomp="1">
+                        <inertial mass="0.015" pos="0 0 0" diaginertia="2.375e-6 2.375e-6 7.5e-7" />
+                        <joint name="finger_joint2" class="finger" />
+                        <geom mesh="finger_0" material="off_white" class="visual" />
+                        <geom mesh="finger_1" material="black" class="visual" />
+                        <geom mesh="finger_0" class="collision" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_1" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_2" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_3" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_4" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                        <geom class="fingertip_pad_collision_5" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                      </body>
+                      <site name="grasp" pos="0 0 0.1029" size="0.003" rgba="0.3 1 0.7 0" group="4" />
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="arm2_pedestal" pos="1.44 0.0 -0.35">
+      <geom name="pedestal_column" type="box" pos="0 0 -0.10" size="0.07 0.07 0.12" material="rack_mat" />
+      <body name="arm2_carriage" pos="0 0 0">
+        <joint name="deploy_hinge" type="hinge" axis="0 1 0" range="0 1.570796" damping="2" armature="0.5" />
+        <geom name="deploy_axle" type="cylinder" pos="0.0 0.0 0.0" size="0.045 0.08" euler="1.5707963 0 0" material="rack_mat" contype="0" conaffinity="0" mass="0" />
+        <geom name="deploy_link" type="box" pos="0.0 0.0 0.175" size="0.05 0.05 0.175" euler="0 0 0" material="rack_mat" contype="0" conaffinity="0" mass="0" />
+        <geom name="deploy_base_plate" type="cylinder" pos="0.0 0.0 0.344" size="0.09 0.006" euler="0 0 0" material="rack_mat" contype="0" conaffinity="0" mass="0" />
+        <body name="a2_mount" pos="0.0 0.0 0.35">
+          <body name="a2_link0" childclass="a2_panda" gravcomp="1">
+            <inertial mass="0.629769" pos="-0.041018 -0.00014 0.049974" fullinertia="0.00315 0.00388 0.004285 8.2904e-7 0.00015 8.2299e-6" />
+            <geom mesh="a2_link0_0" material="a2_off_white" class="a2_visual" />
+            <geom mesh="a2_link0_1" material="a2_black" class="a2_visual" />
+            <geom mesh="a2_link0_2" material="a2_off_white" class="a2_visual" />
+            <geom mesh="a2_link0_3" material="a2_black" class="a2_visual" />
+            <geom mesh="a2_link0_4" material="a2_off_white" class="a2_visual" />
+            <geom mesh="a2_link0_5" material="a2_black" class="a2_visual" />
+            <geom mesh="a2_link0_7" material="a2_white" class="a2_visual" />
+            <geom mesh="a2_link0_8" material="a2_white" class="a2_visual" />
+            <geom mesh="a2_link0_9" material="a2_black" class="a2_visual" />
+            <geom mesh="a2_link0_10" material="a2_off_white" class="a2_visual" />
+            <geom mesh="a2_link0_11" material="a2_white" class="a2_visual" />
+            <geom mesh="a2_link0_c" class="a2_collision" />
+            <body name="a2_link1" pos="0 0 0.333" gravcomp="1">
+              <inertial mass="4.970684" pos="0.003875 0.002081 -0.04762" fullinertia="0.70337 0.70661 0.0091170 -0.00013900 0.0067720 0.019169" />
+              <joint name="a2_joint1" />
+              <geom material="a2_white" mesh="a2_link1" class="a2_visual" />
+              <geom mesh="a2_link1_c" class="a2_collision" />
+              <body name="a2_link2" quat="1 -1 0 0" gravcomp="1">
+                <inertial mass="0.646926" pos="-0.003141 -0.02872 0.003495" fullinertia="0.0079620 2.8110e-2 2.5995e-2 -3.925e-3 1.0254e-2 7.04e-4" />
+                <joint name="a2_joint2" range="-1.7628 1.7628" />
+                <geom material="a2_white" mesh="a2_link2" class="a2_visual" />
+                <geom mesh="a2_link2_c" class="a2_collision" />
+                <body name="a2_link3" pos="0 -0.316 0" quat="1 1 0 0" gravcomp="1">
+                  <joint name="a2_joint3" />
+                  <inertial mass="3.228604" pos="2.7518e-2 3.9252e-2 -6.6502e-2" fullinertia="3.7242e-2 3.6155e-2 1.083e-2 -4.761e-3 -1.1396e-2 -1.2805e-2" />
+                  <geom mesh="a2_link3_0" material="a2_white" class="a2_visual" />
+                  <geom mesh="a2_link3_1" material="a2_white" class="a2_visual" />
+                  <geom mesh="a2_link3_2" material="a2_white" class="a2_visual" />
+                  <geom mesh="a2_link3_3" material="a2_black" class="a2_visual" />
+                  <geom mesh="a2_link3_c" class="a2_collision" />
+                  <body name="a2_link4" pos="0.0825 0 0" quat="1 1 0 0" gravcomp="1">
+                    <inertial mass="3.587895" pos="-5.317e-2 1.04419e-1 2.7454e-2" fullinertia="2.5853e-2 1.9552e-2 2.8323e-2 7.796e-3 -1.332e-3 8.641e-3" />
+                    <joint name="a2_joint4" range="-3.0718 -0.0698" />
+                    <geom mesh="a2_link4_0" material="a2_white" class="a2_visual" />
+                    <geom mesh="a2_link4_1" material="a2_white" class="a2_visual" />
+                    <geom mesh="a2_link4_2" material="a2_black" class="a2_visual" />
+                    <geom mesh="a2_link4_3" material="a2_white" class="a2_visual" />
+                    <geom mesh="a2_link4_c" class="a2_collision" />
+                    <body name="a2_link5" pos="-0.0825 0.384 0" quat="1 -1 0 0" gravcomp="1">
+                      <inertial mass="1.225946" pos="-1.1953e-2 4.1065e-2 -3.8437e-2" fullinertia="3.5549e-2 2.9474e-2 8.627e-3 -2.117e-3 -4.037e-3 2.29e-4" />
+                      <joint name="a2_joint5" />
+                      <geom mesh="a2_link5_0" material="a2_black" class="a2_visual" />
+                      <geom mesh="a2_link5_1" material="a2_white" class="a2_visual" />
+                      <geom mesh="a2_link5_2" material="a2_white" class="a2_visual" />
+                      <geom mesh="a2_link5_c0" class="a2_collision" />
+                      <geom mesh="a2_link5_c1" class="a2_collision" />
+                      <geom mesh="a2_link5_c2" class="a2_collision" />
+                      <body name="a2_link6" quat="1 1 0 0" gravcomp="1">
+                        <inertial mass="1.666555" pos="6.0149e-2 -1.4117e-2 -1.0517e-2" fullinertia="1.964e-3 4.354e-3 5.433e-3 1.09e-4 -1.158e-3 3.41e-4" />
+                        <joint name="a2_joint6" range="-0.0175 3.7525" />
+                        <geom mesh="a2_link6_0" material="a2_off_white" class="a2_visual" />
+                        <geom mesh="a2_link6_1" material="a2_white" class="a2_visual" />
+                        <geom mesh="a2_link6_2" material="a2_black" class="a2_visual" />
+                        <geom mesh="a2_link6_3" material="a2_white" class="a2_visual" />
+                        <geom mesh="a2_link6_4" material="a2_white" class="a2_visual" />
+                        <geom mesh="a2_link6_5" material="a2_white" class="a2_visual" />
+                        <geom mesh="a2_link6_6" material="a2_white" class="a2_visual" />
+                        <geom mesh="a2_link6_7" material="a2_light_blue" class="a2_visual" />
+                        <geom mesh="a2_link6_8" material="a2_light_blue" class="a2_visual" />
+                        <geom mesh="a2_link6_9" material="a2_black" class="a2_visual" />
+                        <geom mesh="a2_link6_10" material="a2_black" class="a2_visual" />
+                        <geom mesh="a2_link6_11" material="a2_white" class="a2_visual" />
+                        <geom mesh="a2_link6_12" material="a2_green" class="a2_visual" />
+                        <geom mesh="a2_link6_13" material="a2_white" class="a2_visual" />
+                        <geom mesh="a2_link6_14" material="a2_black" class="a2_visual" />
+                        <geom mesh="a2_link6_15" material="a2_black" class="a2_visual" />
+                        <geom mesh="a2_link6_16" material="a2_white" class="a2_visual" />
+                        <geom mesh="a2_link6_c" class="a2_collision" />
+                        <body name="a2_link7" pos="0.088 0 0" quat="1 1 0 0" gravcomp="1">
+                          <inertial mass="7.35522e-01" pos="1.0517e-2 -4.252e-3 6.1597e-2" fullinertia="1.2516e-2 1.0027e-2 4.815e-3 -4.28e-4 -1.196e-3 -7.41e-4" />
+                          <joint name="a2_joint7" />
+                          <geom mesh="a2_link7_0" material="a2_white" class="a2_visual" />
+                          <geom mesh="a2_link7_1" material="a2_black" class="a2_visual" />
+                          <geom mesh="a2_link7_2" material="a2_black" class="a2_visual" />
+                          <geom mesh="a2_link7_3" material="a2_black" class="a2_visual" />
+                          <geom mesh="a2_link7_4" material="a2_black" class="a2_visual" />
+                          <geom mesh="a2_link7_5" material="a2_black" class="a2_visual" />
+                          <geom mesh="a2_link7_6" material="a2_black" class="a2_visual" />
+                          <geom mesh="a2_link7_7" material="a2_white" class="a2_visual" />
+                          <geom mesh="a2_link7_c" class="a2_collision" />
+                          <body name="a2_hand" pos="0 0 0.107" quat="0.9238795 0 0 -0.3826834" gravcomp="1">
+                            <inertial mass="0.73" pos="-0.01 0 0.03" diaginertia="0.001 0.0025 0.0017" />
+                            <geom mesh="a2_hand_0" material="a2_off_white" class="a2_visual" />
+                            <geom mesh="a2_hand_1" material="a2_black" class="a2_visual" />
+                            <geom mesh="a2_hand_2" material="a2_black" class="a2_visual" />
+                            <geom mesh="a2_hand_3" material="a2_white" class="a2_visual" />
+                            <geom mesh="a2_hand_4" material="a2_off_white" class="a2_visual" />
+                            <geom mesh="a2_hand_c" class="a2_collision" />
+                            <body name="a2_left_finger" pos="0 0 0.0584" gravcomp="1">
+                              <inertial mass="0.015" pos="0 0 0" diaginertia="2.375e-6 2.375e-6 7.5e-7" />
+                              <joint name="a2_finger_joint1" class="a2_finger" />
+                              <geom mesh="a2_finger_0" material="a2_off_white" class="a2_visual" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom mesh="a2_finger_1" material="a2_black" class="a2_visual" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom mesh="a2_finger_0" class="a2_collision" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_1" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_2" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_3" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_4" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_5" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                            </body>
+                            <body name="a2_right_finger" pos="0 0 0.0584" quat="0 0 0 1" gravcomp="1">
+                              <inertial mass="0.015" pos="0 0 0" diaginertia="2.375e-6 2.375e-6 7.5e-7" />
+                              <joint name="a2_finger_joint2" class="a2_finger" />
+                              <geom mesh="a2_finger_0" material="a2_off_white" class="a2_visual" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom mesh="a2_finger_1" material="a2_black" class="a2_visual" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom mesh="a2_finger_0" class="a2_collision" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_1" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_2" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_3" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_4" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                              <geom class="a2_fingertip_pad_collision_5" friction="1.8 0.06 0.003" condim="6" solref="0.004 1" solimp="0.95 0.99 0.001" />
+                            </body>
+                            <site name="a2_grasp" pos="0 0 0.1029" size="0.003" rgba="0.3 1 0.7 0" group="4" />
+                          </body>
+                        </body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="workbench">
+      <geom name="bench_top" type="box" pos="0.365 0.0 -0.035" size="0.915 0.66 0.035" material="bench_mat" friction="1.0 0.01 0.001" conaffinity="1" />
+      <geom name="bench_edge" type="box" pos="0.365 0.0 -0.08" size="0.905 0.65 0.012" rgba="0.05 0.075 0.10 1" conaffinity="1" />
+      <geom name="hardmount" type="cylinder" pos="0 0 0.005" size="0.095 0.005" rgba="0.06 0.085 0.11 1" conaffinity="1" />
+      <geom name="shelf_left" type="box" pos="1.43 -0.34 -0.035" size="0.15 0.18 0.035" material="bench_mat" friction="1.0 0.01 0.001" conaffinity="1" />
+      <geom name="shelf_left_edge" type="box" pos="1.43 -0.34 -0.08" size="0.14 0.17 0.012" rgba="0.05 0.075 0.10 1" conaffinity="1" />
+      <geom name="shelf_right" type="box" pos="1.43 0.34 -0.035" size="0.15 0.18 0.035" material="bench_mat" friction="1.0 0.01 0.001" conaffinity="1" />
+      <geom name="shelf_right_edge" type="box" pos="1.43 0.34 -0.08" size="0.14 0.17 0.012" rgba="0.05 0.075 0.10 1" conaffinity="1" />
+    </body>
+    <body name="wall">
+      <geom name="wall_panel" type="box" pos="0.25 -0.58 0.25" size="0.37 0.02 0.25" material="wall_mat" />
+      <geom name="peg_wall_m8" type="cylinder" pos="0.12 -0.53 0.2" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m8" type="plane" pos="0.12 -0.559 0.25" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m8" contype="0" conaffinity="0" />
+      <site name="wall_m8" pos="0.12 -0.53 0.138" type="box" size="0.02 0.02 0.079" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m9" type="cylinder" pos="0.12 -0.53 0.41999999999999993" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m9" type="plane" pos="0.12 -0.559 0.4699999999999999" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m9" contype="0" conaffinity="0" />
+      <site name="wall_m9" pos="0.12 -0.53 0.35624999999999996" type="box" size="0.02 0.02 0.08075" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m10" type="cylinder" pos="0.2 -0.53 0.2" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m10" type="plane" pos="0.2 -0.559 0.25" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m10" contype="0" conaffinity="0" />
+      <site name="wall_m10" pos="0.2 -0.53 0.1345" type="box" size="0.02 0.02 0.0825" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m11" type="cylinder" pos="0.2 -0.53 0.42000000000000004" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m11" type="plane" pos="0.2 -0.559 0.47000000000000003" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m11" contype="0" conaffinity="0" />
+      <site name="wall_m11" pos="0.2 -0.53 0.35275" type="box" size="0.02 0.02 0.08425" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m12" type="cylinder" pos="0.28 -0.53 0.2" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m12" type="plane" pos="0.28 -0.559 0.25" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m12" contype="0" conaffinity="0" />
+      <site name="wall_m12" pos="0.28 -0.53 0.131" type="box" size="0.02 0.02 0.08600000000000001" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m13" type="cylinder" pos="0.28 -0.53 0.42" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m13" type="plane" pos="0.28 -0.559 0.47" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m13" contype="0" conaffinity="0" />
+      <site name="wall_m13" pos="0.28 -0.53 0.34925" type="box" size="0.02 0.02 0.08775" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m14" type="cylinder" pos="0.36 -0.53 0.2" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m14" type="plane" pos="0.36 -0.559 0.25" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m14" contype="0" conaffinity="0" />
+      <site name="wall_m14" pos="0.36 -0.53 0.1275" type="box" size="0.02 0.02 0.0895" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m15" type="cylinder" pos="0.36 -0.53 0.42" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m15" type="plane" pos="0.36 -0.559 0.47" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m15" contype="0" conaffinity="0" />
+      <site name="wall_m15" pos="0.36 -0.53 0.34575" type="box" size="0.02 0.02 0.09125" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m16" type="cylinder" pos="0.44 -0.53 0.2" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m16" type="plane" pos="0.44 -0.559 0.25" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m16" contype="0" conaffinity="0" />
+      <site name="wall_m16" pos="0.44 -0.53 0.12400000000000001" type="box" size="0.02 0.02 0.093" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m17" type="cylinder" pos="0.44 -0.53 0.42" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m17" type="plane" pos="0.44 -0.559 0.47" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m17" contype="0" conaffinity="0" />
+      <site name="wall_m17" pos="0.44 -0.53 0.34225" type="box" size="0.02 0.02 0.09475" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m18" type="cylinder" pos="0.52 -0.53 0.2" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m18" type="plane" pos="0.52 -0.559 0.25" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m18" contype="0" conaffinity="0" />
+      <site name="wall_m18" pos="0.52 -0.53 0.12050000000000001" type="box" size="0.02 0.02 0.0965" rgba="0 0 0 0" group="4" />
+      <geom name="peg_wall_m19" type="cylinder" pos="0.52 -0.53 0.42" size="0.003 0.045" euler="1.5707963 0 0" material="steel" />
+      <geom name="peglabel_wall_m19" type="plane" pos="0.52 -0.559 0.47" size="0.027 0.014 0.001" euler="-1.5707963 0 3.14159265" material="label_material_wrench_m19" contype="0" conaffinity="0" />
+      <site name="wall_m19" pos="0.52 -0.53 0.33875" type="box" size="0.02 0.02 0.09825" rgba="0 0 0 0" group="4" />
+    </body>
+    <body name="handoff_pad">
+      <geom name="handoff_pad_top" type="box" pos="0.72 0.0 0.006" size="0.07 0.235 0.006" material="rack_mat" />
+      <geom type="box" pos="0.72 -0.009999999999999995 0.0124" size="0.055 0.002 0.0004" rgba="0.39 0.87 0.82 1" contype="0" conaffinity="0" mass="0" />
+      <geom type="box" pos="0.72 -0.22999999999999998 0.0124" size="0.055 0.002 0.0004" rgba="0.39 0.87 0.82 1" contype="0" conaffinity="0" mass="0" />
+      <geom type="box" pos="0.775 -0.12 0.0124" size="0.002 0.11 0.0004" rgba="0.39 0.87 0.82 1" contype="0" conaffinity="0" mass="0" />
+      <geom type="box" pos="0.6649999999999999 -0.12 0.0124" size="0.002 0.11 0.0004" rgba="0.39 0.87 0.82 1" contype="0" conaffinity="0" mass="0" />
+      <geom type="box" pos="0.72 0.22999999999999998 0.0124" size="0.055 0.002 0.0004" rgba="0.39 0.87 0.82 1" contype="0" conaffinity="0" mass="0" />
+      <geom type="box" pos="0.72 0.009999999999999995 0.0124" size="0.055 0.002 0.0004" rgba="0.39 0.87 0.82 1" contype="0" conaffinity="0" mass="0" />
+      <geom type="box" pos="0.775 0.12 0.0124" size="0.002 0.11 0.0004" rgba="0.39 0.87 0.82 1" contype="0" conaffinity="0" mass="0" />
+      <geom type="box" pos="0.6649999999999999 0.12 0.0124" size="0.002 0.11 0.0004" rgba="0.39 0.87 0.82 1" contype="0" conaffinity="0" mass="0" />
+    </body>
+    <body name="sae_rack">
+      <geom name="sae_rack_base" type="box" pos="1.1 0.0 0.006" size="0.118 0.31 0.006" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_quarter" type="plane" pos="1.2360000000000002 -0.272 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_quarter" contype="0" conaffinity="0" />
+      <site name="bench_sae_quarter" pos="1.1 -0.272 0.017" type="box" size="0.0761125 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="1.0168875000000002 -0.272 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_quarter" />
+      <geom type="box" pos="1.0408875000000002 -0.30200000000000005 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.0408875000000002 -0.24200000000000002 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.1831125 -0.272 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_quarter" />
+      <geom type="box" pos="1.1591125 -0.30200000000000005 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.1591125 -0.24200000000000002 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_five_sixteenths" type="plane" pos="1.2360000000000002 -0.20400000000000001 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_five_sixteenths" contype="0" conaffinity="0" />
+      <site name="bench_sae_five_sixteenths" pos="1.1 -0.20400000000000001 0.017" type="box" size="0.078890625 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="1.014109375 -0.20400000000000001 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_five_sixteenths" />
+      <geom type="box" pos="1.0381093750000001 -0.234 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.0381093750000001 -0.17400000000000002 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.185890625 -0.20400000000000001 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_five_sixteenths" />
+      <geom type="box" pos="1.161890625 -0.234 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.161890625 -0.17400000000000002 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_three_eighths" type="plane" pos="1.2360000000000002 -0.136 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_three_eighths" contype="0" conaffinity="0" />
+      <site name="bench_sae_three_eighths" pos="1.1 -0.136 0.017" type="box" size="0.08166875 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="1.01133125 -0.136 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_three_eighths" />
+      <geom type="box" pos="1.03533125 -0.166 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.03533125 -0.10600000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.1886687500000002 -0.136 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_three_eighths" />
+      <geom type="box" pos="1.1646687500000001 -0.166 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.1646687500000001 -0.10600000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_seven_sixteenths" type="plane" pos="1.2360000000000002 -0.068 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_seven_sixteenths" contype="0" conaffinity="0" />
+      <site name="bench_sae_seven_sixteenths" pos="1.1 -0.068 0.017" type="box" size="0.084446875 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="1.0085531250000002 -0.068 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_seven_sixteenths" />
+      <geom type="box" pos="1.0325531250000002 -0.098 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.0325531250000002 -0.038000000000000006 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.191446875 -0.068 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_seven_sixteenths" />
+      <geom type="box" pos="1.167446875 -0.098 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.167446875 -0.038000000000000006 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_half" type="plane" pos="1.2360000000000002 0.0 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_half" contype="0" conaffinity="0" />
+      <site name="bench_sae_half" pos="1.1 0.0 0.017" type="box" size="0.087225 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="1.005775 0.0 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_half" />
+      <geom type="box" pos="1.029775 -0.03 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.029775 0.03 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.194225 0.0 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_half" />
+      <geom type="box" pos="1.170225 -0.03 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.170225 0.03 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_nine_sixteenths" type="plane" pos="1.2360000000000002 0.068 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_nine_sixteenths" contype="0" conaffinity="0" />
+      <site name="bench_sae_nine_sixteenths" pos="1.1 0.068 0.017" type="box" size="0.090003125 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="1.002996875 0.068 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_nine_sixteenths" />
+      <geom type="box" pos="1.026996875 0.038000000000000006 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.026996875 0.098 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.1970031250000002 0.068 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_nine_sixteenths" />
+      <geom type="box" pos="1.1730031250000001 0.038000000000000006 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.1730031250000001 0.098 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_five_eighths" type="plane" pos="1.2360000000000002 0.136 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_five_eighths" contype="0" conaffinity="0" />
+      <site name="bench_sae_five_eighths" pos="1.1 0.136 0.017" type="box" size="0.09278125000000001 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="1.0002187500000002 0.136 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_five_eighths" />
+      <geom type="box" pos="1.0242187500000002 0.10600000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.0242187500000002 0.166 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.19978125 0.136 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_five_eighths" />
+      <geom type="box" pos="1.17578125 0.10600000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.17578125 0.166 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_eleven_sixteenths" type="plane" pos="1.2360000000000002 0.20400000000000001 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_eleven_sixteenths" contype="0" conaffinity="0" />
+      <site name="bench_sae_eleven_sixteenths" pos="1.1 0.20400000000000001 0.017" type="box" size="0.095559375 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="0.9974406250000001 0.20400000000000001 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_eleven_sixteenths" />
+      <geom type="box" pos="1.021440625 0.17400000000000002 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.021440625 0.234 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.202559375 0.20400000000000001 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_eleven_sixteenths" />
+      <geom type="box" pos="1.178559375 0.17400000000000002 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.178559375 0.234 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="sae_label_wrench_sae_three_quarters" type="plane" pos="1.2360000000000002 0.272 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_wrench_sae_three_quarters" contype="0" conaffinity="0" />
+      <site name="bench_sae_three_quarters" pos="1.1 0.272 0.017" type="box" size="0.0983375 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="0.9946625000000001 0.272 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_three_quarters" />
+      <geom type="box" pos="1.0186625 0.24200000000000002 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.0186625 0.30200000000000005 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.2053375000000002 0.272 0.016" size="0.004 0.032 0.004" material="accent_wrench_sae_three_quarters" />
+      <geom type="box" pos="1.1813375000000002 0.24200000000000002 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="1.1813375000000002 0.30200000000000005 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+    </body>
+    <body name="long_tool_tray">
+      <geom name="long_tool_tray_base" type="box" pos="0.01 0.502 0.006" size="0.19 0.13 0.006" material="rack_mat" />
+      <geom name="long_label_level_230" type="plane" pos="-0.12000000000000001 0.4 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_level_230" contype="0" conaffinity="0" />
+      <site name="tray_level_230" pos="0.03 0.4 0.019" type="box" size="0.115 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="-0.10300000000000001 0.4 0.016" size="0.004 0.032 0.004" material="accent_level_230" />
+      <geom type="box" pos="-0.068 0.37 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="-0.068 0.43000000000000005 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="0.163 0.4 0.016" size="0.004 0.032 0.004" material="accent_level_230" />
+      <geom type="box" pos="0.128 0.37 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="0.128 0.43000000000000005 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="long_label_level_300" type="plane" pos="-0.155 0.468 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_level_300" contype="0" conaffinity="0" />
+      <site name="tray_level_300" pos="0.03 0.468 0.019" type="box" size="0.15 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="-0.13799999999999998 0.468 0.016" size="0.004 0.032 0.004" material="accent_level_300" />
+      <geom type="box" pos="-0.10300000000000001 0.43800000000000006 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="-0.10300000000000001 0.498 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="0.19799999999999998 0.468 0.016" size="0.004 0.032 0.004" material="accent_level_300" />
+      <geom type="box" pos="0.163 0.43800000000000006 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="0.163 0.498 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="long_label_pry_bar_200" type="plane" pos="-0.10500000000000001 0.536 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_pry_bar_200" contype="0" conaffinity="0" />
+      <site name="tray_pry_bar_200" pos="0.03 0.536 0.0155" type="box" size="0.1 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="-0.08800000000000001 0.536 0.016" size="0.004 0.032 0.004" material="accent_pry_bar_200" />
+      <geom type="box" pos="-0.053000000000000005 0.506 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="-0.053000000000000005 0.5660000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="0.14800000000000002 0.536 0.016" size="0.004 0.032 0.004" material="accent_pry_bar_200" />
+      <geom type="box" pos="0.113 0.506 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="0.113 0.5660000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom name="long_label_pry_bar_260" type="plane" pos="-0.135 0.6040000000000001 0.0125" size="0.027 0.014 0.001" euler="0 0 4.71238898" material="label_material_pry_bar_260" contype="0" conaffinity="0" />
+      <site name="tray_pry_bar_260" pos="0.03 0.6040000000000001 0.0155" type="box" size="0.13 0.029 0.001" rgba="0 0 0 0" group="4" />
+      <geom type="box" pos="-0.118 0.6040000000000001 0.016" size="0.004 0.032 0.004" material="accent_pry_bar_260" />
+      <geom type="box" pos="-0.083 0.5740000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="-0.083 0.6340000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="0.178 0.6040000000000001 0.016" size="0.004 0.032 0.004" material="accent_pry_bar_260" />
+      <geom type="box" pos="0.14300000000000002 0.5740000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+      <geom type="box" pos="0.14300000000000002 0.6340000000000001 0.016" size="0.017 0.003 0.004" material="rack_mat" />
+    </body>
+    <body name="rail_metric">
+      <geom name="rail_metric_bar" type="box" pos="0.4125 0.44 0.006" size="0.1375 0.028 0.006" material="rack_mat" />
+      <geom name="post_rail_m8" type="cylinder" pos="0.305 0.44 0.016" size="0.0035 0.008" material="steel" />
+      <geom name="raillabel_rail_m8" type="plane" pos="0.305 0.46900000000000003 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_m8" contype="0" conaffinity="0" />
+      <site name="rail_m8" pos="0.305 0.44 0.026000000000000002" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_m10" type="cylinder" pos="0.348 0.44 0.016" size="0.0045000000000000005 0.008" material="steel" />
+      <geom name="raillabel_rail_m10" type="plane" pos="0.348 0.46900000000000003 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_m10" contype="0" conaffinity="0" />
+      <site name="rail_m10" pos="0.348 0.44 0.026500000000000003" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_m11" type="cylinder" pos="0.391 0.44 0.016" size="0.004999999999999999 0.008" material="steel" />
+      <geom name="raillabel_rail_m11" type="plane" pos="0.391 0.46900000000000003 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_m11" contype="0" conaffinity="0" />
+      <site name="rail_m11" pos="0.391 0.44 0.02675" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_m13" type="cylinder" pos="0.434 0.44 0.016" size="0.006 0.008" material="steel" />
+      <geom name="raillabel_rail_m13" type="plane" pos="0.434 0.46900000000000003 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_m13" contype="0" conaffinity="0" />
+      <site name="rail_m13" pos="0.434 0.44 0.02725" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_m14" type="cylinder" pos="0.477 0.44 0.016" size="0.006500000000000001 0.008" material="steel" />
+      <geom name="raillabel_rail_m14" type="plane" pos="0.477 0.46900000000000003 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_m14" contype="0" conaffinity="0" />
+      <site name="rail_m14" pos="0.477 0.44 0.0275" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_m17" type="cylinder" pos="0.52 0.44 0.016" size="0.008 0.008" material="steel" />
+      <geom name="raillabel_rail_m17" type="plane" pos="0.52 0.46900000000000003 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_m17" contype="0" conaffinity="0" />
+      <site name="rail_m17" pos="0.52 0.44 0.02825" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+    </body>
+    <body name="rail_sae">
+      <geom name="rail_sae_bar" type="box" pos="1.4075000000000002 0.34 0.006" size="0.13750000000000004 0.028 0.006" material="rack_mat" />
+      <geom name="post_rail_sae_quarter" type="cylinder" pos="1.3 0.34 0.016" size="0.002675 0.008" material="steel" />
+      <geom name="raillabel_rail_sae_quarter" type="plane" pos="1.3 0.36900000000000005 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_sae_quarter" contype="0" conaffinity="0" />
+      <site name="rail_sae_quarter" pos="1.3 0.34 0.0255875" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_sae_five_sixteenths" type="cylinder" pos="1.343 0.34 0.016" size="0.00346875 0.008" material="steel" />
+      <geom name="raillabel_rail_sae_five_sixteenths" type="plane" pos="1.343 0.36900000000000005 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_sae_five_sixteenths" contype="0" conaffinity="0" />
+      <site name="rail_sae_five_sixteenths" pos="1.343 0.34 0.025984375" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_sae_three_eighths" type="cylinder" pos="1.3860000000000001 0.34 0.016" size="0.004262500000000001 0.008" material="steel" />
+      <geom name="raillabel_rail_sae_three_eighths" type="plane" pos="1.3860000000000001 0.36900000000000005 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_sae_three_eighths" contype="0" conaffinity="0" />
+      <site name="rail_sae_three_eighths" pos="1.3860000000000001 0.34 0.026381250000000002" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_sae_seven_sixteenths" type="cylinder" pos="1.429 0.34 0.016" size="0.00505625 0.008" material="steel" />
+      <geom name="raillabel_rail_sae_seven_sixteenths" type="plane" pos="1.429 0.36900000000000005 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_sae_seven_sixteenths" contype="0" conaffinity="0" />
+      <site name="rail_sae_seven_sixteenths" pos="1.429 0.34 0.026778125" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_sae_half" type="cylinder" pos="1.472 0.34 0.016" size="0.005849999999999999 0.008" material="steel" />
+      <geom name="raillabel_rail_sae_half" type="plane" pos="1.472 0.36900000000000005 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_sae_half" contype="0" conaffinity="0" />
+      <site name="rail_sae_half" pos="1.472 0.34 0.027175" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+      <geom name="post_rail_sae_nine_sixteenths" type="cylinder" pos="1.5150000000000001 0.34 0.016" size="0.00664375 0.008" material="steel" />
+      <geom name="raillabel_rail_sae_nine_sixteenths" type="plane" pos="1.5150000000000001 0.36900000000000005 0.0125" size="0.020 0.012 0.001" euler="-1.5707963 0 3.14159265" material="label_material_socket_sae_nine_sixteenths" contype="0" conaffinity="0" />
+      <site name="rail_sae_nine_sixteenths" pos="1.5150000000000001 0.34 0.027571875000000003" type="box" size="0.018 0.018 0.001" rgba="0 0 0 0" group="4" />
+    </body>
+    <body name="wrench_m8" pos="0.12 -0.53 0.138" childclass="tool">
+      <freejoint name="free_wrench_m8" />
+      <geom name="handle_wrench_m8" size="0.055 0.007 0.005" />
+      <geom name="band_wrench_m8" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m8" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m8" size="0.01 0.01 0.005" pos="0.046 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.063 -0.008 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.063 0.008 0.0" />
+      <geom pos="-0.054 0.0 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.05507179676972449 0.003999999999999999 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.057999999999999996 0.006928203230275509 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.062 0.008 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.066 0.0069282032302755096 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.06892820323027551 0.003999999999999999 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.07 9.797174393178825e-19 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.06892820323027551 -0.0039999999999999975 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.066 -0.006928203230275508 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.062 -0.008 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.057999999999999996 -0.006928203230275509 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.05507179676972449 -0.0040000000000000036 0.0" size="0.0035 0.0022400000000000002 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m9" pos="0.12 -0.53 0.35624999999999996" childclass="tool">
+      <freejoint name="free_wrench_m9" />
+      <geom name="handle_wrench_m9" size="0.05675 0.007 0.005" />
+      <geom name="band_wrench_m9" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m9" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m9" size="0.01 0.010499999999999999 0.005" pos="0.04775 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.06475 -0.0085 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.06475 0.0085 0.0" />
+      <geom pos="-0.05525 0.0 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.05638878406783227 0.0042499999999999994 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.0595 0.007361215932167728 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.06375 0.0085 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.068 0.007361215932167729 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.07111121593216774 0.0042499999999999994 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.07225000000000001 1.0409497792752502e-18 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.07111121593216774 -0.004249999999999998 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.068 -0.0073612159321677275 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.06375 -0.0085 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.0595 -0.007361215932167728 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.05638878406783227 -0.004250000000000004 0.0" size="0.0035 0.0023800000000000006 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m10" pos="0.2 -0.53 0.1345" childclass="tool">
+      <freejoint name="free_wrench_m10" />
+      <geom name="handle_wrench_m10" size="0.0585 0.007 0.005" />
+      <geom name="band_wrench_m10" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m10" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m10" size="0.01 0.011 0.005" pos="0.0495 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0665 -0.009000000000000001 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0665 0.009000000000000001 0.0" />
+      <geom pos="-0.0565 0.0 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.05770577136594005 0.0045 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.061 0.007794228634059948 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.0655 0.009000000000000001 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.07 0.007794228634059949 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.07329422863405995 0.0045 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.07450000000000001 1.102182119232618e-18 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.07329422863405996 -0.004499999999999998 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.07 -0.007794228634059947 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.0655 -0.009000000000000001 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.061 -0.007794228634059948 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.05770577136594006 -0.004500000000000005 0.0" size="0.0035 0.0025200000000000005 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m11" pos="0.2 -0.53 0.35275" childclass="tool">
+      <freejoint name="free_wrench_m11" />
+      <geom name="handle_wrench_m11" size="0.060250000000000005 0.007 0.005" />
+      <geom name="band_wrench_m11" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m11" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m11" size="0.01 0.0115 0.005" pos="0.051250000000000004 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.06825 -0.0095 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.06825 0.0095 0.0" />
+      <geom pos="-0.05775 0.0 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.05902275866404784 0.004749999999999999 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.0625 0.008227241335952167 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.06725 0.0095 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.07200000000000001 0.008227241335952167 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.07547724133595217 0.004749999999999999 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.07675 1.1634144591899855e-18 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.07547724133595217 -0.004749999999999997 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.07200000000000001 -0.008227241335952165 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.06725 -0.0095 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.0625 -0.008227241335952167 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.05902275866404784 -0.004750000000000004 0.0" size="0.0035 0.00266 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m12" pos="0.28 -0.53 0.131" childclass="tool">
+      <freejoint name="free_wrench_m12" />
+      <geom name="handle_wrench_m12" size="0.062000000000000006 0.007 0.005" />
+      <geom name="band_wrench_m12" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m12" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m12" size="0.01 0.012 0.005" pos="0.053000000000000005 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07 -0.01 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07 0.01 0.0" />
+      <geom pos="-0.059000000000000004 0.0 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06033974596215562 0.004999999999999999 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.064 0.008660254037844387 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.069 0.01 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.07400000000000001 0.008660254037844387 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.07766025403784439 0.004999999999999999 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.079 1.2246467991473532e-18 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.07766025403784439 -0.0049999999999999975 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.07400000000000001 -0.008660254037844385 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.069 -0.01 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.064 -0.008660254037844387 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06033974596215562 -0.0050000000000000044 0.0" size="0.0035 0.0028000000000000004 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m13" pos="0.28 -0.53 0.34925" childclass="tool">
+      <freejoint name="free_wrench_m13" />
+      <geom name="handle_wrench_m13" size="0.06375 0.007 0.005" />
+      <geom name="band_wrench_m13" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m13" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m13" size="0.01 0.0125 0.005" pos="0.05475 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07175 -0.010499999999999999 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07175 0.010499999999999999 0.0" />
+      <geom pos="-0.06025 0.0 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.061656733260263386 0.005249999999999999 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.06549999999999999 0.009093266739736604 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.07075 0.010499999999999999 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.07599999999999998 0.009093266739736606 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.0798432667397366 0.005249999999999999 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.08124999999999999 1.2858791391047207e-18 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.0798432667397366 -0.005249999999999997 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.076 -0.009093266739736603 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.07075 -0.010499999999999999 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.06549999999999999 -0.009093266739736604 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06165673326026339 -0.005250000000000004 0.0" size="0.0035 0.00294 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m14" pos="0.36 -0.53 0.1275" childclass="tool">
+      <freejoint name="free_wrench_m14" />
+      <geom name="handle_wrench_m14" size="0.0655 0.007 0.005" />
+      <geom name="band_wrench_m14" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m14" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m14" size="0.01 0.013000000000000001 0.005" pos="0.0565 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0735 -0.011 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0735 0.011 0.0" />
+      <geom pos="-0.0615 0.0 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06297372055837117 0.005499999999999999 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.06699999999999999 0.009526279441628824 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.0725 0.011 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.07799999999999999 0.009526279441628826 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.08202627944162882 0.005499999999999999 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.08349999999999999 1.3471114790620884e-18 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.08202627944162882 -0.005499999999999996 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.078 -0.009526279441628822 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.0725 -0.011 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.06699999999999999 -0.009526279441628824 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06297372055837117 -0.005500000000000005 0.0" size="0.0035 0.0030800000000000003 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m15" pos="0.36 -0.53 0.34575" childclass="tool">
+      <freejoint name="free_wrench_m15" />
+      <geom name="handle_wrench_m15" size="0.06725 0.007 0.005" />
+      <geom name="band_wrench_m15" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m15" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m15" size="0.01 0.0135 0.005" pos="0.05825 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07525 -0.0115 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07525 0.0115 0.0" />
+      <geom pos="-0.06275 0.0 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06429070785647895 0.005749999999999999 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.06849999999999999 0.009959292143521044 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.07425 0.0115 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.07999999999999999 0.009959292143521046 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.08420929214352105 0.005749999999999999 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.08574999999999999 1.4083438190194562e-18 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.08420929214352105 -0.005749999999999996 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.08 -0.009959292143521042 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.07425 -0.0115 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.06849999999999999 -0.009959292143521044 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06429070785647896 -0.005750000000000005 0.0" size="0.0035 0.00322 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m16" pos="0.44 -0.53 0.12400000000000001" childclass="tool">
+      <freejoint name="free_wrench_m16" />
+      <geom name="handle_wrench_m16" size="0.069 0.007 0.005" />
+      <geom name="band_wrench_m16" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m16" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m16" size="0.01 0.014 0.005" pos="0.060000000000000005 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.077 -0.012 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.077 0.012 0.0" />
+      <geom pos="-0.064 0.0 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06560769515458673 0.005999999999999999 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.06999999999999999 0.010392304845413263 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.076 0.012 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.08199999999999999 0.010392304845413265 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.08639230484541327 0.005999999999999999 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.088 1.4695761589768239e-18 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.08639230484541327 -0.005999999999999997 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.082 -0.010392304845413262 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.076 -0.012 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.06999999999999999 -0.010392304845413263 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06560769515458674 -0.006000000000000005 0.0" size="0.0035 0.0033600000000000006 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m17" pos="0.44 -0.53 0.34225" childclass="tool">
+      <freejoint name="free_wrench_m17" />
+      <geom name="handle_wrench_m17" size="0.07075000000000001 0.007 0.005" />
+      <geom name="band_wrench_m17" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m17" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m17" size="0.01 0.0145 0.005" pos="0.061750000000000006 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07875 -0.0125 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07875 0.0125 0.0" />
+      <geom pos="-0.06525 0.0 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06692468245269452 0.0062499999999999995 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.0715 0.010825317547305483 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.07775 0.0125 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.08399999999999999 0.010825317547305485 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.08857531754730548 0.0062499999999999995 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.09025 1.5308084989341916e-18 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.0885753175473055 -0.006249999999999997 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.084 -0.010825317547305481 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.07775 -0.0125 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.0715 -0.010825317547305483 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06692468245269452 -0.0062500000000000056 0.0" size="0.0035 0.0035000000000000005 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m18" pos="0.52 -0.53 0.12050000000000001" childclass="tool">
+      <freejoint name="free_wrench_m18" />
+      <geom name="handle_wrench_m18" size="0.07250000000000001 0.007 0.005" />
+      <geom name="band_wrench_m18" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m18" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m18" size="0.01 0.015 0.005" pos="0.0635 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0805 -0.013 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0805 0.013 0.0" />
+      <geom pos="-0.0665 0.0 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.0682416697508023 0.006499999999999999 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.073 0.011258330249197701 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.0795 0.013 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.086 0.011258330249197703 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.0907583302491977 0.006499999999999999 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.0925 1.5920408388915591e-18 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.0907583302491977 -0.006499999999999996 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.08600000000000001 -0.0112583302491977 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.0795 -0.013 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.073 -0.011258330249197701 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.0682416697508023 -0.006500000000000006 0.0" size="0.0035 0.00364 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_m19" pos="0.52 -0.53 0.33875" childclass="tool">
+      <freejoint name="free_wrench_m19" />
+      <geom name="handle_wrench_m19" size="0.07425000000000001 0.007 0.005" />
+      <geom name="band_wrench_m19" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_m19" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_m19" size="0.01 0.0155 0.005" pos="0.06525 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.08225 -0.0135 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.08225 0.0135 0.0" />
+      <geom pos="-0.06775 0.0 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06955865704891008 0.006749999999999999 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.0745 0.01169134295108992 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.08125 0.0135 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.088 0.011691342951089922 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.09294134295108993 0.006749999999999999 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.09475 1.6532731788489268e-18 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.09294134295108993 -0.0067499999999999965 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.08800000000000001 -0.011691342951089919 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.08125 -0.0135 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.0745 -0.01169134295108992 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06955865704891008 -0.006750000000000006 0.0" size="0.0035 0.0037800000000000004 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_quarter" pos="1.1 -0.272 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_quarter" />
+      <geom name="handle_wrench_sae_quarter" size="0.0521125 0.007 0.005" />
+      <geom name="band_wrench_sae_quarter" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_quarter" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_quarter" size="0.01 0.009174999999999999 0.005" pos="0.0431125 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0601125 -0.007175 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0601125 0.007175 0.0" />
+      <geom pos="-0.0519375 0.0 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.05289876772784665 0.0035874999999999995 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.055525 0.006213732272153347 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.0591125 0.007175 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.06269999999999999 0.006213732272153348 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.06532623227215334 0.0035874999999999995 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.0662875 8.78684078388226e-19 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.06532623227215334 -0.003587499999999998 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.0627 -0.006213732272153346 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.0591125 -0.007175 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.055525 -0.006213732272153347 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.05289876772784665 -0.003587500000000003 0.0" size="0.0035 0.0020090000000000004 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_five_sixteenths" pos="1.1 -0.20400000000000001 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_five_sixteenths" />
+      <geom name="handle_wrench_sae_five_sixteenths" size="0.054890625000000005 0.007 0.005" />
+      <geom name="band_wrench_sae_five_sixteenths" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_five_sixteenths" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_five_sixteenths" size="0.01 0.00996875 0.005" pos="0.045890625000000004 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.062890625 -0.00796875 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.062890625 0.00796875 0.0" />
+      <geom pos="-0.05392187500000001 0.0 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.05498948506359276 0.003984374999999999 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.057906250000000006 0.006901139936407245 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.061890625000000005 0.00796875 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.065875 0.006901139936407246 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.06879176493640725 0.003984374999999999 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.069859375 9.75890418070547e-19 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.06879176493640725 -0.0039843749999999975 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.065875 -0.006901139936407244 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.061890625000000005 -0.00796875 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.057906250000000006 -0.006901139936407245 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.05498948506359276 -0.0039843750000000035 0.0" size="0.0035 0.00223125 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_three_eighths" pos="1.1 -0.136 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_three_eighths" />
+      <geom name="handle_wrench_sae_three_eighths" size="0.05766875 0.007 0.005" />
+      <geom name="band_wrench_sae_three_eighths" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_three_eighths" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_three_eighths" size="0.01 0.010762500000000001 0.005" pos="0.04866875 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.06566875 -0.0087625 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.06566875 0.0087625 0.0" />
+      <geom pos="-0.05590625 0.0 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.05708020239933885 0.004381249999999999 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.060287499999999994 0.0075885476006611425 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.06466875 0.0087625 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.06905 0.007588547600661143 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.07225729760066114 0.004381249999999999 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.07343125 1.0730967577528681e-18 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.07225729760066114 -0.004381249999999997 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.06905 -0.007588547600661142 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.06466875 -0.0087625 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.060287499999999994 -0.0075885476006611425 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.05708020239933886 -0.004381250000000003 0.0" size="0.0035 0.0024535 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_seven_sixteenths" pos="1.1 -0.068 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_seven_sixteenths" />
+      <geom name="handle_wrench_sae_seven_sixteenths" size="0.060446875000000004 0.007 0.005" />
+      <geom name="band_wrench_sae_seven_sixteenths" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_seven_sixteenths" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_seven_sixteenths" size="0.01 0.01155625 0.005" pos="0.051446875 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.068446875 -0.00955625 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.068446875 0.00955625 0.0" />
+      <geom pos="-0.057890625 0.0 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.05917091973508496 0.004778124999999999 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.06266875 0.008275955264915041 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.067446875 0.00955625 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.072225 0.008275955264915043 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.07572283026491505 0.004778124999999999 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.077003125 1.1703030974351896e-18 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.07572283026491505 -0.004778124999999998 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.07222500000000001 -0.008275955264915041 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.067446875 -0.00955625 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.06266875 -0.008275955264915041 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.05917091973508497 -0.004778125000000005 0.0" size="0.0035 0.0026757500000000006 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_half" pos="1.1 0.0 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_half" />
+      <geom name="handle_wrench_sae_half" size="0.063225 0.007 0.005" />
+      <geom name="band_wrench_sae_half" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_half" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_half" size="0.01 0.01235 0.005" pos="0.054224999999999995 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.071225 -0.01035 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.071225 0.01035 0.0" />
+      <geom pos="-0.059875 0.0 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06126163707083106 0.005174999999999999 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.06505 0.008963362929168939 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.070225 0.01035 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.0754 0.00896336292916894 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.07918836292916893 0.005174999999999999 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.080575 1.2675094371175106e-18 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.07918836292916893 -0.005174999999999997 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.0754 -0.008963362929168939 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.070225 -0.01035 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.06505 -0.008963362929168939 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06126163707083106 -0.005175000000000004 0.0" size="0.0035 0.0028980000000000004 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_nine_sixteenths" pos="1.1 0.068 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_nine_sixteenths" />
+      <geom name="handle_wrench_sae_nine_sixteenths" size="0.066003125 0.007 0.005" />
+      <geom name="band_wrench_sae_nine_sixteenths" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_nine_sixteenths" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_nine_sixteenths" size="0.01 0.01314375 0.005" pos="0.057003124999999995 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07400312499999999 -0.011143750000000001 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07400312499999999 0.011143750000000001 0.0" />
+      <geom pos="-0.061859375 0.0 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06335235440657716 0.005571875 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.06743125 0.009650770593422838 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.073003125 0.011143750000000001 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.078575 0.00965077059342284 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.08265389559342284 0.005571875 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.08414687500000001 1.3647157767998319e-18 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.08265389559342284 -0.005571874999999997 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.078575 -0.009650770593422836 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.073003125 -0.011143750000000001 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.06743125 -0.009650770593422838 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06335235440657716 -0.005571875000000006 0.0" size="0.0035 0.0031202500000000006 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_five_eighths" pos="1.1 0.136 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_five_eighths" />
+      <geom name="handle_wrench_sae_five_eighths" size="0.06878125000000002 0.007 0.005" />
+      <geom name="band_wrench_sae_five_eighths" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_five_eighths" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_five_eighths" size="0.01 0.0139375 0.005" pos="0.059781250000000015 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07678125000000001 -0.0119375 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.07678125000000001 0.0119375 0.0" />
+      <geom pos="-0.06384375 0.0 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06544307174232328 0.005968749999999999 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.0698125 0.010338178257676736 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.07578125000000001 0.0119375 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.08175 0.010338178257676738 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.08611942825767674 0.005968749999999999 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.08771875000000001 1.461922116482153e-18 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.08611942825767675 -0.005968749999999997 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.08175000000000002 -0.010338178257676734 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.07578125000000001 -0.0119375 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.0698125 -0.010338178257676736 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06544307174232328 -0.005968750000000005 0.0" size="0.0035 0.0033425000000000004 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_eleven_sixteenths" pos="1.1 0.20400000000000001 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_eleven_sixteenths" />
+      <geom name="handle_wrench_sae_eleven_sixteenths" size="0.07155937500000001 0.007 0.005" />
+      <geom name="band_wrench_sae_eleven_sixteenths" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_eleven_sixteenths" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_eleven_sixteenths" size="0.01 0.01473125 0.005" pos="0.062559375 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.079559375 -0.01273125 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.079559375 0.01273125 0.0" />
+      <geom pos="-0.065828125 0.0 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06753378907806937 0.006365624999999999 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.07219375 0.011025585921930633 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.078559375 0.01273125 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.084925 0.011025585921930635 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.08958496092193063 0.006365624999999999 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.091290625 1.559128456164474e-18 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.08958496092193063 -0.006365624999999996 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.084925 -0.011025585921930632 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.078559375 -0.01273125 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.07219375 -0.011025585921930633 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06753378907806937 -0.006365625000000006 0.0" size="0.0035 0.00356475 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="wrench_sae_three_quarters" pos="1.1 0.272 0.017" childclass="tool">
+      <freejoint name="free_wrench_sae_three_quarters" />
+      <geom name="handle_wrench_sae_three_quarters" size="0.0743375 0.007 0.005" />
+      <geom name="band_wrench_sae_three_quarters" size="0.013 0.0072 0.0004" pos="0.0 0.0 0.0054" material="accent_wrench_sae_three_quarters" contype="0" conaffinity="0" mass="0" />
+      <geom name="jaw_wrench_sae_three_quarters" size="0.01 0.015525 0.005" pos="0.06533749999999999 0.0 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0823375 -0.013525 0.0" />
+      <geom size="0.013 0.004 0.005" pos="0.0823375 0.013525 0.0" />
+      <geom pos="-0.0678125 0.0 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 0.0" contype="2" conaffinity="2" />
+      <geom pos="-0.06962450641381546 0.006762499999999999 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 0.5235987755982988" contype="2" conaffinity="2" />
+      <geom pos="-0.07457499999999999 0.011712993586184533 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 1.0471975511965976" contype="2" conaffinity="2" />
+      <geom pos="-0.0813375 0.013525 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 1.5707963267948966" contype="2" conaffinity="2" />
+      <geom pos="-0.08809999999999998 0.011712993586184535 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 2.0943951023931953" contype="2" conaffinity="2" />
+      <geom pos="-0.09305049358618453 0.006762499999999999 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 2.6179938779914944" contype="2" conaffinity="2" />
+      <geom pos="-0.09486249999999999 1.6563347958467952e-18 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 3.141592653589793" contype="2" conaffinity="2" />
+      <geom pos="-0.09305049358618453 -0.006762499999999997 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 3.665191429188092" contype="2" conaffinity="2" />
+      <geom pos="-0.0881 -0.011712993586184531 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 4.1887902047863905" contype="2" conaffinity="2" />
+      <geom pos="-0.0813375 -0.013525 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 4.71238898038469" contype="2" conaffinity="2" />
+      <geom pos="-0.07457499999999999 -0.011712993586184533 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 5.235987755982989" contype="2" conaffinity="2" />
+      <geom pos="-0.06962450641381546 -0.006762500000000006 0.0" size="0.0035 0.0037870000000000004 0.005" euler="0.0 0.0 5.759586531581287" contype="2" conaffinity="2" />
+    </body>
+    <body name="socket_m8" pos="0.305 0.44 0.026000000000000002" childclass="tool">
+      <freejoint name="free_socket_m8" />
+      <geom name="wall_socket_m8_0" type="box" pos="0.0072499999999999995 0.0 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_m8_1" type="box" pos="0.0058653732092183684 0.00426144307912043 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_m8_2" type="box" pos="0.0022403732092183687 0.006895159743139863 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_m8_3" type="box" pos="-0.0022403732092183683 0.0068951597431398635 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_m8_4" type="box" pos="-0.005865373209218368 0.004261443079120431 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_m8_5" type="box" pos="-0.0072499999999999995 8.87868929381831e-19 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_m8_6" type="box" pos="-0.0058653732092183684 -0.004261443079120429 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_m8_7" type="box" pos="-0.0022403732092183696 -0.006895159743139863 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_m8_8" type="box" pos="0.0022403732092183674 -0.0068951597431398635 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_m8_9" type="box" pos="0.005865373209218368 -0.004261443079120432 0.0" size="0.00225 0.002285180673402736 0.014" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_m8" type="cylinder" pos="0.0 0.0 0.012" size="0.0095 0.002" material="accent_socket_m8" />
+    </body>
+    <body name="socket_m10" pos="0.348 0.44 0.026500000000000003" childclass="tool">
+      <freejoint name="free_socket_m10" />
+      <geom name="wall_socket_m10_0" type="box" pos="0.00825 0.0 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_m10_1" type="box" pos="0.006674390203593317 0.004849228331412904 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_m10_2" type="box" pos="0.0025493902035933166 0.007846216259435016 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_m10_3" type="box" pos="-0.0025493902035933157 0.007846216259435018 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_m10_4" type="box" pos="-0.0066743902035933155 0.004849228331412905 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_m10_5" type="box" pos="-0.00825 1.0103336092965665e-18 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_m10_6" type="box" pos="-0.006674390203593317 -0.004849228331412903 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_m10_7" type="box" pos="-0.0025493902035933175 -0.007846216259435016 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_m10_8" type="box" pos="0.002549390203593315 -0.007846216259435018 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_m10_9" type="box" pos="0.0066743902035933155 -0.0048492283314129055 0.0" size="0.0022499999999999994 0.0026003780076651827 0.0145" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_m10" type="cylinder" pos="0.0 0.0 0.0125" size="0.010499999999999999 0.002" material="accent_socket_m10" />
+    </body>
+    <body name="socket_m11" pos="0.391 0.44 0.02675" childclass="tool">
+      <freejoint name="free_socket_m11" />
+      <geom name="wall_socket_m11_0" type="box" pos="0.008749999999999999 0.0 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_m11_1" type="box" pos="0.0070788987007807894 0.00514312095755914 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_m11_2" type="box" pos="0.00270389870078079 0.008321744517582592 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_m11_3" type="box" pos="-0.002703898700780789 0.008321744517582594 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_m11_4" type="box" pos="-0.007078898700780789 0.005143120957559141 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_m11_5" type="box" pos="-0.008749999999999999 1.071565949253934e-18 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_m11_6" type="box" pos="-0.0070788987007807894 -0.005143120957559138 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_m11_7" type="box" pos="-0.0027038987007807908 -0.008321744517582592 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_m11_8" type="box" pos="0.002703898700780788 -0.008321744517582594 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_m11_9" type="box" pos="0.007078898700780789 -0.0051431209575591415 0.0" size="0.00225 0.0027579766747964055 0.01475" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_m11" type="cylinder" pos="0.0 0.0 0.01275" size="0.011 0.002" material="accent_socket_m11" />
+    </body>
+    <body name="socket_m13" pos="0.434 0.44 0.02725" childclass="tool">
+      <freejoint name="free_socket_m13" />
+      <geom name="wall_socket_m13_0" type="box" pos="0.00975 0.0 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_m13_1" type="box" pos="0.007887915695155737 0.005730906209851613 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_m13_2" type="box" pos="0.003012915695155738 0.009272801033877747 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_m13_3" type="box" pos="-0.0030129156951557365 0.009272801033877748 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_m13_4" type="box" pos="-0.007887915695155737 0.005730906209851614 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_m13_5" type="box" pos="-0.00975 1.1940306291686694e-18 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_m13_6" type="box" pos="-0.007887915695155737 -0.005730906209851612 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_m13_7" type="box" pos="-0.0030129156951557387 -0.009272801033877747 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_m13_8" type="box" pos="0.0030129156951557356 -0.009272801033877748 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_m13_9" type="box" pos="0.007887915695155737 -0.005730906209851615 0.0" size="0.0022500000000000003 0.003073174009058852 0.01525" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_m13" type="cylinder" pos="0.0 0.0 0.01325" size="0.012 0.002" material="accent_socket_m13" />
+    </body>
+    <body name="socket_m14" pos="0.477 0.44 0.0275" childclass="tool">
+      <freejoint name="free_socket_m14" />
+      <geom name="wall_socket_m14_0" type="box" pos="0.01025 0.0 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_m14_1" type="box" pos="0.008292424192343212 0.0060247988359978496 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_m14_2" type="box" pos="0.0031674241923432115 0.009748329292025324 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_m14_3" type="box" pos="-0.00316742419234321 0.009748329292025326 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_m14_4" type="box" pos="-0.00829242419234321 0.006024798835997851 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_m14_5" type="box" pos="-0.01025 1.2552629691260371e-18 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_m14_6" type="box" pos="-0.008292424192343212 -0.006024798835997849 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_m14_7" type="box" pos="-0.003167424192343213 -0.009748329292025324 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_m14_8" type="box" pos="0.0031674241923432093 -0.009748329292025326 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_m14_9" type="box" pos="0.00829242419234321 -0.006024798835997852 0.0" size="0.0022500000000000003 0.0032307726761900755 0.0155" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_m14" type="cylinder" pos="0.0 0.0 0.0135" size="0.0125 0.002" material="accent_socket_m14" />
+    </body>
+    <body name="socket_m17" pos="0.52 0.44 0.02825" childclass="tool">
+      <freejoint name="free_socket_m17" />
+      <geom name="wall_socket_m17_0" type="box" pos="0.01175 0.0 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_m17_1" type="box" pos="0.009505949683905633 0.006906476714436559 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_m17_2" type="box" pos="0.0036309496839056327 0.011174914066468054 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_m17_3" type="box" pos="-0.0036309496839056314 0.011174914066468056 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_m17_4" type="box" pos="-0.009505949683905631 0.006906476714436561 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_m17_5" type="box" pos="-0.01175 1.4389599889981401e-18 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_m17_6" type="box" pos="-0.009505949683905633 -0.0069064767144365585 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_m17_7" type="box" pos="-0.003630949683905634 -0.011174914066468054 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_m17_8" type="box" pos="0.00363094968390563 -0.011174914066468056 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_m17_9" type="box" pos="0.009505949683905631 -0.006906476714436562 0.0" size="0.0022499999999999994 0.0037035686775837447 0.01625" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_m17" type="cylinder" pos="0.0 0.0 0.01425" size="0.014 0.002" material="accent_socket_m17" />
+    </body>
+    <body name="socket_sae_quarter" pos="1.3 0.34 0.0255875" childclass="tool">
+      <freejoint name="free_socket_sae_quarter" />
+      <geom name="wall_socket_sae_quarter_0" type="box" pos="0.006424999999999999 0.0 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_sae_quarter_1" type="box" pos="0.0051979341888590365 0.0037765202459791396 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_sae_quarter_2" type="box" pos="0.0019854341888590372 0.006110538117196361 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_sae_quarter_3" type="box" pos="-0.0019854341888590364 0.0061105381171963616 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_sae_quarter_4" type="box" pos="-0.0051979341888590365 0.00377652024597914 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_sae_quarter_5" type="box" pos="-0.006424999999999999 7.868355684521743e-19 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_sae_quarter_6" type="box" pos="-0.0051979341888590365 -0.0037765202459791388 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_sae_quarter_7" type="box" pos="-0.0019854341888590377 -0.006110538117196361 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_sae_quarter_8" type="box" pos="0.0019854341888590355 -0.0061105381171963616 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_sae_quarter_9" type="box" pos="0.0051979341888590365 -0.003776520245979141 0.0" size="0.0022499999999999994 0.002025142872636218 0.0135875" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_sae_quarter" type="cylinder" pos="0.0 0.0 0.0115875" size="0.008674999999999999 0.002" material="accent_socket_sae_quarter" />
+    </body>
+    <body name="socket_sae_five_sixteenths" pos="1.343 0.34 0.025984375" childclass="tool">
+      <freejoint name="free_socket_sae_five_sixteenths" />
+      <geom name="wall_socket_sae_five_sixteenths_0" type="box" pos="0.0072187499999999995 0.0 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_sae_five_sixteenths_1" type="box" pos="0.005840091428144152 0.00424307478998629 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_sae_five_sixteenths_2" type="box" pos="0.002230716428144152 0.006865439227005639 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_sae_five_sixteenths_3" type="box" pos="-0.002230716428144151 0.00686543922700564 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_sae_five_sixteenths_4" type="box" pos="-0.005840091428144151 0.004243074789986291 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_sae_five_sixteenths_5" type="box" pos="-0.0072187499999999995 8.840419081344956e-19 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_sae_five_sixteenths_6" type="box" pos="-0.005840091428144152 -0.004243074789986289 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_sae_five_sixteenths_7" type="box" pos="-0.0022307164281441527 -0.006865439227005639 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_sae_five_sixteenths_8" type="box" pos="0.00223071642814415 -0.00686543922700564 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_sae_five_sixteenths_9" type="box" pos="0.005840091428144151 -0.004243074789986292 0.0" size="0.00225 0.0022753307567070346 0.013984375" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_sae_five_sixteenths" type="cylinder" pos="0.0 0.0 0.011984375" size="0.00946875 0.002" material="accent_socket_sae_five_sixteenths" />
+    </body>
+    <body name="socket_sae_three_eighths" pos="1.3860000000000001 0.34 0.026381250000000002" childclass="tool">
+      <freejoint name="free_socket_sae_three_eighths" />
+      <geom name="wall_socket_sae_three_eighths_0" type="box" pos="0.0080125 0.0 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_sae_three_eighths_1" type="box" pos="0.006482248667429267 0.004709629333993441 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_sae_three_eighths_2" type="box" pos="0.0024759986674292665 0.007620340336814919 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_sae_three_eighths_3" type="box" pos="-0.0024759986674292656 0.0076203403368149195 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_sae_three_eighths_4" type="box" pos="-0.006482248667429266 0.004709629333993442 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_sae_three_eighths_5" type="box" pos="-0.0080125 9.812482478168168e-19 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_sae_three_eighths_6" type="box" pos="-0.006482248667429267 -0.0047096293339934404 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_sae_three_eighths_7" type="box" pos="-0.0024759986674292673 -0.007620340336814919 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_sae_three_eighths_8" type="box" pos="0.0024759986674292647 -0.0076203403368149195 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_sae_three_eighths_9" type="box" pos="0.006482248667429266 -0.004709629333993443 0.0" size="0.0022500000000000003 0.0025255186407778514 0.01438125" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_sae_three_eighths" type="cylinder" pos="0.0 0.0 0.01238125" size="0.0102625 0.002" material="accent_socket_sae_three_eighths" />
+    </body>
+    <body name="socket_sae_seven_sixteenths" pos="1.429 0.34 0.026778125" childclass="tool">
+      <freejoint name="free_socket_sae_seven_sixteenths" />
+      <geom name="wall_socket_sae_seven_sixteenths_0" type="box" pos="0.00880625 0.0 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_sae_seven_sixteenths_1" type="box" pos="0.007124405906714381 0.0051761838780005915 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_sae_seven_sixteenths_2" type="box" pos="0.002721280906714381 0.008375241446624196 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_sae_seven_sixteenths_3" type="box" pos="-0.0027212809067143798 0.008375241446624196 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_sae_seven_sixteenths_4" type="box" pos="-0.00712440590671438 0.005176183878000592 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_sae_seven_sixteenths_5" type="box" pos="-0.00880625 1.0784545874991379e-18 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_sae_seven_sixteenths_6" type="box" pos="-0.007124405906714381 -0.005176183878000591 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_sae_seven_sixteenths_7" type="box" pos="-0.002721280906714382 -0.008375241446624196 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_sae_seven_sixteenths_8" type="box" pos="0.002721280906714379 -0.008375241446624196 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_sae_seven_sixteenths_9" type="box" pos="0.00712440590671438 -0.005176183878000593 0.0" size="0.00225 0.002775706524848668 0.014778125" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_sae_seven_sixteenths" type="cylinder" pos="0.0 0.0 0.012778125" size="0.01105625 0.002" material="accent_socket_sae_seven_sixteenths" />
+    </body>
+    <body name="socket_sae_half" pos="1.472 0.34 0.027175" childclass="tool">
+      <freejoint name="free_socket_sae_half" />
+      <geom name="wall_socket_sae_half_0" type="box" pos="0.0096 0.0 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_sae_half_1" type="box" pos="0.007766563145999495 0.005642738422007742 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_sae_half_2" type="box" pos="0.0029665631459994952 0.009130142556433473 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_sae_half_3" type="box" pos="-0.0029665631459994944 0.009130142556433475 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_sae_half_4" type="box" pos="-0.0077665631459994935 0.0056427384220077426 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_sae_half_5" type="box" pos="-0.0096 1.175660927181459e-18 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_sae_half_6" type="box" pos="-0.007766563145999495 -0.005642738422007741 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_sae_half_7" type="box" pos="-0.0029665631459994965 -0.009130142556433473 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_sae_half_8" type="box" pos="0.002966563145999493 -0.009130142556433475 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_sae_half_9" type="box" pos="0.0077665631459994935 -0.005642738422007743 0.0" size="0.00225 0.0030258944089194845 0.015175000000000001" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_sae_half" type="cylinder" pos="0.0 0.0 0.013175000000000001" size="0.01185 0.002" material="accent_socket_sae_half" />
+    </body>
+    <body name="socket_sae_nine_sixteenths" pos="1.5150000000000001 0.34 0.027571875000000003" childclass="tool">
+      <freejoint name="free_socket_sae_nine_sixteenths" />
+      <geom name="wall_socket_sae_nine_sixteenths_0" type="box" pos="0.01039375 0.0 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 0.0" />
+      <geom name="wall_socket_sae_nine_sixteenths_1" type="box" pos="0.00840872038528461 0.006109292966014893 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 0.6283185307179586" />
+      <geom name="wall_socket_sae_nine_sixteenths_2" type="box" pos="0.0032118453852846103 0.009885043666242752 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 1.2566370614359172" />
+      <geom name="wall_socket_sae_nine_sixteenths_3" type="box" pos="-0.003211845385284609 0.009885043666242753 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 1.8849555921538759" />
+      <geom name="wall_socket_sae_nine_sixteenths_4" type="box" pos="-0.00840872038528461 0.006109292966014894 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 2.5132741228718345" />
+      <geom name="wall_socket_sae_nine_sixteenths_5" type="box" pos="-0.01039375 1.2728672668637802e-18 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 3.141592653589793" />
+      <geom name="wall_socket_sae_nine_sixteenths_6" type="box" pos="-0.00840872038528461 -0.006109292966014892 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 3.7699111843077517" />
+      <geom name="wall_socket_sae_nine_sixteenths_7" type="box" pos="-0.003211845385284611 -0.009885043666242752 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 4.39822971502571" />
+      <geom name="wall_socket_sae_nine_sixteenths_8" type="box" pos="0.0032118453852846077 -0.009885043666242753 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 5.026548245743669" />
+      <geom name="wall_socket_sae_nine_sixteenths_9" type="box" pos="0.00840872038528461 -0.006109292966014895 0.0" size="0.0022499999999999994 0.0032760822929903018 0.015571875" euler="0.0 0.0 5.654866776461628" />
+      <geom name="cap_socket_sae_nine_sixteenths" type="cylinder" pos="0.0 0.0 0.013571875" size="0.012643749999999999 0.002" material="accent_socket_sae_nine_sixteenths" />
+    </body>
+    <body name="level_230" pos="0.03 0.4 0.019" childclass="tool">
+      <freejoint name="free_level_230" />
+      <geom name="beam_level_230" size="0.10400000000000001 0.01 0.007" />
+      <geom name="cap_level_230_-1" pos="-0.1095 0.0 0.0" size="0.0055 0.0106 0.0078000000000000005" material="accent_level_230" />
+      <geom name="cap_level_230_1" pos="0.1095 0.0 0.0" size="0.0055 0.0106 0.0078000000000000005" material="accent_level_230" />
+      <geom name="vial_level_230_0" pos="-0.035 0.0 0.0078000000000000005" size="0.014 0.0045 0.0008" material="accent_level_230" contype="0" conaffinity="0" mass="0" />
+      <geom name="vial_level_230_1" pos="0.0 0.0 0.0078000000000000005" size="0.014 0.0045 0.0008" material="accent_level_230" contype="0" conaffinity="0" mass="0" />
+      <geom name="vial_level_230_2" pos="0.035 0.0 0.0078000000000000005" size="0.014 0.0045 0.0008" material="accent_level_230" contype="0" conaffinity="0" mass="0" />
+      <geom name="hole_level_230_0" pos="-0.089 0.0 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 0.0" />
+      <geom name="hole_level_230_1" pos="-0.09134314575050761 0.005656854249492381 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 0.7853981633974483" />
+      <geom name="hole_level_230_2" pos="-0.097 0.008 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 1.5707963267948966" />
+      <geom name="hole_level_230_3" pos="-0.10265685424949238 0.005656854249492381 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 2.356194490192345" />
+      <geom name="hole_level_230_4" pos="-0.10500000000000001 9.797174393178825e-19 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 3.141592653589793" />
+      <geom name="hole_level_230_5" pos="-0.10265685424949239 -0.00565685424949238 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 3.9269908169872414" />
+      <geom name="hole_level_230_6" pos="-0.097 -0.008 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 4.71238898038469" />
+      <geom name="hole_level_230_7" pos="-0.09134314575050763 -0.005656854249492382 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 5.497787143782138" />
+    </body>
+    <body name="level_300" pos="0.03 0.468 0.019" childclass="tool">
+      <freejoint name="free_level_300" />
+      <geom name="beam_level_300" size="0.13899999999999998 0.01 0.007" />
+      <geom name="cap_level_300_-1" pos="-0.1445 0.0 0.0" size="0.0055 0.0106 0.0078000000000000005" material="accent_level_300" />
+      <geom name="cap_level_300_1" pos="0.1445 0.0 0.0" size="0.0055 0.0106 0.0078000000000000005" material="accent_level_300" />
+      <geom name="vial_level_300_0" pos="-0.035 0.0 0.0078000000000000005" size="0.014 0.0045 0.0008" material="accent_level_300" contype="0" conaffinity="0" mass="0" />
+      <geom name="vial_level_300_1" pos="0.0 0.0 0.0078000000000000005" size="0.014 0.0045 0.0008" material="accent_level_300" contype="0" conaffinity="0" mass="0" />
+      <geom name="vial_level_300_2" pos="0.035 0.0 0.0078000000000000005" size="0.014 0.0045 0.0008" material="accent_level_300" contype="0" conaffinity="0" mass="0" />
+      <geom name="hole_level_300_0" pos="-0.124 0.0 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 0.0" />
+      <geom name="hole_level_300_1" pos="-0.12634314575050762 0.005656854249492381 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 0.7853981633974483" />
+      <geom name="hole_level_300_2" pos="-0.132 0.008 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 1.5707963267948966" />
+      <geom name="hole_level_300_3" pos="-0.1376568542494924 0.005656854249492381 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 2.356194490192345" />
+      <geom name="hole_level_300_4" pos="-0.14 9.797174393178825e-19 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 3.141592653589793" />
+      <geom name="hole_level_300_5" pos="-0.1376568542494924 -0.00565685424949238 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 3.9269908169872414" />
+      <geom name="hole_level_300_6" pos="-0.132 -0.008 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 4.71238898038469" />
+      <geom name="hole_level_300_7" pos="-0.12634314575050762 -0.005656854249492382 0.0" size="0.0032 0.003428843553991205 0.007" euler="0.0 0.0 5.497787143782138" />
+    </body>
+    <body name="pry_bar_200" pos="0.03 0.536 0.0155" childclass="tool">
+      <freejoint name="free_pry_bar_200" />
+      <geom name="stock_pry_bar_200" size="0.08 0.008 0.0035" />
+      <geom name="claw_pry_bar_200" pos="0.08800000000000001 0.0 0.0" size="0.014 0.008 0.0025" euler="0.0 -0.5 0.0" material="accent_pry_bar_200" />
+      <geom name="heel_pry_bar_200" pos="-0.097 0.0 0.0" size="0.003 0.01 0.0035" />
+      <geom name="hole_pry_bar_200_0" pos="-0.07250000000000001 0.0 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 0.0" />
+      <geom name="hole_pry_bar_200_1" pos="-0.0746966991411009 0.005303300858899107 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 0.7853981633974483" />
+      <geom name="hole_pry_bar_200_2" pos="-0.08 0.0075 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 1.5707963267948966" />
+      <geom name="hole_pry_bar_200_3" pos="-0.0853033008588991 0.005303300858899107 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 2.356194490192345" />
+      <geom name="hole_pry_bar_200_4" pos="-0.0875 9.184850993605148e-19 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 3.141592653589793" />
+      <geom name="hole_pry_bar_200_5" pos="-0.0853033008588991 -0.005303300858899106 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 3.9269908169872414" />
+      <geom name="hole_pry_bar_200_6" pos="-0.08 -0.0075 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 4.71238898038469" />
+      <geom name="hole_pry_bar_200_7" pos="-0.0746966991411009 -0.005303300858899108 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 5.497787143782138" />
+    </body>
+    <body name="pry_bar_260" pos="0.03 0.6040000000000001 0.0155" childclass="tool">
+      <freejoint name="free_pry_bar_260" />
+      <geom name="stock_pry_bar_260" size="0.11 0.008 0.0035" />
+      <geom name="claw_pry_bar_260" pos="0.11800000000000001 0.0 0.0" size="0.014 0.008 0.0025" euler="0.0 -0.5 0.0" material="accent_pry_bar_260" />
+      <geom name="heel_pry_bar_260" pos="-0.127 0.0 0.0" size="0.003 0.01 0.0035" />
+      <geom name="hole_pry_bar_260_0" pos="-0.10250000000000001 0.0 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 0.0" />
+      <geom name="hole_pry_bar_260_1" pos="-0.1046966991411009 0.005303300858899107 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 0.7853981633974483" />
+      <geom name="hole_pry_bar_260_2" pos="-0.11 0.0075 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 1.5707963267948966" />
+      <geom name="hole_pry_bar_260_3" pos="-0.1153033008588991 0.005303300858899107 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 2.356194490192345" />
+      <geom name="hole_pry_bar_260_4" pos="-0.1175 9.184850993605148e-19 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 3.141592653589793" />
+      <geom name="hole_pry_bar_260_5" pos="-0.1153033008588991 -0.005303300858899106 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 3.9269908169872414" />
+      <geom name="hole_pry_bar_260_6" pos="-0.11 -0.0075 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 4.71238898038469" />
+      <geom name="hole_pry_bar_260_7" pos="-0.1046966991411009 -0.005303300858899108 0.0" size="0.0032 0.0032145408318667544 0.0035" euler="0.0 0.0 5.497787143782138" />
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="link0" body2="link1" />
+    <exclude body1="a2_link0" body2="arm2_pedestal" />
+    <exclude body1="a2_link0" body2="arm2_carriage" />
+    <exclude body1="a2_link0" body2="a2_link1" />
+    <exclude body1="link0" body2="workbench" />
+    <exclude body1="link0" body2="wall" />
+  </contact>
+  <actuator>
+    <general class="panda" name="actuator1" joint="joint1" gainprm="4500" biasprm="0 -4500 -450" />
+    <general class="panda" name="actuator2" joint="joint2" gainprm="4500" biasprm="0 -4500 -450" ctrlrange="-1.7628 1.7628" />
+    <general class="panda" name="actuator3" joint="joint3" gainprm="3500" biasprm="0 -3500 -350" />
+    <general class="panda" name="actuator4" joint="joint4" gainprm="3500" biasprm="0 -3500 -350" ctrlrange="-3.0718 -0.0698" />
+    <general class="panda" name="actuator5" joint="joint5" gainprm="2000" biasprm="0 -2000 -200" forcerange="-12 12" />
+    <general class="panda" name="actuator6" joint="joint6" gainprm="2000" biasprm="0 -2000 -200" forcerange="-12 12" ctrlrange="-0.0175 3.7525" />
+    <general class="panda" name="actuator7" joint="joint7" gainprm="2000" biasprm="0 -2000 -200" forcerange="-12 12" />
+    <general class="panda" name="actuator8" tendon="split" forcerange="-40 40" ctrlrange="0 255" gainprm="0.1568627451 0 0" biasprm="0 -1000 -20" />
+    <position name="deploy_servo" joint="deploy_hinge" kp="900" forcerange="-90 90" ctrlrange="0 1.570796" />
+    <general class="a2_panda" name="a2_actuator1" joint="a2_joint1" gainprm="4500" biasprm="0 -4500 -450" />
+    <general class="a2_panda" name="a2_actuator2" joint="a2_joint2" gainprm="4500" biasprm="0 -4500 -450" ctrlrange="-1.7628 1.7628" />
+    <general class="a2_panda" name="a2_actuator3" joint="a2_joint3" gainprm="3500" biasprm="0 -3500 -350" />
+    <general class="a2_panda" name="a2_actuator4" joint="a2_joint4" gainprm="3500" biasprm="0 -3500 -350" ctrlrange="-3.0718 -0.0698" />
+    <general class="a2_panda" name="a2_actuator5" joint="a2_joint5" gainprm="2000" biasprm="0 -2000 -200" forcerange="-12 12" />
+    <general class="a2_panda" name="a2_actuator6" joint="a2_joint6" gainprm="2000" biasprm="0 -2000 -200" forcerange="-12 12" ctrlrange="-0.0175 3.7525" />
+    <general class="a2_panda" name="a2_actuator7" joint="a2_joint7" gainprm="2000" biasprm="0 -2000 -200" forcerange="-12 12" />
+    <general class="a2_panda" name="a2_actuator8" tendon="a2_split" forcerange="-40 40" ctrlrange="0 255" gainprm="0.1568627451 0 0" biasprm="0 -1000 -20" />
+  </actuator>
+  <tendon>
+    <fixed name="split">
+      <joint joint="finger_joint1" coef="0.5" />
+      <joint joint="finger_joint2" coef="0.5" />
+    </fixed>
+    <fixed name="a2_split">
+      <joint joint="a2_finger_joint1" coef="0.5" />
+      <joint joint="a2_finger_joint2" coef="0.5" />
+    </fixed>
+  </tendon>
+  <equality>
+    <joint joint1="finger_joint1" joint2="finger_joint2" solimp="0.95 0.99 0.001" solref="0.005 1" />
+    <joint joint1="a2_finger_joint1" joint2="a2_finger_joint2" solimp="0.95 0.99 0.001" solref="0.005 1" />
+  </equality>
+</mujoco>
