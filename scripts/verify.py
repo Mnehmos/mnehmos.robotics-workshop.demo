@@ -8,6 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from workshop.robotics.adapter import MujocoAdapter
+from workshop.robotics.attention import CONTROLLERS
 from workshop.runner import Run
 
 
@@ -16,10 +17,16 @@ def main() -> int:
     parser.add_argument(
         "--seeds", type=int, nargs="+", default=[0, 1, 2, 7, 19, 42, 73, 101, 2026, 9999]
     )
-    parser.add_argument("--output", type=Path, default=Path("artifacts/verification.json"))
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--controller", choices=CONTROLLERS, default="baseline")
     args = parser.parse_args()
+    if args.output is None:
+        directory = Path("artifacts")
+        if args.controller != "baseline":
+            directory /= args.controller
+        args.output = directory / "verification.json"
     outcomes = []
-    adapter = MujocoAdapter(args.seeds[0])
+    adapter = MujocoAdapter(args.seeds[0], controller=args.controller)
     for index, seed in enumerate(args.seeds):
         if index:
             adapter.reset(seed)
@@ -38,6 +45,7 @@ def main() -> int:
         outcomes.append(result)
         print(json.dumps(result), flush=True)
     summary = {
+        "controller": args.controller,
         "passed": sum(item["success"] for item in outcomes),
         "total": len(outcomes),
         "outcomes": outcomes,

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from workshop.robotics.adapter import MujocoAdapter
+from workshop.robotics.attention import CONTROLLERS
 from workshop.runner import Run
 from workshop.scenes import SCENES, SceneNotFoundError, get_scene
 
@@ -62,6 +63,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Multi-arm scenes: one arm moving at a time (baseline for the simultaneous run)",
     )
+    parser.add_argument(
+        "--controller",
+        choices=CONTROLLERS,
+        help="IK controller (default: baseline, or the replay report's controller)",
+    )
     args = parser.parse_args(argv)
 
     if args.list_scenes:
@@ -85,12 +91,17 @@ def main(argv: list[str] | None = None) -> int:
             args.scene = str(report.get("scene", "001"))
             manifest = get_scene(args.scene)
             args.seed = seed_value(str(report["seed"]))
+            if args.controller is None:
+                args.controller = report.get("controller", "baseline")
+                if args.controller not in CONTROLLERS:
+                    raise ValueError("Unknown controller in report")
             args.serial = report.get("execution_mode") == "serial"
             if report.get("scatter_profile") == "clutter":
                 args.clutter = True
         except (OSError, KeyError, ValueError, SceneNotFoundError) as exc:
             parser.error(f"Cannot replay this report: {exc}")
 
+    controller = args.controller or "baseline"
     scatter = "clutter" if args.clutter else "clear"
     if not args.headless and not args.record:
         from workshop.menu import booth_scene
@@ -101,11 +112,15 @@ def main(argv: list[str] | None = None) -> int:
         # and the booth hands back to the menu when its window closes.
         menu_first = args.scene is None and not (args.start or args.clutter)
         adapter = (
-            None if menu_first else MujocoAdapter(args.seed, scene=manifest.id, scatter=scatter)
+            None
+            if menu_first
+            else MujocoAdapter(args.seed, scene=manifest.id, scatter=scatter, controller=controller)
         )
         start = args.start
         while True:
-            action = Viewer(adapter, args.report, args.speed, seed=args.seed).show(start)
+            action = Viewer(
+                adapter, args.report, args.speed, seed=args.seed, controller=controller
+            ).show(start)
             adapter = None
             start = False
             if action != "booth":
@@ -115,8 +130,10 @@ def main(argv: list[str] | None = None) -> int:
             Inspector(booth_scene().id).show()
 
     prefix = "" if manifest.id == "001" else f"-{manifest.id}"
+    if controller != "baseline":
+        prefix += f"-{controller}"
     report_path = args.report or Path("artifacts") / f"run{prefix}-{args.seed}.json"
-    adapter = MujocoAdapter(args.seed, scene=manifest.id, scatter=scatter)
+    adapter = MujocoAdapter(args.seed, scene=manifest.id, scatter=scatter, controller=controller)
     run = Run(adapter, serial=args.serial)
     recorder = None
     if args.record:
@@ -139,7 +156,8 @@ def main(argv: list[str] | None = None) -> int:
         if recorder:
             recorder.still(args.record.with_suffix(".final.png"))
         summary = (
-            f"{run.status.upper()} | scene {manifest.id} | {scatter} | seed {args.seed} | "
+            f"{run.status.upper()} | scene {manifest.id} | {scatter} | {controller} | "
+            f"seed {args.seed} | "
             f"{adapter.observe(commit=False).stored_count}/{len(manifest.tools)} stored"
         )
         if run.multi_arm:

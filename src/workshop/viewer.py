@@ -37,8 +37,10 @@ HUD_SECONDS = 0.1
 MAX_LAG_SECONDS = 0.25  # beyond this, drop the simulation's timing debt (no fast-forward)
 
 
-def default_report_path(scene_id: str) -> Path:
+def default_report_path(scene_id: str, controller: str = "baseline") -> Path:
     prefix = "" if scene_id == "001" else f"-{scene_id}"
+    if controller != "baseline":
+        prefix += f"-{controller}"
     return Path("artifacts") / f"viewer{prefix}-latest.json"
 
 
@@ -51,8 +53,10 @@ class Viewer:
         *,
         visible: bool = True,
         seed: int = 7,
+        controller: str = "baseline",
     ):
         self.report_override = report_path
+        self.controller = adapter.controller if adapter is not None else controller
         self.launch_seed = adapter.seed if adapter is not None else seed
         self.speed = speed
         self.menu = Menu()
@@ -119,7 +123,9 @@ class Viewer:
 
     @property
     def report_path(self) -> Path:
-        return self.report_override or default_report_path(self.adapter.manifest.id)
+        return self.report_override or default_report_path(
+            self.adapter.manifest.id, self.controller
+        )
 
     # ---------------------------------------------------------------- scenes
 
@@ -130,6 +136,7 @@ class Viewer:
         if self.context is not None:
             self.context.free()
         self.adapter = adapter
+        self.controller = adapter.controller
         self.run = Run(adapter)
         self._hud_images.clear()
         self._sidebar_key = None
@@ -166,7 +173,9 @@ class Viewer:
         self.set_notice(f"Loading {manifest.title}...")
         self.draw_menu()
         try:
-            adapter = MujocoAdapter(seed, scene=manifest.id, scatter=wanted)
+            adapter = MujocoAdapter(
+                seed, scene=manifest.id, scatter=wanted, controller=self.controller
+            )
         except Exception as exc:
             self.set_notice(f"Could not load scene {manifest.id}: {exc}", error=True)
             return
@@ -220,7 +229,7 @@ class Viewer:
     def update_title(self):
         title = TITLE
         if self.mode == "scene" and self.adapter is not None:
-            title += f"  -  {self.adapter.manifest.title}"
+            title += f"  -  {self.adapter.manifest.title}  /  {self.controller}"
         badge = "  [REC]" if self.recorder else "  [REC ARMED]" if self.record_armed else ""
         glfw.set_window_title(self.window, title + badge)
 

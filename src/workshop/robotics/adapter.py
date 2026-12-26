@@ -35,6 +35,7 @@ from workshop.world.models import (
     WorkspaceState,
 )
 
+from .attention import CONTROLLERS, attention_step
 from .awareness import Awareness, ClearanceBlocked, SafetyEvent
 from .scene import STOWED_ANGLE, build_scene
 
@@ -109,7 +110,17 @@ class MotionSegment:
 
 
 class MujocoAdapter:
-    def __init__(self, seed: int = 7, scene: str = "001", scatter: str = "clear"):
+    def __init__(
+        self,
+        seed: int = 7,
+        scene: str = "001",
+        scatter: str = "clear",
+        *,
+        controller: str = "baseline",
+    ):
+        if controller not in CONTROLLERS:
+            raise ValueError(f"Unknown IK controller: {controller}")
+        self.controller = controller
         self.manifest: SceneManifest = get_scene(scene)
         self.profile_name = scatter
         self.model = mujoco.MjModel.from_xml_string(build_scene(manifest=self.manifest))
@@ -993,7 +1004,10 @@ class MujocoAdapter:
                 mujoco.mj_jacSite(self.model, self.scratch, jacp, jacr, arm.site_id)
                 jac = np.vstack((jacp[:, arm.dofs], jacr[:, arm.dofs] * 0.4))
                 error = np.r_[error_p, error_r * 0.4]
-                update = jac.T @ np.linalg.solve(jac @ jac.T + np.eye(6) * 0.0004, error)
+                if self.controller == "attention":
+                    update = attention_step(jac, error)
+                else:
+                    update = jac.T @ np.linalg.solve(jac @ jac.T + np.eye(6) * 0.0004, error)
                 update *= min(1.0, 0.12 / max(float(np.max(np.abs(update))), 1e-9))
                 q = np.clip(q + update, arm.limits[:, 0] + 0.015, arm.limits[:, 1] - 0.015)
         raise MotionError(f"No legal IK solution for {position.round(4).tolist()}")

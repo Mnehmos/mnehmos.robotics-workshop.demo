@@ -125,6 +125,7 @@ class Run:
             "scene": self.adapter.manifest.id,
             "scatter_profile": self.adapter.profile_name,
             "execution_mode": self.mode,
+            "controller": self.adapter.controller,
             "demo_version": __version__,
             "mujoco_version": mujoco.__version__,
             "python_version": platform.python_version(),
@@ -157,6 +158,11 @@ class Run:
             "replay": (
                 f"python scripts/run_demo.py --headless --scene {self.adapter.manifest.id} "
                 f"--seed {self.adapter.seed}"
+                + (
+                    f" --controller {self.adapter.controller}"
+                    if self.adapter.controller != "baseline"
+                    else ""
+                )
                 + (" --clutter" if self.adapter.profile_name == "clutter" else "")
                 + (" --serial" if self.serial else "")
             ),

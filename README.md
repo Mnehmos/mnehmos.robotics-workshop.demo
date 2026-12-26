@@ -47,6 +47,34 @@ uv run python scripts/run_demo.py --replay artifacts/run-42.json --start
 uv run --extra video python scripts/run_demo.py --seed 7 --record artifacts/cleanup.mp4 --speed 2
 ```
 
+### Compare the two IK controllers
+
+The default remains `baseline`. To try the learned joint weights on Windows, double-click
+**Start Attention Demo.cmd** and choose a scene. The viewer title shows the controller.
+To compare the same seed from a terminal, use these commands.
+
+```powershell
+uv run python scripts/run_demo.py --controller attention --scene 001 --seed 42 --start
+uv run python scripts/run_demo.py --controller attention --scene 002 --seed 0 --headless
+uv run python scripts/run_demo.py --controller baseline --scene 002 --seed 0 --headless
+uv run python scripts/verify.py --controller attention
+```
+
+The last command runs the ten-seed single-arm regression and writes
+`artifacts/attention/verification.json`. Headless and viewer attention reports have
+distinct default names. Replay restores the recorded controller unless you explicitly
+pass `--controller`. Reports predating this option default to the baseline.
+
+The experimental option transfers two fitted attention coefficients from a planar
+reaching experiment. Each iteration scores the seven joints by squared translational
+Jacobian column length (meters normalized by 0.95 m) and position in the chain. The
+exponentiated scores have mean one after normalization. For diagonal weights W the
+step is `W Jᵀ (J W Jᵀ + 0.0004 I)⁻¹ e`. The workshop retains its six-component pose
+error, orientation weighting, damping, update cap, joint limits and physical guards.
+Only the relative joint weights transfer. Neither the planar gain nor its damping
+is used. This is a weighted IK experiment, not a transformer trained on workshop tasks.
+Both modes use the same MuJoCo grasp, release, contact and settling checks.
+
 ### Scene 002 · two arms, 37 tools
 
 A plain launch opens the scene menu; pick **Expanded workshop**, or go straight in:
