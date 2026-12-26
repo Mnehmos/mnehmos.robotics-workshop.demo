@@ -74,6 +74,11 @@ error, orientation weighting, damping, update cap, joint limits and physical gua
 Only the relative joint weights transfer. Neither the planar gain nor its damping
 is used. This is a weighted IK experiment, not a transformer trained on workshop tasks.
 Both modes use the same MuJoCo grasp, release, contact and settling checks.
+In Scene 002 the attention controller additionally checks for 20 mm of planned
+finger clearance from the wall while carrying another arm's tool. The existing
+planner can then try a tucked route before moving. This guards against a wall
+contact that stopped the original attention run at 33/37 on seed 0. The test
+in `tests/integration/test_attention.py` preserves the failed pose.
 
 ### Scene 002 · two arms, 37 tools
 

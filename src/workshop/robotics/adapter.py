@@ -166,6 +166,18 @@ class MujocoAdapter:
                 finger_ids.add(self.model.body(f"{spec.prefix}{name}").id)
         self.finger_mask = np.zeros(self.model.nbody, dtype=bool)
         self.finger_mask[list(finger_ids)] = True
+        self._handoff_wall = None
+        self._finger_geoms = {}
+        if controller == "attention" and self.manifest.pad is not None:
+            self._handoff_wall = self.model.geom("wall_panel").id
+            for spec in self.manifest.arms:
+                bodies = [
+                    self.model.body(spec.prefix + side + "_finger").id for side in ("left", "right")
+                ]
+                collision = (self.model.geom_contype | self.model.geom_conaffinity) != 0
+                self._finger_geoms[spec.id] = np.flatnonzero(
+                    np.isin(self.model.geom_bodyid, bodies) & collision
+                )
         self.tool_mask = np.zeros(self.model.nbody, dtype=bool)
         self.tool_mask[[self.model.body(tool.id).id for tool in self.manifest.tools]] = True
         self.held_tool = None  # back-compat view of arm1's gripper
@@ -701,6 +713,22 @@ class MujocoAdapter:
             return
         raise last_error
 
+    def _check_handoff_wall(self, arm: ArmRuntime) -> None:
+        """Reserve tracking clearance on loaded transfers to the other arm."""
+        if self._handoff_wall is None or not arm.held_tool:
+            return
+        if self.manifest.holder_for(arm.held_tool).arm_id == arm.spec.id:
+            return
+        # A nominally clear sweep grazed the top corner under servo lag (002, seed 0).
+        # Reject it before dispatch so move_task can preflight the tucked route.
+        margin = 0.020
+        for geom in self._finger_geoms[arm.spec.id]:
+            gap = mujoco.mj_geomDistance(
+                self.model, self.scratch, geom, self._handoff_wall, margin, None
+            )
+            if gap < margin:
+                raise MotionError("Insufficient finger clearance at the handoff wall.")
+
     def _synchronized_preflight(
         self,
         arm: ArmRuntime,
@@ -752,6 +780,7 @@ class MujocoAdapter:
                     mujoco.mju_mat2Quat(tool_qpos[3:], (rotation @ relative_rotation).ravel())
             mujoco.mj_forward(self.model, self.scratch)
             self.assert_safe_contacts(self.scratch)
+            self._check_handoff_wall(arm)
         self.checked_segments += 1
 
     def _settle_task(self, seconds: float, notify: bool = True) -> Task:
@@ -1115,6 +1144,7 @@ class MujocoAdapter:
                 mujoco.mju_mat2Quat(tool_qpos[3:], (rotation @ relative_rotation).ravel())
             mujoco.mj_forward(self.model, self.scratch)
             self.assert_safe_contacts(self.scratch)
+            self._check_handoff_wall(arm)
         self.checked_segments += 1
 
     def move_task(

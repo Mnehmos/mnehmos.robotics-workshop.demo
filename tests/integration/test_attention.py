@@ -61,3 +61,34 @@ def test_attention_cleanup_physically_verifies_and_records_controller():
     assert all(g["finger_contacts"] == 2 for g in report["grasp_evidence"])
     adapter.settle(1.0)
     assert run.workshop.verify_complete()
+
+
+def test_loaded_handoff_reserves_clearance_before_wall_contact():
+    import mujoco
+
+    adapter = MujocoAdapter(0, scene="002", controller="attention")
+    arm = adapter.arm1
+    arm.held_tool = "wrench_sae_nine_sixteenths"
+    # Seed 0, first attention run at t=452.968 s. Vary only joint 1 to
+    # reproduce a safe sweep, a near miss, and the original wall collision.
+    scratch = adapter.scratch
+    scratch.qpos[:] = adapter.data.qpos
+    scratch.qpos[arm.qpos] = [
+        -0.05642471,
+        -0.89947047,
+        -1.1227388,
+        -1.75889454,
+        -0.91865831,
+        1.50328404,
+        -0.58239749,
+    ]
+    for joint, opening in zip(arm.finger_joints, [0.00692777, 0.00703807], strict=True):
+        scratch.joint(joint).qpos[0] = opening
+    for yaw in (-0.05642471, -0.08):
+        scratch.qpos[arm.qpos[0]] = yaw
+        mujoco.mj_forward(adapter.model, scratch)
+        with pytest.raises(MotionError, match="finger clearance"):
+            adapter._check_handoff_wall(arm)
+    scratch.qpos[arm.qpos[0]] = -0.14
+    mujoco.mj_forward(adapter.model, scratch)
+    adapter._check_handoff_wall(arm)
