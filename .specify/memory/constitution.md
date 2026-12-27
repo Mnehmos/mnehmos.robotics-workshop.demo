@@ -87,6 +87,7 @@ crane. Steel is held by clamp contact alone. Point constraints stand for bolts a
 only at a joint whose live hole offsets pass its clearance gate, where the steel already sits.
 A joint coupling stands for the thread of each bolt the robot drives; only turning advances it.
 Bracing rods are tendons that can only pull and stay slack until fitted and tightened.
+The robot's two rods are carried and seated by contact; only turning a take-up shortens them.
 Affected verification: grip, fit, contact, tipping, and push tests with
 no-bolts and no-rods controls.
 The dual-body robot of amendment 4 may join this scene and share its physics state.

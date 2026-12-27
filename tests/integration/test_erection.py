@@ -93,7 +93,7 @@ def test_a_rod_pulls_but_never_pushes():
     assert run.rod_tension(name) == 0  # not fitted yet
     assert pull(length + 0.001) == 0
     assert pull(length - 0.001) == pytest.approx(run.rod_tension(name), rel=1e-3)
-    assert run.rod_tension(name) == pytest.approx(9840, rel=0.01)
+    assert run.rod_tension(name) == pytest.approx(10482, rel=0.01)
 
 
 def _stand_left_columns(run, lean=0.0):
@@ -141,3 +141,11 @@ def test_whole_bay_stands_and_depends_on_its_bolts():
     assert report["sway_braced_mm"] < 10
     assert report["sway_unbraced_mm"] > 200
     assert report["sway_peak_rod_kN"] < ROD_YIELD / 1000
+
+
+def test_a_tool_resting_on_released_steel_is_not_a_collision():
+    run = Erector(0, record_hz=0)
+    run.let_go = ["rafter_br"], run.state[:3].copy()
+    assert run._leaving("rafter_br") and not run._leaving("rafter_bl")
+    run.state = run.state + [0, 0, 0.03, *[0] * (len(run.state) - 3)]
+    assert not run._leaving("rafter_br")

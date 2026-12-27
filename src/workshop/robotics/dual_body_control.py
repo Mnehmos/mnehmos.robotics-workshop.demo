@@ -101,6 +101,7 @@ class Move:
     path: np.ndarray
     speed: float = JOINT_SPEED
     allowed: frozenset[frozenset[int]] = field(default_factory=frozenset)
+    clock: np.ndarray | None = None  # shared by hands that must stay in step on one piece
 
 
 def _rotation_error(target: np.ndarray, current: np.ndarray) -> np.ndarray:
@@ -124,6 +125,7 @@ def _densify(points, step: float = 0.02) -> np.ndarray:
 
 class DualBodyRobot:
     belts = dict.fromkeys(BODIES, HOLSTERS)  # holsters each body wears
+    leg_reach = STABILIZER_REACH * SCALE  # m the front stabilizers slide out
 
     def __init__(self, seed: int = 0, job: str = "bench"):
         self.job = JOBS[job]
@@ -518,7 +520,10 @@ class DualBodyRobot:
     def _drive(self, moves: list[Move]) -> None:
         dt = self.model.opt.timestep
         lengths = [np.abs(np.diff(v.path, axis=0)).max(axis=1) for v in moves]
-        marks = [np.concatenate(([0.0], np.cumsum(length))) for length in lengths]
+        marks = [
+            np.concatenate(([0.0], np.cumsum(length))) if v.clock is None else v.clock
+            for length, v in zip(lengths, moves)
+        ]
         duration = max(0.3, *(1.875 * mark[-1] / v.speed for mark, v in zip(marks, moves)))
         allowed = frozenset().union(*(move.allowed for move in moves))
         previous = [move.path[0] for move in moves]
@@ -585,7 +590,7 @@ class DualBodyRobot:
 
     def stabilizers(self, down: bool, allowed=frozenset()) -> None:
         """Extend the front legs, then lower the pads; or the reverse."""
-        reach = {f"stabilizer_{s}_reach": STABILIZER_REACH * SCALE if down else 0.0 for s in SIDES}
+        reach = {f"stabilizer_{s}_reach": self.leg_reach if down else 0.0 for s in SIDES}
         jacks = {f"stabilizer_{s}_jack": JACK_TRAVEL * SCALE if down else 0.0 for s in SIDES}
         for part in (reach, jacks) if down else (jacks, reach):
             self.carriage(1.0, allowed, **part)
@@ -652,7 +657,7 @@ class DualBodyRobot:
         side = WHEEL_Y + WHEEL_HALF_WIDTH
         rear, front = (AXLES_X[0], side), (AXLES_X[1], side)
         if self._stabilizers_down():
-            front = (STABILIZER_X, 0.36 + 0.31 + STABILIZER_REACH)
+            front = (STABILIZER_X, 0.36 + 0.31 + self.leg_reach / SCALE)
         rear, front = (SCALE * np.array(p) for p in (rear, front))
         x, y = point - here, abs(float(centre[1] - line))
         edge = front - rear  # along one flank; the other mirrors it
@@ -689,8 +694,11 @@ class DualBodyRobot:
                 return holster
         raise DualBodyError(f"{arm.id} has no holster for {kind}.")
 
-    def attach(self, kinds: dict[str, str]) -> None:
-        """Take tools off the belt: `{arm id: kind}`. All listed arms move together."""
+    def attach(self, kinds: dict[str, str], quarters: dict[str, int] | None = None) -> None:
+        """Take tools off the belt: `{arm id: kind}`. All listed arms move together.
+
+        `quarters` fixes how many quarter turns the wrist makes on a tool's square pommel.
+        """
         approaches, exits, jobs = [], [], []
         for arm_id, kind in kinds.items():
             arm = self.arms[arm_id]
@@ -707,7 +715,8 @@ class DualBodyRobot:
             stops = [seat + up * APPROACH, seat]
             leave = [seat, seat + up * LIFT_OFF, seat + up * LIFT_OFF + out * SLIDE_OUT]
             options = []
-            for quarter in range(4):  # the pommel is square, so four wrist headings fit
+            # The pommel is square, so four wrist headings fit.
+            for quarter in [quarters[arm_id]] if quarters else range(4):
                 c, s = np.cos(quarter * np.pi / 2), np.sin(quarter * np.pi / 2)
                 turn = np.array([[c, s, 0], [s, -c, 0], [0, 0, -1.0]])
                 options.append((stops + leave[1:], rot @ turn))

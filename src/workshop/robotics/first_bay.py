@@ -17,6 +17,7 @@ from dataclasses import replace
 import mujoco
 import numpy as np
 
+from .brace_rods import add_rods
 from .dual_body import (
     BODIES,
     BOLTING_BELTS,
@@ -38,7 +39,7 @@ from .dual_body_control import (
     Move,
 )
 from .erection import BAY, IN, PEDESTAL, build_erection
-from .erection_control import ErectionError, Erector, label
+from .erection_control import Erector, label
 
 FEED_X = -10.5  # beam stands, on the building's X axis
 ROBOT_X = FEED_X - JOBS["roof"].beam_x_m  # the forklift's working position
@@ -141,6 +142,7 @@ def build_first_bay() -> mujoco.MjSpec:
     )
     for i in range(4):
         _screws(site, f"beam_l{i}")
+    add_rods(site)
     robot = mujoco.MjSpec.from_string(build_dual_body(job="roof", bolting=True))
     for name in DROP_STANDINS:
         robot.delete(robot.body(name))
@@ -240,6 +242,15 @@ class SiteCrane(Erector):
         self.lockstep = lockstep
         super().__init__(seed, record_hz, scene)
 
+    def add_loads(self, parts):
+        """Take on the bracing rods, delivered a few millimetres out of place like the rest."""
+        rng = np.random.default_rng(self.seed + 200)
+        for name, part in parts.items():
+            self.parts[name] = part
+            self.body[name] = self.model.body(name).id
+            at = self.model.joint(f"free_{name}").qposadr[0]
+            self.data.qpos[at : at + 2] += rng.uniform(-0.008, 0.008, 2)
+
     def _advance(self):
         self.lockstep.advance()
 
@@ -296,6 +307,7 @@ class SiteRobot(DualBodyRobot):
     """The dual-body robot working on the real steel in the shared scene."""
 
     belts = BOLTING_BELTS
+    leg_reach = 0.45  # m; its feet come down beside the rod brackets on the columns
 
     def __init__(self, seed, scene, plan_model, crane, lockstep):
         self.job = ROOF_JOB
@@ -480,9 +492,9 @@ class SiteRobot(DualBodyRobot):
         sixth = math.pi / 3
 
         def error(end):
-            x = self.pose(f"{arms[end].body}_driver_nose")[1][:, 0]
-            head = self.pose(screws[end])[1][:, 0]
-            turn = math.atan2(head[1], head[0]) - math.atan2(x[1], x[0])
+            nose = self.pose(f"{arms[end].body}_driver_nose")[1][:, 0]
+            x = self.pose(screws[end])[1].T @ nose
+            turn = -math.atan2(x[1], x[0])
             return (turn + sixth / 2) % sixth - sixth / 2
 
         def square():
@@ -500,11 +512,15 @@ class SiteRobot(DualBodyRobot):
         The bolt is measured every time, because the seated beam can still creep a little.
         """
         for _ in range(10):
-            miss = {end: self.pose(screws[end])[0] - self._tip(arm) for end, arm in arms.items()}
-            worst = max(float(np.hypot(*m[:2])) for m in miss.values())
+            miss = {}
+            for end, arm in arms.items():
+                head, facing = self.pose(screws[end])
+                off = head - self._tip(arm)
+                miss[end] = off - facing[:, 2] * (facing[:, 2] @ off)
+            worst = max(float(np.linalg.norm(m)) for m in miss.values())
             if worst < 0.0005:
                 break
-            self._drive([self._slide(arm, miss[end] * [1, 1, 0], 0.1) for end, arm in arms.items()])
+            self._drive([self._slide(arm, miss[end], 0.1) for end, arm in arms.items()])
         return worst
 
     def _approach(self, arms, screws, heads, press):
@@ -698,90 +714,3 @@ class SiteRobot(DualBodyRobot):
         self.carriage(10.0, lift=0.0)
         self.ready()
         self.lockstep.signal(f"parked {name}")
-
-
-class FirstBay:
-    """Both machines, one physics state."""
-
-    def __init__(self, seed=0, record_hz=30):
-        self.model = compile_first_bay()
-        self.data = mujoco.MjData(self.model)
-        self.lockstep = Lockstep(lambda: mujoco.mj_step(self.model, self.data))
-        scene = self.model, self.data
-        self.crane = SiteCrane(seed, scene, self.lockstep, record_hz)
-        self.robot = SiteRobot(seed, scene, compile_first_bay(), self.crane, self.lockstep)
-        self.robot.place()
-        self.stand_top = float(
-            max(
-                self.data.geom_xpos[i][2] + self.model.geom_size[i][2]
-                for i in range(self.model.ngeom)
-                if self.model.body(self.model.geom_bodyid[i]).name == "stand_0"
-            )
-        )
-
-    def frames(self):
-        crane = self.crane
-        crane.hold(0.5)
-        for f in ("a", "b"):
-            crane.column(f"column_{f}l")
-            crane.column(f"column_{f}r")
-            crane.half_rafter(f"rafter_{f}l", True)
-            crane.half_rafter(f"rafter_{f}r", False)
-            crane.rafter(f)
-        up = crane.state.copy()
-        up[2] += 0.25
-        crane.move(up)
-        crane.move(crane._polar(math.radians(-85), 7.6, 8.0, crane.state))
-
-    def equip(self):
-        self.crane.event("Robot takes four beam clamps from its belts")
-        self.robot.attach({arm: "clamp" for arm in self.robot.arms})
-        self.robot.ready()
-
-    def _crane_roof(self, order):
-        crane, previous = self.crane, None
-        for i in order:
-            if previous:
-                crane.wait_for(f"out {previous}")
-                crane.cross(-1)
-                crane.wait_for(f"parked {previous}")
-            left = f"beam_l{i}"
-            crane.feed(left, self.stand_top + 0.0005)
-            crane.cross(1)
-            self.lockstep.signal(f"clear {left}")
-            crane.beam(f"beam_r{3 - i}")
-            crane.move(crane._polar(math.radians(60), 7.6, 8.0, crane.state))
-            previous = left
-
-    def _robot_roof(self, order):
-        self.equip()
-        for i in order:
-            if i != order[0]:
-                self.robot.back_to_clamps()
-            self.robot.set_beam(f"beam_l{i}")
-        self.crane.event("Robot hangs its tools back on its belts")
-        self.robot.stow(self.robot.arms)
-        self.robot.ready()
-        if not self.robot.belt_ready():
-            raise DualBodyError("A belt tool moved after it was returned.")
-
-    def roof(self, order=(3, 2, 1, 0)):
-        self.lockstep.together(lambda: self._crane_roof(order), lambda: self._robot_roof(order))
-        self.crane.brace()
-        self.crane.event("First bay standing")
-        self.crane.hold(5.0)
-
-    def sequence(self):
-        self.frames()
-        self.roof()
-
-    def report(self):
-        report = self.crane.report()
-        report["robot_receipts"] = self.robot.receipts
-        report["beams_set_by_robot"] = sum(
-            r["action"] == "set_roof_beam" for r in self.robot.receipts
-        )
-        return report
-
-
-FAILURES = (ErectionError, DualBodyError)

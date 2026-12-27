@@ -14,9 +14,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from workshop.robotics.bay_job import FirstBay  # noqa: E402
 from workshop.robotics.dual_body_control import DualBodyError  # noqa: E402
 from workshop.robotics.erection_control import ErectionError, Erector  # noqa: E402
-from workshop.robotics.first_bay import FirstBay  # noqa: E402
 
 
 def main():

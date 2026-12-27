@@ -58,6 +58,7 @@ class Erector:
     def __init__(self, seed=0, record_hz=30, scene=None):
         """`scene` is (model, data) when the site is shared with another machine."""
         self.xml, self.parts, joints = build_erection()
+        self.steel = tuple(self.parts)  # the building itself, whatever else the crane may lift
         self.joints = {j.name: j for j in joints}
         if scene is None:
             model = mujoco.MjModel.from_xml_string(self.xml)
@@ -88,6 +89,7 @@ class Erector:
         self.integral = dict.fromkeys(ACTUATORS, 0.0)
         self.velocity = dict.fromkeys(ACTUATORS, 0.0)
         self.held: list[str] = []
+        self.let_go = [], np.zeros(3)  # parts last released, and where the tool was
         self.allowed: set[str] = set()
         self.steps = 0
         self.record_every = round(1 / (record_hz * m.opt.timestep)) if record_hz else 0
@@ -236,6 +238,11 @@ class Erector:
                 state[:2] = PEDESTAL + r * np.array([math.cos(a), math.sin(a)])
             self.step(state)
 
+    def _leaving(self, name):
+        """The tool still rests on a part it has let go of until it has lifted 20 mm off it."""
+        parts, at = self.let_go
+        return name in parts and np.linalg.norm(self.state[:3] - at) < 0.02
+
     def _watch(self):
         d = self.data
         for i in range(d.ncon):
@@ -245,7 +252,7 @@ class Erector:
             for a, b in ((c.geom1, c.geom2), (c.geom2, c.geom1)):
                 if a in self.crane:
                     other = self.owner[b]
-                    if a in self.pads and other in self.held:
+                    if a in self.pads and (other in self.held or self._leaving(other)):
                         continue
                     self._fail(f"crane {self.owner[a]} touched {other}")
                 elif self.owner[a] in self.held:
@@ -371,6 +378,7 @@ class Erector:
         self.hold(0.5)
         self._jaws(width + 0.055)
         self.hold(0.7)
+        self.let_go = self.held, self.state[:3].copy()
         self.held, self.allowed = [], set()
         away = self.state.copy()
         away[:3] += rot(away[3], away[4])[:, 2] * back
@@ -699,42 +707,59 @@ class Erector:
                 return self.owner[hit[0]]
         return None
 
-    def brace(self):
-        """Fit an X of rods in both walls, then both roof slopes, and draw each one taut."""
+    def brace(self, done=()):
+        """Fit an X of rods in both walls, then both roof slopes, and draw each one taut.
+
+        `done` names panels somebody has already braced.
+        """
         for panel in dict.fromkeys(r.panel for r in self.rods.values()):
+            if panel in done:
+                continue
             pair = [n for n, r in self.rods.items() if r.panel == panel]
             place = label(panel)
             self.event(f"Fit the rods in {place}")
             self.hold(1.0)
             off = self._check_panel(pair)
-            before = {n: self.pose(n)[0] for n in self.parts}
+            before = {n: self.pose(n)[0] for n in self.steel}
             for name in pair:
-                t = self.tendon[name]
-                self.model.tendon_lengthspring[t, 1] = self.rod_length(name)
-                self.model.tendon_damping[t] = ROD_DAMPING
-                self.event(f"fitted {name}", fitted=name)
+                self.fit_rod(name, self.rod_length(name))
             self.event(f"Tighten the rods in {place}")
             self._draw_up(pair)
-            moved = max(np.linalg.norm(self.pose(n)[0] - p) for n, p in before.items())
-            for name, error in zip(pair, off):
-                self.receipts.append(
-                    {
-                        "rod": name,
-                        "length_m": round(self.rod_length(name), 4),
-                        "off_drawn_length_mm": round(error * 1000, 3),
-                        "tension_kN": round(self.rod_tension(name) / 1000, 3),
-                        "steel_moved_mm": round(float(moved) * 1000, 3),
-                    }
-                )
+            self.accept_rods(pair, off, before)
 
-    def _check_panel(self, pair):
+    def fit_rod(self, name, natural):
+        """From here on the rod resists being stretched past its `natural` length."""
+        t = self.tendon[name]
+        self.model.tendon_lengthspring[t, 1] = natural
+        self.model.tendon_damping[t] = ROD_DAMPING
+        self.event(f"fitted {name}", fitted=name)
+
+    def accept_rods(self, pair, off, before):
+        """Check that both rods of an X hold their tension, and record them."""
+        for name in pair:
+            pull = self.rod_tension(name)
+            if abs(pull - ROD_TENSION) > 0.05 * ROD_TENSION:
+                self._fail(f"{name} holds {pull / 1000:.2f} kN, not {ROD_TENSION / 1000:.0f}")
+        moved = max(np.linalg.norm(self.pose(n)[0] - p) for n, p in before.items())
+        for name, error in zip(pair, off):
+            self.receipts.append(
+                {
+                    "rod": name,
+                    "length_m": round(self.rod_length(name), 4),
+                    "off_drawn_length_mm": round(error * 1000, 3),
+                    "tension_kN": round(self.rod_tension(name) / 1000, 3),
+                    "steel_moved_mm": round(float(moved) * 1000, 3),
+                }
+            )
+
+    def _check_panel(self, pair, paths=True):
         """Stop unless both rods have a clear way and the panel is square; return length errors.
 
         Equal diagonals mean a square panel. The rods of an X are drawn 1.5 in apart, so each is
-        compared with its own drawn length.
+        compared with its own drawn length. `paths` is off when the rods are already hanging.
         """
         for name in pair:
-            blocked = self.rod_blocked(name)
+            blocked = paths and self.rod_blocked(name)
             if blocked:
                 self._fail(f"{name} would touch {blocked}")
         off = [self.rod_length(n) - self._drawn(n) for n in pair]
@@ -757,10 +782,6 @@ class Erector:
                 rate = 5.0 * (aim - self.rod_tension(name)) / self.model.tendon_stiffness[t]
                 self.model.tendon_lengthspring[t, 1] -= rate * dt
             self.step(self.state)
-        for name in pair:
-            pull = self.rod_tension(name)
-            if abs(pull - ROD_TENSION) > 0.05 * ROD_TENSION:
-                self._fail(f"{name} holds {pull / 1000:.2f} kN, not {ROD_TENSION / 1000:.0f}")
 
     # Acceptance ---------------------------------------------------------------------------
 
@@ -779,6 +800,10 @@ class Erector:
         beams = [i for i in range(m.ngeom) if self.owner[i].startswith("beam")]
         masks = m.geom_contype.copy(), m.geom_conaffinity.copy()
         m.geom_contype[beams] = m.geom_conaffinity[beams] = 0
+        if not braced:
+            # Rods lying in their brackets would still catch the frames, so they come out too.
+            loose = [i for i in range(m.ngeom) if self.owner[i].startswith("rod_")]
+            m.geom_contype[loose] = m.geom_conaffinity[loose] = 0
         kept = [j for j in self.eq if not j.endswith("_base")]
         frames = self.sway["braced" if braced else "unbraced"] = []
         result = self._push(kept, braced, force, seconds, frames)
@@ -812,13 +837,13 @@ class Erector:
 
     def report(self):
         worst = {}
-        for n in self.parts:
+        for n in self.steel:
             p, r = self.pose(n)
             tilt = math.degrees(math.acos(np.clip(r[2, 2], -1, 1)))
             worst[n] = {"lean_deg": round(tilt, 4)}
         speed = max(
             np.abs(self.data.qvel[self.model.joint(f"free_{n}").dofadr[0] :][:6]).max()
-            for n in self.parts
+            for n in self.steel
         )
         braced, tension = self.sway_test()
         unbraced, _ = self.sway_test(False)
@@ -830,7 +855,7 @@ class Erector:
             "peak_load_moment_kNm": round(self.peak_moment, 1),
             "min_tipping_margin_m": round(self.min_margin, 2),
             "part_masses_kg": {
-                n: round(float(self.model.body_mass[self.body[n]]), 1) for n in self.parts
+                n: round(float(self.model.body_mass[self.body[n]]), 1) for n in self.steel
             },
             "residual_speed": float(speed),
             "push_bolted_mm": round(self.push_test() * 1000, 3),
@@ -851,6 +876,9 @@ def label(name):
     side = {"l": "left", "r": "right"}
     if name.startswith("rod_"):
         _, kind, tag = name.split("_")
+        if len(tag) == 2:  # one rod rather than its panel
+            order = ("first", "second")[int(tag[1])]
+            return f"the {order} {side[tag[0]]} {kind} rod"
         return f"the {side[tag[0]]} {'wall' if kind == 'wall' else 'roof slope'}"
     kind, tag = name.split("_")
     if kind == "beam":

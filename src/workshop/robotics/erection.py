@@ -47,6 +47,10 @@ ROD_RADIUS = 0.375 * IN
 ROD_AREA = math.pi * ROD_RADIUS**2
 ROD_STIFFNESS = 200e9 * ROD_AREA  # N per unit strain
 ROD_YIELD = 250e6 * 0.334 * IN**2  # N, A36 steel at the threads
+ROD_THETA = math.atan2(140, 162)  # slope of the wall rods
+LUG_Y, LUG_HALF = 9.0, 0.25  # in; bracket face from the web's centre, clear of the flange tips
+ROD_FLAT = 0.0145  # m; half width of the square ends that keep a wall rod from rolling
+LUG_GAP = 0.65  # in; from a rod's centreline to each side of its open pocket
 ROD_SLACK = 100.0  # m; a rod this long never pulls, so it stands for one not fitted yet
 
 STEEL = "0.55 0.17 0.12 1"
@@ -193,9 +197,32 @@ def _column_steel(name, side, joints):
     # Pitched eave seat, then a level bevelled clip for the eave beam.
     s.flange((-12, canopy(-12)), (10, canopy(10)), 0.5, 14, 1)
     s.box(-4, 2, -5, 5, canopy(-4), canopy(-1) + 2)
+    for x, z, y in WALL_LUGS[name[-2]]:
+        _lug(s, x, z, y)
     s.bolts(f"{joints}_base", [(x, y, 1.6) for x, y in FEET], (0, 0, 0.5))
     s.bolts(f"{joints}_knee", [(10, y, z) for y, z in KNEE_ALL], (1, 0, 0))
     return s
+
+
+# Wall rods: each column carries a low bracket for one rod of its X and a high one for the other.
+WALL_X, WALL_Z = (-6.0, -9.0), (10.0, 150.0)  # in
+WALL_LUGS = {
+    "a": ((WALL_X[0], WALL_Z[0], 1), (WALL_X[1], WALL_Z[1], 1)),
+    "b": ((WALL_X[0], WALL_Z[1], -1), (WALL_X[1], WALL_Z[0], -1)),
+}
+
+
+def _lug(s, x, z, way):
+    """Open bracket on the web: a rod goes in from outside the wall and drops in behind a lip."""
+
+    def box(x0, x1, y0, y1, z0, z1):
+        s.box(x0, x1, *sorted((way * y0, way * y1)), z0, z1)
+
+    seat = z - (ROD_FLAT / IN / math.cos(ROD_THETA) + LUG_HALF * math.tan(ROD_THETA))
+    near, far = LUG_Y - LUG_HALF, LUG_Y + LUG_HALF
+    box(x + LUG_GAP, x + LUG_GAP + 0.375, 0.1875, far, z - 2.0, z + 2.5)
+    box(x - LUG_GAP - 0.5, x + LUG_GAP, near, far, seat - 0.5, seat)
+    box(x - LUG_GAP - 0.5, x - LUG_GAP, near, far, seat, seat + 1.0)
 
 
 def _rafter_steel(name, side):
@@ -367,25 +394,29 @@ def build_parts():
 def build_rods():
     """One X of two rods in each side wall and each roof slope.
 
-    The two rods of an X are set 1.5 in apart where they cross, so they pass without touching.
+    The two rods of an X are set 3 in apart in a wall and 1.5 in apart in the roof, so they pass
+    without touching. Wall rods sit in brackets that stand out past the column flanges.
     """
     rods = []
-    for kind, piece, low, high in (
-        ("wall", "column", (-6.0, 10.0), (-6.0, 150.0)),
-        ("roof", "rafter", (22.0, top(22) - 8), (222.0, top(222) - 6)),
+    for kind, piece, low, high, off in (
+        ("wall", "column", (WALL_X[0], WALL_Z[0]), (WALL_X[0], WALL_Z[1]), LUG_Y),
+        ("roof", "rafter", (22.0, top(22) - 8), (222.0, top(222) - 6), 0.0),
     ):
-        shift = (1.5, 0) if kind == "wall" else (0, -1.5)
+        shift = (WALL_X[1] - WALL_X[0], 0) if kind == "wall" else (0, -1.5)
         for tag, side in (("l", 1), ("r", -1)):
             for k in (0, 1):
                 ends = [
-                    (side * (x + k * shift[0]) * IN, 0.0, (z + k * shift[1]) * IN)
+                    [side * (x + k * shift[0]) * IN, 0.0, (z + k * shift[1]) * IN]
                     for x, z in (low, high)
                 ]
+                if k:
+                    ends.reverse()
+                ends[0][1], ends[1][1] = off * IN, -off * IN
                 rods.append(
                     Rod(
                         f"rod_{kind}_{tag}{k}",
                         (f"{piece}_a{tag}", f"{piece}_b{tag}"),
-                        tuple(ends[::-1] if k else ends),
+                        tuple(tuple(end) for end in ends),
                     )
                 )
     return rods

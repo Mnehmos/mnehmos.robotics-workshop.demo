@@ -5,6 +5,7 @@ import mujoco
 import numpy as np
 import pytest
 
+from workshop.robotics.bay_job import FirstBay
 from workshop.robotics.dual_body import JOBS
 from workshop.robotics.erection import BAY
 from workshop.robotics.first_bay import (
@@ -12,7 +13,6 @@ from workshop.robotics.first_bay import (
     THREAD,
     TIGHT_NM,
     TURNS,
-    FirstBay,
     Lockstep,
     compile_first_bay,
 )

@@ -93,10 +93,10 @@ Matching diagonals show that a panel is square
 
 | Part | Choice |
 |---|---|
-| Rod | 3/4 in round steel, through the web at each end, with a hillside washer and nut |
-| Length | 5.79 m in the walls, 6.89 m in the roof |
+| Rod | 3/4 in round steel. In the walls its heads bear on open brackets on the column webs; in the roof it goes through the web with a hillside washer and nut |
+| Length | 5.44 m in the walls, 6.89 m in the roof |
 | Model | A MuJoCo tendon with the stiffness of the real rod. It pulls and never pushes |
-| Crossing | The two rods of an X are 1.5 in apart, so they pass each other |
+| Crossing | The two rods of an X are 3 in apart in the walls and 1.5 in the roof, so they pass each other |
 | Before fitting | 10 mm of air around the whole rod, and diagonals within 3.2 mm of matching |
 | Tight | 5 kN in each rod, both of a pair drawn up together |
 
@@ -106,6 +106,31 @@ roof beams may pivot on their bolts. A 5 kN push at one eave then moves it about
 Without rods the same push tips it 0.63 m, where its feet jam on their anchor bolts.
 
 Rod size, positions and tension are choices made here, not an engineered bracing design.
+
+### The robot fits the left wall
+
+With `--robot`, the two rods of the left wall are bodies with weight (about 19 kg each with their
+fittings). The robot fits them with the tools it already carries. No rod is welded or placed.
+
+1. The crane lifts a rod by two tees and lays it on the beam stands, one rod at a time, because a
+   waiting rod would block the truck.
+2. The robot's two inner hands hook it under two spools, 2 m apart. Both arms turn it to the
+   slope of the wall together while the forklift carries it to the columns.
+3. The rod goes over the lips of its brackets and drops in. Its weight holds it, so the hooks
+   leave. It must rest on both brackets, at the right slope, before the job goes on.
+4. The outer hands swap to the bolt drivers and turn a hexagon head on each rod. Each turn draws
+   the rod in 2 mm, and it gets harder to turn as the rod pulls. The gear does not run back, so
+   the rod stays at 5 kN when the driver leaves. This took about 12 turns and 8.5 Nm.
+
+The rods changed to suit the robot. A rod threaded through holes in two webs cannot be put in by
+hands that stay outside the wall, so the walls use open brackets. Square flats near the heads stop
+a rod rolling in its brackets. The spools, lifting tees and geared take-up are inventions for this
+demo, not catalogue parts.
+
+The other six rods still appear in place. The truck here only drives straight toward the left
+wall, and its frame is too wide to pass between the columns. For the right wall it would have to
+drive around the building. The roof rods lie 5 to 6 m up among the roof beams and are longer than
+the hands can carry side by side, so they need a different way of holding them.
 
 ## What the simulation caught
 
@@ -121,6 +146,14 @@ Rod size, positions and tension are choices made here, not an engineered bracing
 - At the eave, an arm posture that reached the bolt from above could not follow it down. The whole
   way down is now planned before the arm moves.
 
+- One robot run stopped because the crane's clamp, already open, was still resting on the rafter it
+  had just let go of, pressed 0.13 mm into it. Resting there is now allowed until it has lifted
+  20 mm; touching anything else still stops the run.
+- The new brackets at the column feet were in the way of a stabilizer foot at one roof beam
+  position. On this site the forklift's legs now slide out 0.45 m instead of 0.60.
+- A rod dropped from above its bracket lips can bounce out, so the forklift lowers it in.
+- A rod with round ends rolled over in its brackets and took its tightener with it. The ends are
+  square now.
 - With spring-centred side guides a column crept 5 mm in the clamp and leaned 1.2 mrad, which
   used up the anchor-hole clearance. The guides now lock in position.
 - That lean also needed a roll axis on the wrist to correct it.
@@ -140,9 +173,12 @@ Rod size, positions and tension are choices made here, not an engineered bracing
 - The crane's own weight is cancelled in its joints. The tipping check adds it back, using an
   assumed 19 t truck.
 - With the robot, only delivery seeds 0 and 1 were run (`results-robot.json`).
-- Nobody is shown fitting the rods. They appear in place and are then tightened. Their weight
-  (about 13 to 15 kg each) and sag are left out, and so is any local bending of the webs.
-- Rods are not solid once fitted. Their paths are checked for clearance only when they go in.
+- Only the left wall's two rods are fitted by the robot, and only with `--robot`. The others
+  appear in place and are then tightened, without weight or sag, and are not solid once fitted.
+  Their paths are checked for clearance only when they go in.
+- A robot-fitted rod is one rigid bar. Its take-up shortens the tension-only tendon that carries
+  the pull, not the bar itself. Bending of webs, brackets and rods is left out.
 - With only column nuts off, the unbraced bay moved 13 mm under the same push instead of tipping,
   because rigid roof beams pry against their seats.
+- For the unbraced half of the sway test the robot's rods are taken out along with their tension.
 - Drill holes are modelled only in the column feet; elsewhere they are measured points.

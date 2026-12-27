@@ -124,7 +124,12 @@ the bolts, while the crane feeds it beams and sets the right half:
 uv run python scripts/erect_bay.py --robot --record artifacts/first-bay-robot.npz
 ```
 
-Last come eight tension rods, an X in each side wall and roof slope. The film ends with the same
+Last come eight tension rods, an X in each side wall and roof slope. The robot hangs the left
+wall's two rods and tightens them; the other six appear in place.
+
+![The robot tightening both rods of the left wall, seen from inside the building](docs/first-bay-rods.png)
+
+The film ends with the same
 push on the bay with and without them; `--part bracing` renders only that part.
 
 ![Side by side: the bay leaning without rods and upright with them](docs/first-bay-bracing.png)

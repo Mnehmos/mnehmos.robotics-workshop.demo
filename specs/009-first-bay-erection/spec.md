@@ -37,6 +37,8 @@ joined by eight roof beams. The result stands with the crane let go.
 
 - **FR-015** After the roof beams, an X of rods goes into both side walls and then both roof
   slopes. A rod goes in only with a clear path and a square panel, and it can only pull.
+- **FR-016** With the robot, the left wall's two rods are solid bodies the crane hands over. The
+  robot hangs each in its brackets by contact and turns its take-up until it pulls 5 kN.
 
 ## Acceptance
 
@@ -49,6 +51,8 @@ joined by eight roof beams. The result stands with the crane let go.
 - **SC-005** All eight rods end tight at 5 kN within 5 %, and tightening moves no steel by 1 mm.
 - **SC-006** With column nuts off and roof beams free to pivot, a 5 kN push at one eave moves the
   braced bay under 10 mm. Without rods the same push tips it over 200 mm (negative control).
+- **SC-007** With the robot, seeds 0 and 1 end with both left wall rods resting in their brackets,
+  tight to 5 kN within 5 % by turning alone. Evidence: `robot_receipts` in `results-robot.json`.
 
 ## Out of scope
 

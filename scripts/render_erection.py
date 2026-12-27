@@ -25,6 +25,7 @@ import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
+from workshop.robotics.brace_rods import ROBOT_RODS  # noqa: E402
 from workshop.robotics.erection import IN, ROD_RADIUS, build_erection, build_rods, top  # noqa: E402
 from workshop.robotics.first_bay import compile_first_bay  # noqa: E402
 
@@ -39,6 +40,7 @@ SWAY = {
     "unbraced": "Without the rods",
 }
 SWAY_RATE = 0.25
+ROD_COLOR = (1.0, 0.55, 0.05, 1)
 ROD_DRAWN = 2.5  # a 3/4 in rod is about one pixel wide from here, so films draw it thicker
 SWAY_VIEW = ((-2.6, 2.0, 2.5), 19.0, 30.0, -8.0)
 SWAY_TEXT = "Same 5 kN push on the left eave, with and without the rods"
@@ -62,6 +64,10 @@ ROBOT_VIEWS = {
     "takes": ((-10.4, 3.0, 3.7), 20.0, 66.0, -12.0),
     "sets": ((-5.0, 2.6, 4.2), 20.5, 50.0, -15.0),
     "hangs": ((-14.2, 2.3, 1.9), 11.0, 128.0, -12.0),
+    "fetch": ((-10.6, 2.4, 2.2), 10.5, 50.0, -10.0),
+    "wall": ((-7.6, 2.4, 2.4), 13.0, 50.0, -10.0),
+    "tighten": ((-6.6, 2.3, 3.2), 6.0, 180.0, -6.0),  # from inside the building
+    "socket": ((-6.4, 0.45, 3.6), 2.4, 285.0, -8.0),
     "both": ((-4.5, 3.0, 2.4), 27.0, 62.0, -12.0),
 }
 BRACE_VIEWS = {
@@ -73,6 +79,16 @@ BRACE_VIEWS = {
 VIEW_OF = {"returns": "takes", "backs": "takes", "swaps": "sets"}
 
 
+# What the robot does with a bracing rod: camera and speed.
+ROD_JOBS = {
+    "waits": ("fetch", 12.0),
+    "picks": ("fetch", 4.0),
+    "hangs": ("wall", 6.0),
+    "returns": ("fetch", 9.0),
+    "swaps": ("equip", 9.0),
+    "tightens": ("tighten", 2.0),
+    "turns": ("socket", 1.5),
+}
 OWN_CAPTION = ("Robot", "First", "Fit", "Tighten")
 
 
@@ -100,10 +116,15 @@ def robot_timeline(events, end):
         for name, t in done.items()
         if name.startswith("beam_l") and name.endswith("_b") and t + 8.0 < end
     ]
+    # A close look at one take-up while its driver turns it, then back for the rest.
+    tight = next((e["time"] for e in events if e.get("fitted") in ROBOT_RODS), None)
+    if tight and any("tightens" in e["text"] for e in jobs):
+        jobs.append({"time": tight - 10.0, "text": "Robot turns each rod's tightener to 5 kN"})
     jobs.sort(key=lambda e: e["time"])
     last = [job for job in jobs if job["text"].startswith("Robot returns")][-1:]
     for job in last:
         job["text"] = "Robot backs out"
+    bracing_from = next((e["time"] for e in jobs if "hooks from" in e["text"]), end)
     for i, job in enumerate(jobs):
         stop = jobs[i + 1]["time"] if i + 1 < len(jobs) else end
         words = job["text"].split()
@@ -111,12 +132,18 @@ def robot_timeline(events, end):
         final = words[0] == "First"
         rods = words[0] in ("Fit", "Tighten")
         seen += action == "takes"
+        alone = False  # the crane has nothing to do
         rate = 1.0 if final else 4.0 if seen < 2 else 9.0
         if action == "drives":
             row = 0 if "eave" in job["text"] else int(words[-1])
             look, rate = bolting_view(row), rate / 2
         elif rods:
             look, rate = brace_view(job["text"]), RATE[words[0]]
+        elif job["time"] >= bracing_from and not final:
+            view, rate = ROD_JOBS.get(action, ("equip", 9.0))
+            if "rod" not in job["text"] and "swaps" not in job["text"]:
+                view, rate = "equip", 9.0
+            look, alone = ROBOT_VIEWS[view], action not in ("waits", "returns")
         else:
             look = ROBOT_VIEWS["both" if final else VIEW_OF.get(action, action)]
         target = np.array([*look[0], *look[1:]])
@@ -135,7 +162,9 @@ def robot_timeline(events, end):
                 and "fitted" not in e
                 and not e["text"].startswith(OWN_CAPTION)
             ]
-            doing = crane[-1].removeprefix("Crane ") if crane and not (final or rods) else ""
+            doing = (
+                crane[-1].removeprefix("Crane ") if crane and not (final or rods or alone) else ""
+            )
             note = f"Crane: {doing[0].lower()}{doing[1:]}" if doing else ""
             rows.append((time, job["text"], note, rate, camera))
     return rows
@@ -149,7 +178,9 @@ def film(events, end):
 
 def bracing(rows):
     """Only the part of a film from the first rod on."""
-    first = next(i for i, row in enumerate(rows) if row[1].startswith("Fit"))
+    first = next(
+        i for i, row in enumerate(rows) if "hooks from" in row[1] or row[1].startswith("Fit")
+    )
     return rows[first:]
 
 
@@ -234,8 +265,11 @@ def _arrow(scene, a, b, radius, rgba):
 
 
 def _rod(scene, state, name):
+    model = state.model
+    if mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name) >= 0:
+        return  # a rod with a body of its own is drawn where it lies
     ends = [state.site(f"{name}_{end}").xpos for end in (0, 1)]
-    _connector(scene, *ends, ROD_DRAWN * ROD_RADIUS, (1.0, 0.55, 0.05, 1))
+    _connector(scene, *ends, ROD_DRAWN * ROD_RADIUS, ROD_COLOR)
 
 
 def _caption(image, text, note, fonts):
@@ -278,7 +312,9 @@ def sway_frame(model, state, renderer, camera, data, index, fonts):
         eave = column.xpos + column.xmat.reshape(3, 3) @ push
         moved = np.linalg.norm(eave - start(frames))
         for i in range(model.ngeom):
-            if "_rod_" in model.geom(i).name:
+            loose = model.body(model.body_rootid[model.geom_bodyid[i]]).name in ROBOT_RODS
+            drawn = model.geom_rgba[i, 3] > 0 and "_rod_" in model.geom(i).name
+            if loose or drawn:
                 model.geom_group[i] = 0 if kind == "braced" else 4
         renderer.update_scene(state, camera)
         if kind == "braced":
@@ -301,7 +337,8 @@ def render_chunk(recording, first, last, path, size, step, part):
         data = {k: saved[k] for k in saved.files}
     frames, events = data["frames"], json.loads(str(data["events"]))
     rows = reel(data, part)[first:last:step]
-    if any(e["text"].startswith("Robot") for e in events):
+    robot = any(e["text"].startswith("Robot") for e in events)
+    if robot:
         model = compile_first_bay()
     else:
         model = mujoco.MjModel.from_xml_string(build_erection()[0])
@@ -315,6 +352,11 @@ def render_chunk(recording, first, last, path, size, step, part):
             model.geom_group[i] = 4
         elif "_rod_" in name:
             bolts.setdefault(name.split("_", 1)[1].rsplit("_", 1)[0], []).append(i)
+    for rod in ROBOT_RODS if robot else ():
+        model.geom(f"{rod}_bar").size[0] *= ROD_DRAWN
+        model.geom(f"{rod}_bar").rgba[:] = ROD_COLOR
+        for i in bolts.pop(rod):
+            model.geom_rgba[i, 3] = 0  # it has heads of its own in place of these nuts
     done = [(e["time"], e["bolted"]) for e in events if "bolted" in e]
     rods = [(e["time"], e["fitted"]) for e in events if "fitted" in e]
     renderer = mujoco.Renderer(model, height, width, max_geom=8000)
