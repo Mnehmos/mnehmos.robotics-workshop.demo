@@ -32,6 +32,7 @@ joined by eight roof beams. The result stands with the crane let go.
 - **FR-012** The robot measures bolt-hole offsets above the seats and corrects them before
   lowering. Its beams pass the same bolting gate, and it lets go only after both ends are bolted.
 - **FR-013** Contact between the two machines, or between either and unrelated steel, stops the run.
+  So does a beam or rod in the robot's hands touching anything but those hands and its own seats.
 - **FR-014** The robot drives its own roof bolts with drivers from its belts. The socket turns a
   bolt by contact, and a bolt counts only after six turns and a stall torque of at least 45 Nm.
 
@@ -49,6 +50,7 @@ joined by eight roof beams. The result stands with the crane let go.
   and every belt tool returns to its holster. Evidence: `results-robot.json`.
 
 - **SC-005** All eight rods end tight at 5 kN within 5 %, and tightening moves no steel by 1 mm.
+  The run fails otherwise. Tension is measured again after the finished bay has settled.
 - **SC-006** With column nuts off and roof beams free to pivot, a 5 kN push at one eave moves the
   braced bay under 10 mm. Without rods the same push tips it over 200 mm (negative control).
 - **SC-007** With the robot, seeds 0 and 1 end with both left wall rods resting in their brackets,

@@ -364,15 +364,16 @@ class SiteRobot(DualBodyRobot):
         """Prefer postures that keep every joint off its stops.
 
         Lining up and aiming need room for small corrections afterwards. The search also starts
-        from random postures, so an unlucky draw gets another; the last try uses the full range.
+        from random postures, so an unlucky draw gets others; the last ones use the full range.
         """
         full = arm.limits
-        for reserve in (JOINT_RESERVE, JOINT_RESERVE, 0.0):
+        reserves = (JOINT_RESERVE, JOINT_RESERVE, 0.0, 0.0, 0.0, 0.0)
+        for last, reserve in enumerate(reserves, 1 - len(reserves)):
             arm.limits = full + [reserve, -reserve]
             try:
                 return super()._reach_line(arm, options, allowed, back_out)
             except DualBodyError:
-                if not reserve:
+                if last == 0:
                     raise
             finally:
                 arm.limits = full

@@ -93,7 +93,7 @@ Matching diagonals show that a panel is square
 
 | Part | Choice |
 |---|---|
-| Rod | 3/4 in round steel. In the walls its heads bear on open brackets on the column webs; in the roof it goes through the web with a hillside washer and nut |
+| Rod | 3/4 in round steel. In the walls its ball ends bear on open brackets on the column webs; in the roof it goes through the web with a hillside washer and nut |
 | Length | 5.44 m in the walls, 6.89 m in the roof |
 | Model | A MuJoCo tendon with the stiffness of the real rod. It pulls and never pushes |
 | Crossing | The two rods of an X are 3 in apart in the walls and 1.5 in the roof, so they pass each other |
@@ -109,23 +109,24 @@ Rod size, positions and tension are choices made here, not an engineered bracing
 
 ### The robot fits the left wall
 
-With `--robot`, the two rods of the left wall are bodies with weight (about 19 kg each with their
+With `--robot`, the two rods of the left wall are bodies with weight (about 27 kg each with their
 fittings). The robot fits them with the tools it already carries. No rod is welded or placed.
 
 1. The crane lifts a rod by two tees and lays it on the beam stands, one rod at a time, because a
    waiting rod would block the truck.
 2. The robot's two inner hands hook it under two spools, 2 m apart. Both arms turn it to the
    slope of the wall together while the forklift carries it to the columns.
-3. The rod goes over the lips of its brackets and drops in. Its weight holds it, so the hooks
-   leave. It must rest on both brackets, at the right slope, before the job goes on.
+3. The robot squares the rod to the wall, takes it over the lips of its brackets and lets it down.
+   Its weight holds it, so the hooks leave. It must rest on both brackets, the right way up and at
+   the right slope, before the job goes on.
 4. The outer hands swap to the bolt drivers and turn a hexagon head on each rod. Each turn draws
    the rod in 2 mm, and it gets harder to turn as the rod pulls. The gear does not run back, so
-   the rod stays at 5 kN when the driver leaves. This took about 12 turns and 8.5 Nm.
+   the rod stays at 5 kN when the driver leaves. This took about 19 turns and 8.4 Nm.
 
 The rods changed to suit the robot. A rod threaded through holes in two webs cannot be put in by
-hands that stay outside the wall, so the walls use open brackets. Square flats near the heads stop
-a rod rolling in its brackets. The spools, lifting tees and geared take-up are inventions for this
-demo, not catalogue parts.
+hands that stay outside the wall, so the walls use open brackets. A ball at each end beds into its
+pocket at any slope, and square flats and a weight below the bar keep the rod from rolling. The
+spools, lifting tees and geared take-up are inventions for this demo, not catalogue parts.
 
 The other six rods still appear in place. The truck here only drives straight toward the left
 wall, and its frame is too wide to pass between the columns. For the right wall it would have to
@@ -152,8 +153,16 @@ the hands can carry side by side, so they need a different way of holding them.
 - The new brackets at the column feet were in the way of a stabilizer foot at one roof beam
   position. On this site the forklift's legs now slide out 0.45 m instead of 0.60.
 - A rod dropped from above its bracket lips can bounce out, so the forklift lowers it in.
-- A rod with round ends rolled over in its brackets and took its tightener with it. The ends are
-  square now.
+- A rod with round ends rolled over in its brackets and took its tightener with it. Square flats
+  helped, but a rod could still sit 8 degrees over, and the driver caught on its take-up. Its end
+  had been rubbing on the bracket's back plate, and the lifting tees made it top-heavy. Ball ends,
+  a set-back plate and a weight below the bar fixed it.
+- A rod that hung a little askew could put one ball on the bracket's lip instead of behind it. The
+  robot now squares it to the wall first, and the brackets have a flared mouth: a rod slides in
+  from 10 mm off.
+- Four arms hanging up their tools at once each planned a way round where the others were, not where
+  they would end up, and one build stopped there. If no order works, each hand now goes home alone
+  and clears the belt before the next one plans.
 - With spring-centred side guides a column crept 5 mm in the clamp and leaned 1.2 mrad, which
   used up the anchor-hole clearance. The guides now lock in position.
 - That lean also needed a roll axis on the wrist to correct it.

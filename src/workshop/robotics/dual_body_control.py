@@ -67,6 +67,10 @@ class DualBodyError(RuntimeError):
     """A plan, motion, or physical check failed; the run stops here."""
 
 
+class ArmsCross(DualBodyError):
+    """No order lets these arms make their planned moves. Raised before any of them starts."""
+
+
 @dataclass
 class Arm:
     body: str
@@ -511,15 +515,35 @@ class DualBodyRobot:
                 return True
         return False
 
+    def _take_turns(self, moves: list[Move]) -> list[Move]:
+        """An order in which each arm can go while the others wait at their start or end."""
+        self._sync()
+        waiting, order = list(moves), []
+        at = {id(v): v.path[0] for v in moves}
+        allowed = frozenset().union(*(v.allowed for v in moves))
+        while waiting:
+            for move in waiting:
+                rest = [(v.arm, at[id(v)]) for v in moves if v is not move]
+                if all(not self._blocked([(move.arm, q), *rest], 0.0, allowed) for q in move.path):
+                    at[id(move)] = move.path[-1]
+                    order.append(move)
+                    waiting.remove(move)
+                    break
+            else:
+                raise ArmsCross("Arms cannot make these moves without meeting each other.")
+        return order
+
     def run(self, moves: list[Move]) -> None:
-        """Run moves together, or one side of each body at a time if they would collide."""
+        """Run moves together, or one side of each body at a time, or one arm at a time."""
         if len(moves) > 1 and self._conflict(moves):
             sides = [[v for v in moves if v.arm.side == side] for side in SIDES]
             if all(sides) and not any(len(g) > 1 and self._conflict(g) for g in sides):
                 for group in sides:
                     self._drive(group)
                 return
-            raise DualBodyError("Arms cannot make these moves without meeting each other.")
+            for move in self._take_turns(moves):
+                self._drive([move])
+            return
         self._drive(moves)
 
     def _drive(self, moves: list[Move]) -> None:
@@ -830,7 +854,17 @@ class DualBodyRobot:
             arrivals.append((Move(arm, transit), Move(arm, line, DOCK_SPEED, allowed)))
             retreats.append(Move(arm, empty, DOCK_SPEED, allowed))
             jobs.append((arm, holster, tool))
-        self.run([a for a, _ in arrivals])
+        try:
+            self.run([a for a, _ in arrivals])
+        except ArmsCross:
+            if len(jobs) == 1:
+                raise
+            # Each way home was planned around the other arms as they are now. One at a time, each
+            # is planned around where the others have ended up.
+            for arm, _, _ in jobs:
+                self.stow([arm.id])
+                self.ready([arm.id])
+            return
         # A hand can slide a couple of millimetres in its bore as the arm turns over, which is
         # enough to catch the fork. Measure it again at the belt and correct the last stretch.
         for i, (arm, holster, _) in enumerate(jobs):
