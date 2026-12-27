@@ -126,6 +126,7 @@ class Run:
             "scatter_profile": self.adapter.profile_name,
             "execution_mode": self.mode,
             "controller": self.adapter.controller,
+            "ik_fallbacks": self.adapter.ik_fallbacks,
             "demo_version": __version__,
             "mujoco_version": mujoco.__version__,
             "python_version": platform.python_version(),

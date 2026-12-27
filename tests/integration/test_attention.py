@@ -92,3 +92,16 @@ def test_loaded_handoff_reserves_clearance_before_wall_contact():
     scratch.qpos[arm.qpos[0]] = -0.14
     mujoco.mj_forward(adapter.model, scratch)
     adapter._check_handoff_wall(arm)
+
+
+def test_uniform_retry_solves_deployed_arm_hover_and_resets_counter():
+    # Seed 0 after the wall fix. The weighted seeds exhausted the iteration limit.
+    adapter = MujocoAdapter(0, scene="002", controller="attention")
+    adapter.deploy_arm("arm2")
+    before = adapter.data.qpos.copy()
+    count = adapter.ik_fallbacks
+    adapter.solve_ik([1.1, 0.068, 0.24], 0.0, "arm2")
+    assert adapter.ik_fallbacks == count + 1
+    np.testing.assert_array_equal(adapter.data.qpos, before)
+    adapter.reset(0)
+    assert adapter.ik_fallbacks == 0

@@ -73,6 +73,10 @@ step is `W Jᵀ (J W Jᵀ + 0.0004 I)⁻¹ e`. The workshop retains its six-comp
 error, orientation weighting, damping, update cap, joint limits and physical guards.
 Only the relative joint weights transfer. Neither the planar gain nor its damping
 is used. This is a weighted IK experiment, not a transformer trained on workshop tasks.
+If all weighted seeds fail to converge, the solver retries those seeds once with
+baseline weights. The JSON field `ik_fallbacks` counts successful uniform retries,
+including feasibility probes. This recovered an otherwise unsolved arm 2 hover
+pose on seed 0. A collision or failed physical action cannot trigger this retry.
 Both modes use the same MuJoCo grasp, release, contact and settling checks.
 In Scene 002 the attention controller additionally checks for 20 mm of planned
 finger clearance from the wall while carrying another arm's tool. The existing

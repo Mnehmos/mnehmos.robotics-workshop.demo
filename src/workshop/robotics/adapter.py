@@ -191,6 +191,7 @@ class MujocoAdapter:
         self.cancel_requested = False
         self.grasp_evidence: list[dict] = []
         self.checked_segments = 0
+        self.ik_fallbacks = 0
         self._step_count = 0
         self.awareness: Awareness | None = None
         self.reset(seed)
@@ -237,6 +238,7 @@ class MujocoAdapter:
         self.cancel_requested = False
         self.grasp_evidence = []
         self.checked_segments = 0
+        self.ik_fallbacks = 0
         self._step_count = 0
         self.phase = "Ready"
         self.arm_phases = {}
@@ -1020,7 +1022,12 @@ class MujocoAdapter:
         )
         if not any(np.allclose(aimed, seed) for seed in seeds):
             seeds.append(aimed)
-        for seed in seeds:
+        # Exhaust all weighted seeds before a single uniform pass. This changes only
+        # scratch IK, never a rejected collision, live command, or verification.
+        attempts = [(self.controller, seed) for seed in seeds]
+        if self.controller == "attention":
+            attempts.extend(("baseline", seed) for seed in seeds)
+        for solver, seed in attempts:
             q = seed.copy()
             for _ in range(250):
                 self.scratch.qpos[arm.qpos] = q
@@ -1029,11 +1036,13 @@ class MujocoAdapter:
                 error_p = position - self.scratch.site_xpos[arm.site_id]
                 error_r = rotation_error(target, self.scratch.site_xmat[arm.site_id].reshape(3, 3))
                 if np.linalg.norm(error_p) < 0.0004 and np.linalg.norm(error_r) < 0.003:
+                    if solver != self.controller:
+                        self.ik_fallbacks += 1
                     return q
                 mujoco.mj_jacSite(self.model, self.scratch, jacp, jacr, arm.site_id)
                 jac = np.vstack((jacp[:, arm.dofs], jacr[:, arm.dofs] * 0.4))
                 error = np.r_[error_p, error_r * 0.4]
-                if self.controller == "attention":
+                if solver == "attention":
                     update = attention_step(jac, error)
                 else:
                     update = jac.T @ np.linalg.solve(jac @ jac.T + np.eye(6) * 0.0004, error)
