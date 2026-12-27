@@ -41,6 +41,7 @@ SPEED, SLEW_SPEED, TILT_SPEED = 0.75, 0.16, 0.20
 CHASSIS_MASS, CHASSIS_CG_Y = 19000.0, 14.2
 ROD_TENSION = 5000.0  # N; taut, about a tenth of what the threads can take
 ROD_DAMPING = 2000.0  # N s/m
+ROD_PULL_LIMIT = 0.001  # m; tightening a pair must not move any steel this far
 SQUARE = 0.0032  # m; most the two diagonals of an X may differ from their drawn difference
 ROD_CLEAR = 0.010  # m of air wanted around every rod
 
@@ -669,6 +670,7 @@ class Erector:
         self.brace()
         self.event("First bay standing")
         self.hold(3.0)
+        self.check_rods()
 
     # Bracing ------------------------------------------------------------------------------
 
@@ -734,13 +736,24 @@ class Erector:
         self.model.tendon_damping[t] = ROD_DAMPING
         self.event(f"fitted {name}", fitted=name)
 
+    def _holds(self, name):
+        return abs(self.rod_tension(name) - ROD_TENSION) <= 0.05 * ROD_TENSION
+
+    def check_rods(self):
+        """Stop unless every rod still holds its tension now that the whole bay has settled."""
+        for name in self.rods:
+            if not self._holds(name):
+                self._fail(f"{name} ended at {self.rod_tension(name) / 1000:.2f} kN")
+
     def accept_rods(self, pair, off, before):
         """Check that both rods of an X hold their tension, and record them."""
         for name in pair:
-            pull = self.rod_tension(name)
-            if abs(pull - ROD_TENSION) > 0.05 * ROD_TENSION:
+            if not self._holds(name):
+                pull = self.rod_tension(name)
                 self._fail(f"{name} holds {pull / 1000:.2f} kN, not {ROD_TENSION / 1000:.0f}")
-        moved = max(np.linalg.norm(self.pose(n)[0] - p) for n, p in before.items())
+        moved = max(float(np.linalg.norm(self.pose(n)[0] - p)) for n, p in before.items())
+        if moved >= ROD_PULL_LIMIT:
+            self._fail(f"tightening {label(pair[0][:-1])} moved steel by {moved * 1000:.2f} mm")
         for name, error in zip(pair, off):
             self.receipts.append(
                 {
@@ -748,7 +761,7 @@ class Erector:
                     "length_m": round(self.rod_length(name), 4),
                     "off_drawn_length_mm": round(error * 1000, 3),
                     "tension_kN": round(self.rod_tension(name) / 1000, 3),
-                    "steel_moved_mm": round(float(moved) * 1000, 3),
+                    "steel_moved_mm": round(moved * 1000, 3),
                 }
             )
 
@@ -860,7 +873,7 @@ class Erector:
             "residual_speed": float(speed),
             "push_bolted_mm": round(self.push_test() * 1000, 3),
             "push_unbolted_mm": round(self.push_test(False) * 1000, 1),
-            "rods_tight": int(sum("rod" in r for r in self.receipts)),
+            "rods_tight": int(sum(self._holds(n) for n in self.rods)),
             "rods_total": len(self.rods),
             "sway_braced_mm": round(braced * 1000, 3),
             "sway_unbraced_mm": round(unbraced * 1000, 1),

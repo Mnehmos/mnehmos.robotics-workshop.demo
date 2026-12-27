@@ -101,6 +101,28 @@ def test_crane_hands_a_roof_beam_to_the_robot():
     assert robot.pose(name)[0][2] - JOBS["roof"].depth_m / 2 > site.stand_top + 0.25
 
 
+def test_a_carried_beam_may_only_touch_its_hands_and_its_seats():
+    site = FirstBay(0, record_hz=0)
+    robot, name = site.robot, "beam_l3"
+    # Put the beam inside a rafter that it has no business touching yet.
+    site.data.joint("free_rafter_al").qpos[:3] = [-3.0, 0.0, 9.0]
+    mujoco.mj_forward(site.model, site.data)
+    rafter = site.model.body("rafter_al").id
+    solid = [
+        i
+        for i in range(site.model.ngeom)
+        if site.model.geom_bodyid[i] == rafter and site.model.geom_contype[i]
+    ]
+    target = site.data.geom_xpos[solid[0]]
+    site.data.joint(f"free_{name}").qpos[:3] = target
+    mujoco.mj_forward(site.model, site.data)
+    assert robot._load_hits_work() is None  # not in the robot's hands
+    robot.load = name
+    assert robot._load_hits_work() == (name, "rafter_al")
+    robot.load_rests = frozenset({"rafter_al"})
+    assert robot._load_hits_work() is None
+
+
 def test_a_roof_bolt_goes_down_only_when_it_is_turned():
     model = compile_first_bay()
     data = mujoco.MjData(model)

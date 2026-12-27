@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from workshop.robotics.erection import BAY, IN, ROD_RADIUS, ROD_YIELD, build_erection, build_rods
-from workshop.robotics.erection_control import ErectionError, Erector
+from workshop.robotics.erection_control import ROD_TENSION, ErectionError, Erector
 
 
 def test_only_bolted_joints_are_constraints_and_all_start_open():
@@ -121,6 +121,26 @@ def test_rods_are_refused_when_the_panel_is_out_of_square():
     _stand_left_columns(run, lean=0.003)
     with pytest.raises(ErectionError, match="left wall is out of square"):
         run._check_panel(["rod_wall_l0", "rod_wall_l1"])
+
+
+def test_rods_that_shift_the_steel_or_go_slack_are_refused(monkeypatch):
+    run = Erector(0, record_hz=0)
+    pair = ["rod_wall_l0", "rod_wall_l1"]
+    pull = dict.fromkeys(run.rods, ROD_TENSION)
+    monkeypatch.setattr(run, "rod_tension", lambda name, data=None: pull[name])
+    before = {n: run.pose(n)[0] for n in run.steel}
+    run.accept_rods(pair, [0.0, 0.0], before)
+    run.check_rods()
+    assert [r["rod"] for r in run.receipts] == pair
+
+    shifted = before | {"column_al": before["column_al"] + [0, 0.0012, 0]}
+    with pytest.raises(ErectionError, match="left wall moved steel by 1.20 mm"):
+        run.accept_rods(pair, [0.0, 0.0], shifted)
+    assert len(run.receipts) == 2
+
+    pull["rod_wall_l0"] = 0.9 * ROD_TENSION  # it was tight when it was recorded
+    with pytest.raises(ErectionError, match="rod_wall_l0 ended at 4.50 kN"):
+        run.check_rods()
 
 
 @pytest.mark.scenario

@@ -100,6 +100,7 @@ class FirstBay:
         self.crane.brace(done=[self.crane.rods[ROBOT_RODS[0]].panel])
         self.crane.event("First bay standing")
         self.crane.hold(5.0)
+        self.crane.check_rods()
 
     def sequence(self):
         self.frames()

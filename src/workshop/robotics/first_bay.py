@@ -312,6 +312,8 @@ class SiteRobot(DualBodyRobot):
     def __init__(self, seed, scene, plan_model, crane, lockstep):
         self.job = ROOF_JOB
         self.holding: frozenset = frozenset()  # contacts the inner hands keep during bolting
+        self.load: str | None = None  # the piece in the robot's hands, once it is off its stands
+        self.load_rests: frozenset[str] = frozenset()  # what that piece may touch when it lands
         self.model, self.data = scene
         self.crane, self.lockstep = crane, lockstep
         self.plan_model = plan_model
@@ -397,6 +399,24 @@ class SiteRobot(DualBodyRobot):
                     if names[1].endswith(("clamp", "driver", "hook")) or "_jaw_" in names[1]:
                         continue  # belt tools; the arm checks cover them
                     return names
+        return self._load_hits_work()
+
+    def _load_hits_work(self):
+        """The piece in the robot's hands touching anything but those hands and its supports."""
+        if self.load is None:
+            return None
+        roots, load = self.model.body_rootid, self.model.body(self.load).id
+        fine = {load, self._own, *(self.model.body(n).id for n in self.load_rests)}
+        for arm in self.arms.values():
+            if arm.attached:
+                fine.add(self.model.body(arm.attached).id)
+        for contact in self.data.contact[: self.data.ncon]:
+            if contact.dist > -0.001:
+                continue
+            pair = [int(self.model.geom_bodyid[g]) for g in (contact.geom1, contact.geom2)]
+            for i, other in (pair, pair[::-1]):
+                if roots[i] == load and roots[other] not in fine:
+                    return self.load, self._name(other)
         return None
 
     def wait_for(self, signal, allowed=frozenset()):
@@ -677,6 +697,7 @@ class SiteRobot(DualBodyRobot):
         allowed = self._beam_contacts()
         moves = self._grip_beam(allowed)
         self._raise_beam(0.3, allowed)
+        self.load, self.load_rests = name, frozenset()
         joints = [f"{name}_{end}" for end in "ab"]
         seat = np.mean(
             [
@@ -703,8 +724,10 @@ class SiteRobot(DualBodyRobot):
         self._line_up(allowed)
         margin = self._balance()[0]
         gap = np.mean([m[2] for m in self._misses()])
+        self.load_rests = frozenset(self.crane.joints[j].other for j in joints)
         self.carriage(2.0, allowed, lift=self.lift_height() - gap - 0.003)
         self._bolt_down(name, moves, allowed)
+        self.load = None
         self._receipt("set_roof_beam", name, "all", tipping_margin_m=round(margin, 2))
         self.carriage(1.5, lift=self.lift_height() + 0.35)
         self.carriage(6.0, reach=0.0)

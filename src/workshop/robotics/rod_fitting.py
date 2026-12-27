@@ -198,6 +198,7 @@ class RodRobot(SiteRobot):
             raise DualBodyError(f"{rod} did not come up on the hooks (rose {rise:.3f} m).")
         self._receipt("lift_rod", rod, "a_right+b_left", rise_mm=round(rise * 1000, 1),
                       rod_kg=round(float(self.model.body(rod).subtreemass[0]), 1))  # fmt: skip
+        self.load, self.load_rests = rod, frozenset()
         self.carriage(2.0, allowed, reach=REACH)
         self._swing(rod, lean(rod), [0, 0, HOIST], allowed)
         return allowed
@@ -230,6 +231,7 @@ class RodRobot(SiteRobot):
                 break
             self.carriage(1.5, allowed, reach=float(self._forks[0]) + off[0])
             self._swing(rod, slope, [0, off[1], off[2]], allowed, 0.1)
+        self.load_rests = frozenset(self.crane.rods[rod].parts)  # it lands in their brackets
         self.carriage(3.0, allowed, lift=self.lift_height() - OVER_LIP - 0.004)
         self.hold(0.3, allowed)
         # The hooks leave square to the rod and centred in the spools, so nothing catches. As they
@@ -245,6 +247,7 @@ class RodRobot(SiteRobot):
                 f"{rod} is not in its brackets (off {np.round(off * 1000, 1)} mm, {slope:.4f} rad, "
                 f"still on a hook: {self._carried(rod)})."
             )
+        self.load = None
         self.carriage(2.5, reach=0.0)
         self.hold(0.3)
         off, _ = self._off(rod)
