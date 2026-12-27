@@ -128,6 +128,26 @@ HOLSTERS = tuple(
 )
 
 
+# With the bolting kit, body b wears its driver on the right, so both drivers are on the outer
+# hips and reach the two ends of a beam.
+_SWAP = {"driver": "hook", "hook": "driver"}
+BOLTING_BELTS = {
+    "a": HOLSTERS,
+    "b": tuple(
+        replace(h, name=f"{h.side}_{_SWAP[h.tool]}", tool=_SWAP[h.tool]) if h.tool in _SWAP else h
+        for h in HOLSTERS
+    ),
+}
+
+# Bolting kit: a hex socket on a spring-loaded nose (metres at Panda size, like the rest).
+NOSE = 0.110  # driver body to the socket's inner face, nose fully out
+SOCKET_DEPTH = 0.005  # a little less than the bolt head, so the socket clears the flange
+SOCKET_INNER = 0.0085  # centre to flat; the 3/4 in bolt head is 0.0079
+NOSE_TRAVEL = 0.020
+NOSE_SPRING_N_PER_M = 3000.0  # real newtons and metres
+SOCKET_BITS = {"contype": "9", "conaffinity": "15"}  # bit 8 is for bolt heads only
+
+
 def arm_prefix(body: str, side: str) -> str:
     return f"{body}_{side}_"
 
@@ -155,7 +175,7 @@ def _girder(root: ET.Element, world: ET.Element) -> ET.Element:
     return yoke
 
 
-def _torso(root: ET.Element, yoke: ET.Element, body: str) -> ET.Element:
+def _torso(root: ET.Element, yoke: ET.Element, body: str, belt) -> ET.Element:
     accent, asset = f"body_{body}", root.find("asset")
     torso = _robot_body(yoke, f"{body}_torso", (0.42, BODY_Y[body], 0.22))
     _joint(
@@ -258,7 +278,7 @@ def _torso(root: ET.Element, yoke: ET.Element, body: str) -> ET.Element:
             material="belt_mat",
             mass="1",
         )
-    for holster in HOLSTERS:
+    for holster in belt:
         _fork(torso, body, holster)
     return torso
 
@@ -419,7 +439,47 @@ def _pommel(world: ET.Element, name: str, pos, yaw: float, accent: str) -> ET.El
     return tool
 
 
-def _driver(root: ET.Element, tool: ET.Element, name: str, accent: str) -> None:
+def _socket_nose(root: ET.Element, spindle: ET.Element, name: str) -> None:
+    """Extension and hex socket that slide on a spring, so the socket can follow a bolt down."""
+    nose = ET.SubElement(spindle, "body", name=f"{name}_nose")
+    ET.SubElement(
+        nose,
+        "joint",
+        name=f"{name}_nose",
+        type="slide",
+        axis="0 0 1",
+        range=values((0, NOSE_TRAVEL)),
+        stiffness=str(NOSE_SPRING_N_PER_M),
+        springref="-0.02",
+        damping="15",
+        armature="0.01",
+    )
+    steel = {"material": "chrome", "friction": "0.2 0.005 0.0005", "solref": "0.004 1"}
+    shaft = (NOSE - 0.030) / 2
+    _geom(nose, "cylinder", (0, 0, -0.030 - shaft), (0.005, shaft), mass="0.05", **steel)
+    _geom(
+        nose, "cylinder", (0, 0, 0.004 - NOSE), (0.0105, 0.004), mass="0.02", **steel, **SOCKET_BITS
+    )
+    ET.SubElement(nose, "site", name=f"{name}_tip", pos=values((0, 0, -NOSE)), size="0.001")
+    wall = 0.0009  # thin, to pass between the bolt head and the beam's web
+    middle = SOCKET_INNER + wall
+    for i in range(6):
+        angle = i * math.pi / 3
+        _geom(
+            nose,
+            "box",
+            (middle * math.cos(angle), middle * math.sin(angle), -NOSE - SOCKET_DEPTH / 2),
+            (wall, middle * math.tan(math.pi / 6), SOCKET_DEPTH / 2),
+            euler=values((0, 0, angle)),
+            mass="0.004",
+            **steel,
+            **SOCKET_BITS,
+        )
+    for other in (name, f"{name}_spindle"):
+        ET.SubElement(root.find("contact"), "exclude", body1=f"{name}_nose", body2=other)
+
+
+def _driver(root: ET.Element, tool: ET.Element, name: str, accent: str, bolting: bool) -> None:
     z = -TOOL_MOUNT
     _geom(tool, "cylinder", (0, 0, z - 0.045), (0.026, 0.045), material="rack_mat", mass="0.45")
     _visual(tool, "cylinder", (0, 0, z - 0.045), (0.0266, 0.010), material=accent)
@@ -433,14 +493,18 @@ def _driver(root: ET.Element, tool: ET.Element, name: str, accent: str) -> None:
         damping="0.0005",
         armature="0.0002",
     )
-    _geom(spindle, "cylinder", (0, 0, -0.012), (0.012, 0.012), material="steel", mass="0.05")
-    _geom(spindle, "box", (0, 0, -0.050), (0.005, 0.005, 0.028), material="steel", mass="0.03")
+    collar = 0.008 if bolting else 0.012  # slim enough to pass the web of a beam
+    _geom(spindle, "cylinder", (0, 0, -0.012), (collar, 0.012), material="steel", mass="0.05")
+    if bolting:
+        _socket_nose(root, spindle, name)
+    else:
+        _geom(spindle, "box", (0, 0, -0.050), (0.005, 0.005, 0.028), material="steel", mass="0.03")
     ET.SubElement(
         root.find("actuator"),
         "velocity",
         name=f"{name}_motor",
         joint=f"{name}_spin",
-        kv="0.02",
+        kv="0.12" if bolting else "0.02",
         ctrlrange="-40 40",
         forcerange="-2 2",
     )
@@ -695,11 +759,13 @@ def _enlarge(root: ET.Element, scale: float) -> None:
                 times(element, "ctrlrange", scale)
 
 
-def build_dual_body(path: Path | None = None, job: str = "bench") -> str:
+def build_dual_body(path: Path | None = None, job: str = "bench", bolting: bool = False) -> str:
     """Return the scene's MJCF, optionally writing it to `path`.
 
     `job` picks the work: "bench" is the heavy beam on its stands, "roof" is a light roof beam
-    and two half frames to set it on. "bay" adds a transverse four-place feed rack.
+    and two half frames to set it on. `bolting` swaps in drivers with hex sockets, one on each
+    outer hip. "bay" is the roof job with a transverse
+    four-place feed rack.
     """
     root = _scene_skeleton(replace(SCENE_002, id="dual-body", title="Dual-body tool-belt robot"))
     root.find("statistic").attrib.update(center="0.2 0 1.0", extent="2.6")
@@ -751,13 +817,14 @@ def build_dual_body(path: Path | None = None, job: str = "bench") -> str:
     )
 
     yoke = _girder(root, world)
+    belts = BOLTING_BELTS if bolting else dict.fromkeys(BODIES, HOLSTERS)
     for body in BODIES:
-        torso = _torso(root, yoke, body)
+        torso = _torso(root, yoke, body, belts[body])
         ET.SubElement(contact, "exclude", body1="yoke", body2=f"{body}_torso")
         for side in SIDES:
             _shoulder_arm(root, world, torso, body, side)
-        for holster in HOLSTERS:
-            _belt_tool(root, world, body, holster)
+        for holster in belts[body]:
+            _belt_tool(root, world, body, holster, bolting)
     rack = None
     if job == "bay":
         rack = ET.SubElement(world, "body", name="shuttle")
@@ -836,12 +903,12 @@ def _holster_pose(body: str, holster: Holster):
     return (x, BODY_Y[body] + y, WAIST_Z + FORK_TOP + 0.0002), holster.outward
 
 
-def _belt_tool(root, world, body: str, holster: Holster) -> None:
+def _belt_tool(root, world, body: str, holster: Holster, bolting: bool) -> None:
     name = tool_name(body, holster)
     tool = _pommel(world, name, *_holster_pose(body, holster), f"body_{body}")
     if holster.tool == "clamp":
         _clamp(root, tool, name, f"body_{body}")
     elif holster.tool == "driver":
-        _driver(root, tool, name, f"body_{body}")
+        _driver(root, tool, name, f"body_{body}", bolting)
     else:
         _hook(tool, f"body_{body}")

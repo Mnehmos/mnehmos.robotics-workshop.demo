@@ -67,6 +67,10 @@ class DualBodyError(RuntimeError):
     """A plan, motion, or physical check failed; the run stops here."""
 
 
+class ArmsCross(DualBodyError):
+    """No order lets these arms make their planned moves. Raised before any of them starts."""
+
+
 @dataclass
 class Arm:
     body: str
@@ -102,6 +106,7 @@ class Move:
     path: np.ndarray
     speed: float = JOINT_SPEED
     allowed: frozenset[frozenset[int]] = field(default_factory=frozenset)
+    clock: np.ndarray | None = None  # shared by hands that must stay in step on one piece
 
 
 def _rotation_error(target: np.ndarray, current: np.ndarray) -> np.ndarray:
@@ -124,6 +129,9 @@ def _densify(points, step: float = 0.02) -> np.ndarray:
 
 
 class DualBodyRobot:
+    belts = dict.fromkeys(BODIES, HOLSTERS)  # holsters each body wears
+    leg_reach = STABILIZER_REACH * SCALE  # m the front stabilizers slide out
+
     def __init__(self, seed: int = 0, job: str = "bench"):
         self.manual = job == "manual"
         self.miss_first = False
@@ -138,6 +146,7 @@ class DualBodyRobot:
         self.plan_model.geom_margin[:] = CLEARANCE / 2
         self.plan = mujoco.MjData(self.plan_model)
         self.on_step = None
+        self.beam = "beam"  # body name of the beam being handled
         self.stage = "Ready"
         self.lowest_balance = np.inf
         self._beam_lifted = False
@@ -187,7 +196,7 @@ class DualBodyRobot:
         self._beam_lifted = False
         mujoco.mj_resetData(self.model, self.data)
         for body in BODIES:
-            for holster in HOLSTERS:
+            for holster in self.belts[body]:
                 adr = self._free(tool_name(body, holster))
                 self.data.qpos[adr] += START_BACK
                 self.data.qpos[adr : adr + 2] += rng.uniform(-0.0012, 0.0012, 2)
@@ -480,6 +489,17 @@ class DualBodyRobot:
     # -- execution -----------------------------------------------------------------------
 
     def _step(self, allowed) -> None:
+        self._advance()
+        if self.on_step:
+            self.on_step()
+        if round(self.data.time / self.model.opt.timestep) % 5 == 0:
+            hit = self._collision(self.model, self.data, -0.0005 * SCALE, allowed)
+            hit = hit or self._machine_hits_work()
+            if hit:
+                raise DualBodyError(f"Unexpected contact: {hit[0]} with {hit[1]}.")
+
+    def _advance(self) -> None:
+        """One physics step; a scene shared with another machine overrides this."""
         if self.fasteners:
             from .erect import react
 
@@ -488,13 +508,6 @@ class DualBodyRobot:
         if self.miss_first and self.stage == "Pinch attempt 1":
             for k in "pn":
                 self.data.actuator("a_left_finger_" + k + "_servo").ctrl[0] = 0
-        if self.on_step:
-            self.on_step()
-        if round(self.data.time / self.model.opt.timestep) % 5 == 0:
-            hit = self._collision(self.model, self.data, -0.0005 * SCALE, allowed)
-            hit = hit or self._machine_hits_work()
-            if hit:
-                raise DualBodyError(f"Unexpected contact: {hit[0]} with {hit[1]}.")
 
     def _machine_hits_work(self) -> tuple[str, str] | None:
         """The forklift, girder, or a torso touching a stand or a building frame."""
@@ -522,21 +535,44 @@ class DualBodyRobot:
                 return True
         return False
 
+    def _take_turns(self, moves: list[Move]) -> list[Move]:
+        """An order in which each arm can go while the others wait at their start or end."""
+        self._sync()
+        waiting, order = list(moves), []
+        at = {id(v): v.path[0] for v in moves}
+        allowed = frozenset().union(*(v.allowed for v in moves))
+        while waiting:
+            for move in waiting:
+                rest = [(v.arm, at[id(v)]) for v in moves if v is not move]
+                if all(not self._blocked([(move.arm, q), *rest], 0.0, allowed) for q in move.path):
+                    at[id(move)] = move.path[-1]
+                    order.append(move)
+                    waiting.remove(move)
+                    break
+            else:
+                raise ArmsCross("Arms cannot make these moves without meeting each other.")
+        return order
+
     def run(self, moves: list[Move]) -> None:
-        """Run moves together, or one side of each body at a time if they would collide."""
+        """Run moves together, or one side of each body at a time, or one arm at a time."""
         if len(moves) > 1 and self._conflict(moves):
             sides = [[v for v in moves if v.arm.side == side] for side in SIDES]
             if all(sides) and not any(len(g) > 1 and self._conflict(g) for g in sides):
                 for group in sides:
                     self._drive(group)
                 return
-            raise DualBodyError("Arms cannot make these moves without meeting each other.")
+            for move in self._take_turns(moves):
+                self._drive([move])
+            return
         self._drive(moves)
 
     def _drive(self, moves: list[Move]) -> None:
         dt = self.model.opt.timestep
         lengths = [np.abs(np.diff(v.path, axis=0)).max(axis=1) for v in moves]
-        marks = [np.concatenate(([0.0], np.cumsum(length))) for length in lengths]
+        marks = [
+            np.concatenate(([0.0], np.cumsum(length))) if v.clock is None else v.clock
+            for length, v in zip(lengths, moves)
+        ]
         duration = max(0.3, *(1.875 * mark[-1] / v.speed for mark, v in zip(marks, moves)))
         allowed = frozenset().union(*(move.allowed for move in moves))
         previous = [move.path[0] for move in moves]
@@ -603,7 +639,7 @@ class DualBodyRobot:
 
     def stabilizers(self, down: bool, allowed=frozenset()) -> None:
         """Extend the front legs, then lower the pads; or the reverse."""
-        reach = {f"stabilizer_{s}_reach": STABILIZER_REACH * SCALE if down else 0.0 for s in SIDES}
+        reach = {f"stabilizer_{s}_reach": self.leg_reach if down else 0.0 for s in SIDES}
         jacks = {f"stabilizer_{s}_jack": JACK_TRAVEL * SCALE if down else 0.0 for s in SIDES}
         for part in (reach, jacks) if down else (jacks, reach):
             self.carriage(1.0, allowed, **part)
@@ -658,7 +694,7 @@ class DualBodyRobot:
         """Tipping margin and height of the centre of mass."""
         m, d = self.model, self.data
         roots = {m.body("carrier").id}
-        roots |= {m.body(tool_name(b, h)).id for b in BODIES for h in HOLSTERS}
+        roots |= {m.body(tool_name(b, h)).id for b in BODIES for h in self.belts[b]}
         if self._beam_lifted:
             roots.add(m.body(self.beam).id)
         ids = np.flatnonzero(np.isin(m.body_rootid, list(roots)))
@@ -666,13 +702,13 @@ class DualBodyRobot:
         centre = (mass[:, None] * d.xipos[ids]).sum(axis=0) / mass.sum()
         push = float(d.qacc[m.joint("drive").dofadr[0]])
         point = centre[0] - centre[2] * push / 9.81
-        here = float(d.qpos[m.joint("drive").qposadr[0]])
+        here, line = self.pose("carrier")[0][:2]
         side = WHEEL_Y + WHEEL_HALF_WIDTH
         rear, front = (AXLES_X[0], side), (AXLES_X[1], side)
         if self._stabilizers_down():
-            front = (STABILIZER_X, 0.36 + 0.31 + STABILIZER_REACH)
+            front = (STABILIZER_X, 0.36 + 0.31 + self.leg_reach / SCALE)
         rear, front = (SCALE * np.array(p) for p in (rear, front))
-        x, y = point - here, abs(float(centre[1]))
+        x, y = point - here, abs(float(centre[1] - line))
         edge = front - rear  # along one flank; the other mirrors it
         flank = (edge[1] * (x - rear[0]) - edge[0] * (y - rear[1])) / np.linalg.norm(edge)
         margin = min(front[0] - x, x - rear[0], flank)
@@ -702,13 +738,16 @@ class DualBodyRobot:
     # -- belt exchanges ------------------------------------------------------------------
 
     def _holster(self, arm: Arm, kind: str) -> Holster:
-        for holster in HOLSTERS:
+        for holster in self.belts[arm.body]:
             if holster.side == arm.side and holster.tool in kind.split("|"):
                 return holster
         raise DualBodyError(f"{arm.id} has no holster for {kind}.")
 
-    def attach(self, kinds: dict[str, str]) -> None:
-        """Take tools off the belt: `{arm id: kind}`. All listed arms move together."""
+    def attach(self, kinds: dict[str, str], quarters: dict[str, int] | None = None) -> None:
+        """Take tools off the belt: `{arm id: kind}`. All listed arms move together.
+
+        `quarters` fixes how many quarter turns the wrist makes on a tool's square pommel.
+        """
         approaches, exits, jobs = [], [], []
         for arm_id, kind in kinds.items():
             arm = self.arms[arm_id]
@@ -725,7 +764,8 @@ class DualBodyRobot:
             stops = [seat + up * APPROACH, seat]
             leave = [seat, seat + up * LIFT_OFF, seat + up * LIFT_OFF + out * SLIDE_OUT]
             options = []
-            for quarter in range(4):  # the pommel is square, so four wrist headings fit
+            # The pommel is square, so four wrist headings fit.
+            for quarter in [quarters[arm_id]] if quarters else range(4):
                 c, s = np.cos(quarter * np.pi / 2), np.sin(quarter * np.pi / 2)
                 turn = np.array([[c, s, 0], [s, -c, 0], [0, 0, -1.0]])
                 options.append((stops + leave[1:], rot @ turn))
@@ -827,14 +867,24 @@ class DualBodyRobot:
             self._check_attached(arm)
             tool = arm.attached
             arm.grip = self._relative(arm, tool)
-            holster = next(h for h in HOLSTERS if tool_name(arm.body, h) == tool)
+            holster = next(h for h in self.belts[arm.body] if tool_name(arm.body, h) == tool)
             allowed = self._dock_contacts(arm, holster, tool)
             options = self._ways_home(arm, holster)
             transit, line, empty = self._reach_line(arm, options, allowed, BACK_OUT)
             arrivals.append((Move(arm, transit), Move(arm, line, DOCK_SPEED, allowed)))
             retreats.append(Move(arm, empty, DOCK_SPEED, allowed))
             jobs.append((arm, holster, tool))
-        self.run([a for a, _ in arrivals])
+        try:
+            self.run([a for a, _ in arrivals])
+        except ArmsCross:
+            if len(jobs) == 1:
+                raise
+            # Each way home was planned around the other arms as they are now. One at a time, each
+            # is planned around where the others have ended up.
+            for arm, _, _ in jobs:
+                self.stow([arm.id])
+                self.ready([arm.id])
+            return
         # A hand can slide a couple of millimetres in its bore as the arm turns over, which is
         # enough to catch the fork. Measure it again at the belt and correct the last stretch.
         for i, (arm, holster, _) in enumerate(jobs):
@@ -871,7 +921,7 @@ class DualBodyRobot:
     def belt_ready(self) -> bool:
         try:
             for body in BODIES:
-                for holster in HOLSTERS:
+                for holster in self.belts[body]:
                     self._check_stowed(body, holster)
         except DualBodyError:
             return False
@@ -900,8 +950,8 @@ class DualBodyRobot:
         """How far each jaw closes to sit just off this beam's flange edges."""
         return SCALE * (JAW_OPEN - JAW_SIDE_GAP) - self.job.width_m / 2
 
-    def _jaws(self, closed: bool) -> None:
-        for arm in self.arms.values():
+    def _jaws(self, closed: bool, arms=None) -> None:
+        for arm in arms or self.arms.values():
             for k in "pn":
                 servo = self.model.actuator(f"{arm.attached}_jaw_{k}_servo").id
                 self.data.ctrl[servo] = self._jaw_travel() if closed else 0.0
@@ -938,7 +988,7 @@ class DualBodyRobot:
             self._check_attached(arm)
             torso, _ = self.pose(f"{arm.body}_torso")
             sign = 1 if arm.side == "left" else -1
-            outer = sign * torso[1] > 0
+            outer = sign * (torso[1] - self.pose("carrier")[0][1]) > 0
             side = sign * self.job.grips_m[0 if outer else 1]
             along = torso[1] + side - beam_pos[1]
             top = beam_pos + beam_rot @ np.array([0, along, self.job.depth_m / 2])
@@ -961,6 +1011,11 @@ class DualBodyRobot:
             raise DualBodyError("A clamp did not close under the flange.")
         return moves
 
+    def _stands(self) -> tuple[str, str]:
+        """The pair of stands the current beam waits on."""
+        lane = self.beam.removeprefix("beam")
+        return f"stand_0{lane}", f"stand_1{lane}"
+
     def _raise_beam(self, height: float, allowed) -> None:
         """Lift the gripped beam and confirm that the clamps alone hold it, level."""
         before = self.pose(self.beam)[0]
@@ -968,7 +1023,7 @@ class DualBodyRobot:
         after, rot = self.pose(self.beam)
         rise = float(after[2] - before[2])
         roll = float(np.arcsin(np.clip(rot[2, 1], -1, 1)))
-        on_stand = any(self._touching(self.beam, f"stand_{i}" + self.beam[4:]) for i in range(2))
+        on_stand = any(self._touching(self.beam, stand) for stand in self._stands())
         if not self._beam_held() or on_stand or abs(rise - height) > 0.03 or abs(roll) > 0.02:
             raise DualBodyError(
                 f"The beam lift failed (rose {rise:.3f} m, tilt {roll:.3f} rad, "
@@ -1014,9 +1069,7 @@ class DualBodyRobot:
         self._release_beam(moves, allowed)
         final, _ = self.pose(self.beam)
         shift = float(np.linalg.norm(final - before))
-        if shift > 0.02 or not all(
-            self._touching(self.beam, f"stand_{i}" + self.beam[4:]) for i in range(2)
-        ):
+        if shift > 0.02 or not all(self._touching(self.beam, s) for s in self._stands()):
             raise DualBodyError(f"The beam did not settle on its stands (moved {shift:.3f} m).")
         self._receipt("lower", self.beam, "all", shift_mm=round(shift * 1000, 2))
 
@@ -1212,7 +1265,7 @@ class DualBodyRobot:
         self.carriage(1.5, feed=BAY_PITCH * index + offset)
         self.hold(0.4)
         residual = float(self.pose(self.beam)[0][1])
-        supported = all(self._touching(self.beam, f"stand_{i}" + self.beam[4:]) for i in range(2))
+        supported = all(self._touching(self.beam, stand) for stand in self._stands())
         if abs(residual) > 0.002 or not supported:
             raise DualBodyError(f"{self.beam} not centred and supported: {residual}")
         self._receipt(

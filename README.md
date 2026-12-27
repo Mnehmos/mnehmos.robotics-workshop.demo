@@ -102,6 +102,44 @@ sets it down, then swaps to a driver and a hook and puts everything back. With
 `--roof` it raises a roof beam on its boom, drives in between two frames, and sets it up to 5.83 m
 high. Contact alone holds a tool to a wrist. Design, dimensions, and limits: [ADR 008](docs/decisions/008-dual-body-tool-belt.md).
 
+### Metal building: first bay
+
+![Two portal frames joined by roof beams, with the crane alongside](docs/first-bay.png)
+
+A crane erects the first bay of a 40 ft wide metal building at full scale: four 655 kg
+columns, two rafters joined on the ground and lifted at 1.3 t, and eight roof beams.
+
+```powershell
+uv run python scripts/erect_bay.py --report artifacts/erection.json
+uv run python scripts/erect_bay.py --record artifacts/erection.npz
+uv run --extra video python scripts/render_erection.py artifacts/erection.npz artifacts/first-bay.mp4
+```
+
+With `--robot`, the dual-body robot sets the left half of the roof from its forklift and drives
+the bolts, while the crane feeds it beams and sets the right half:
+
+![The robot on its forklift setting a roof beam between the frames](docs/first-bay-robot.png)
+
+![Two drivers running bolts into the ends of a roof beam](docs/first-bay-bolting.png)
+
+```powershell
+uv run python scripts/erect_bay.py --robot --record artifacts/first-bay-robot.npz
+```
+
+Last come eight tension rods, an X in each side wall and roof slope. The robot hangs the left
+wall's two rods and tightens them; the other six appear in place.
+
+![The robot tightening both rods of the left wall, seen from inside the building](docs/first-bay-rods.png)
+
+The film ends with the same
+push on the bay with and without them; `--part bracing` renders only that part.
+
+![Side by side: the bay leaning without rods and upright with them](docs/first-bay-bracing.png)
+
+Clamps hold the steel by contact, column feet drop over real anchor bolts, and a joint is
+bolted only where the measured holes line up. Weights, order of work, and limits:
+[ADR 009](docs/decisions/009-first-bay-erection.md).
+
 ## Assembly experiments
 
 [Loose hardware](docs/joint/) shows two opposed grippers moving a parts drawer and fitting

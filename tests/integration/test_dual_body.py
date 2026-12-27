@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from workshop.robotics.dual_body import BODIES, HOLSTERS, arm_prefix, build_dual_body, tool_name
-from workshop.robotics.dual_body_control import DualBodyError, DualBodyRobot
+from workshop.robotics.dual_body_control import DualBodyError, DualBodyRobot, Move
 from workshop.robotics.reach_forklift import boom_joints
 
 
@@ -41,6 +41,19 @@ def test_a_locked_hand_falls_when_its_pawls_open():
     assert before - robot.pose(arm.attached)[0][2] > 0.05
     with pytest.raises(DualBodyError, match="not locked"):
         robot._check_attached(arm)
+
+
+def test_arms_whose_moves_cross_take_turns():
+    robot = DualBodyRobot(0)
+    path = np.array([np.zeros(7), np.ones(7)])
+    first, second = (Move(robot.arms[i], path) for i in ("a_left", "a_right"))
+
+    def blocked(poses, depth, allowed=frozenset()):
+        here = {arm.id: q[0] for arm, q in poses}
+        return ("a", "b") if here["a_left"] > 0 and here["a_right"] < 1 else None
+
+    robot._blocked = blocked  # the left arm can move only once the right one is out of its way
+    assert [move.arm.id for move in robot._take_turns([first, second])] == ["a_right", "a_left"]
 
 
 def test_the_beam_is_a_real_structural_section():

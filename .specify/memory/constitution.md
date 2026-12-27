@@ -80,3 +80,17 @@ may join a hand to a wrist. Affected verification: attaching, returning, lifting
 and carrying are each accepted from live contacts and poses. Compatibility: scenes 001 and 002, their
 reports, and their command lines are unchanged; this scene has its own script and is not in
 the launcher registry. See `specs/008-dual-body-tool-belt/`.
+
+**Amendment 5 (2026-12-27, feature `009-first-bay-erection`)** — Principle 7 gains another
+declared scene: a full-scale first bay of the E40 metal building, erected by a stand-in truck
+crane. Steel is held by clamp contact alone. Point constraints stand for bolts and switch on
+only at a joint whose live hole offsets pass its clearance gate, where the steel already sits.
+A joint coupling stands for the thread of each bolt the robot drives; only turning advances it.
+Bracing rods are tendons that can only pull and stay slack until fitted and tightened.
+The robot's two rods are carried and seated by contact; only turning a take-up shortens them.
+Affected verification: grip, fit, contact, tipping, and push tests with
+no-bolts and no-rods controls.
+The dual-body robot of amendment 4 may join this scene and share its physics state.
+Compatibility: scenes 001 and 002 are unchanged; this scene has its own script and is not in
+the launcher registry. See
+`specs/009-first-bay-erection/`.
