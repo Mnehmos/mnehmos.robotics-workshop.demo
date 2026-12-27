@@ -211,3 +211,16 @@ uv run python scripts/kitting.py --arms 14 --shape jitter --seed 214 --retire 6 
 uv run python scripts/fabricate.py --trace skid.npz --report skid.json
 uv run --extra video python scripts/render_fab.py skid.npz skid.mp4
 ```
+
+## FAB 02 • machine tooling
+
+[Watch the updated fabrication cycle](docs/Fab-02.mp4) · [GIF](docs/Fab-02.gif) · [Design and test notes](docs/tooling.md)
+
+Use `--tooled` to fit the plasma head, indexable MIG neck and contact-driven
+socket. Leave it off to replay FAB 01 with its original geometry.
+
+```sh
+uv run python scripts/fabricate.py --tooled --trace tooling.npz --report tooling.json
+uv run --extra video python scripts/render_fab.py tooling.npz tooling.mp4
+uv run pytest -q tests/integration/test_fab.py
+```

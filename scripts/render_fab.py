@@ -82,7 +82,8 @@ def main():
         q = tr["qpos"]
         labels = json.loads(str(tr["labels"]))
         report = json.loads(str(tr["report"]))
-    m = build(True)
+    tooled = report.get("tooled", False)
+    m = build(True, tooled)
     m.vis.quality.offsamples = 1
     m.vis.quality.shadowsize = 1024
     d = mj.MjData(m)
@@ -91,6 +92,8 @@ def main():
     frames = range(0, len(q), 3)
     if args.preview:
         frames = [int(t * 25) for t in (1, 3.6, 10.8, 19, 28.5, 39.6, 56, 66, 72.6, 77.3)]
+        if tooled:
+            frames = [int(t * 25) for t in (1, 4, 12, 21, 30, 43.7, 48, 69, 80, 83, 93, 100)]
     with (
         mj.Renderer(m, height=H, width=W, max_geom=2000) as renderer,
         imageio.get_writer(
@@ -108,8 +111,51 @@ def main():
             idx = int("2 of 2" in name)
             t = k * 0.04
             camera(cam, name, idx, t)
+            if tooled:
+                if t < 2.1:
+                    cam.distance = 2.95
+                elif name.startswith("Trim"):
+                    cam.lookat[2] = 0.116
+                    cam.distance = 0.46
+                elif name.startswith("Index"):
+                    cam.lookat[:] = [0.11, 0.05, 0.28]
+                    cam.distance = 0.47
+                    cam.elevation = -17
+                    cam.azimuth = 20
+                elif name.startswith("Weld"):
+                    cam.distance = 0.37
+                    cam.lookat[2] = 0.092
+                    cam.azimuth = 43 if "near" in name else 225
+                elif name.startswith("Drive"):
+                    cam.distance = 0.265
+                    cam.lookat[2] = 0.121
+                    cam.elevation = -19
+                elif t > 98:
+                    cam.azimuth = 105 + 9 * (t - 98)
+                    cam.distance = 0.68
             renderer.update_scene(d, camera=cam, scene_option=opts)
             scene = renderer.scene
+            if tooled:
+                for i in (0, 1, 3):
+                    hand = d.body(f"p{i}_hand")
+                    start = hand.xpos + hand.xmat.reshape(3, 3) @ np.array([0.024, 0, 0.052])
+                    end = d.body(f"p{i}_link5").xpos
+                    ctrl = hand.xpos + hand.xmat.reshape(3, 3) @ np.array([0.235, 0, -0.10])
+                    prev = start
+                    for t0 in np.linspace(0, 1, 18)[1:]:
+                        cur = start * (1 - t0) ** 2 + 2 * t0 * (1 - t0) * ctrl + end * t0**2
+                        g = scene.geoms[scene.ngeom]
+                        mj.mjv_initGeom(
+                            g,
+                            mj.mjtGeom.mjGEOM_CAPSULE,
+                            np.ones(3),
+                            np.zeros(3),
+                            np.eye(3).ravel(),
+                            np.array([0.046, 0.061, 0.075, 1.0], np.float32),
+                        )
+                        mj.mjv_connector(g, mj.mjtGeom.mjGEOM_CAPSULE, 0.006, prev, cur)
+                        scene.ngeom += 1
+                        prev = cur
             for j in range(4):
                 count = (
                     17
@@ -142,7 +188,12 @@ def main():
             ink = "#0b151d"
             mint = "#63e6ca"
             draw.rectangle((0, 0, W, 51), fill=ink)
-            draw.text((21, 13), "MNEHMOS   /   FAB 01", font=font(20, True), fill=mint)
+            draw.text(
+                (21, 13),
+                "MNEHMOS   /   FAB 02" if tooled else "MNEHMOS   /   FAB 01",
+                font=font(20, True),
+                fill=mint,
+            )
             draw.text(
                 (W - 20, 15),
                 f"STEEL SKID     •     {report['controller'].upper()}     /     3× SIM",
@@ -152,6 +203,17 @@ def main():
             )
             draw.rectangle((0, H - 67, W, H), fill=ink)
             title = name.split("  /")[0]
+            if tooled:
+                title = (
+                    title.replace("Trim stock", "Plasma cut")
+                    .replace("Weld ", "MIG  /  ")
+                    .replace("Drive captive bolt", "M12 socket")
+                )
+                if name.startswith("Trim") and "LIVE" in name:
+                    gap = (d.site("tip1").xpos[2] - d.body("beam").xpos[2] - 0.004) * 1000
+                    title += f"    {gap:.1f} mm gap"
+                if name.startswith("Index"):
+                    title += f"    {math.degrees(d.joint('index').qpos[0]):.0f}°"
             if name.startswith("Drive") and 0 < progress < 1:
                 turns = d.joint(f"spin{idx}").qpos[0] / math.tau
                 title += f"    {turns:.1f} rev"

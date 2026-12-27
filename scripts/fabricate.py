@@ -16,8 +16,9 @@ def main():
     p.add_argument("--controller", choices=["attention", "baseline"], default="attention")
     p.add_argument("--trace", type=Path)
     p.add_argument("--report", type=Path)
+    p.add_argument("--tooled", action="store_true")
     a = p.parse_args()
-    cell = Cell(a.controller)
+    cell = Cell(a.controller, a.tooled)
     report = cell.run()
     if a.trace:
         q, meta = zip(*cell.frames, strict=True)

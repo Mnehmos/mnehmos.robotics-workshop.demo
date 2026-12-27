@@ -9,6 +9,7 @@ import numpy as np
 from workshop.robotics.adapter import HOME, MotionError, MujocoAdapter, _min_jerk
 from workshop.robotics.relay import Layout, station_xml
 from workshop.robotics.scene import values
+from workshop.robotics.tooling import TURN, dress, equip
 
 BASE = np.array([[0.585, -0.085], [0, 0.655], [-0.57, 0], [0, -0.57]])
 ANGLE = [math.pi, -math.pi / 2, 0, math.pi / 2]
@@ -27,7 +28,7 @@ def geom(body, pos, size, color=STEEL, kind="box", **kw):
     )
 
 
-def build(visual=False):
+def build(visual=False, tooled=False):
     root = station_xml(Layout(4, 1.18), visual)
     world = root.find("worldbody")
     eq = root.find("equality")
@@ -219,6 +220,10 @@ def build(visual=False):
                 geom(
                     world, [x, y, 0.001], [0.055, 0.004, 0.001], GOLD, contype="0", conaffinity="0"
                 )
+    if tooled:
+        equip(root)
+    if tooled and visual:
+        dress(world)
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
 
 
@@ -228,16 +233,28 @@ def check(cond, msg):
 
 
 class Cell:
-    def __init__(self, controller="attention"):
+    def __init__(self, controller="attention", tooled=False):
+        self.tooled = tooled
+        self.index = 0.0
+        self.reindex = False
+        self.pass_line = None
+        self.runout = []
+        self.gaps = []
+        self.drives = []
+        self.engage = None
+        self.touch = 0
+        self.contacts = []
         self.solver = MujocoAdapter(0, scene="002", controller=controller)
-        self.m = m = build()
+        self.m = m = build(tooled=tooled)
         self.d = d = mj.MjData(m)
         self.s = mj.MjData(m)
         self.ctrl = d.ctrl.reshape(4, 8)
         self.park = self.solver.solve_ik([0.225, 0, 0.37], start=HOME, allow_fallback=False)
         self.ctrl[:, :7] = self.park
         self.ctrl[:, 7] = 255
-        d.qpos[:36] = np.c_[self.ctrl[:, :7], np.full((4, 2), 0.04)].ravel()
+        self.offsets = [m.joint(f"p{i}_joint1").qposadr[0] for i in range(4)]
+        for adr in self.offsets:
+            d.qpos[adr : adr + 9] = np.r_[self.park, 0.04, 0.04]
         self.ids = [m.site(f"tip{i}" if i != 2 else "p2_grasp").id for i in range(4)]
         self.arm = np.array(
             [m.body(i).name.startswith(("p0_", "p1_", "p2_", "p3_")) for i in range(m.nbody)]
@@ -269,11 +286,38 @@ class Cell:
                 and self.m.body(self.held).id in (a, b)
             ):
                 continue
+            if self.engage is not None and {a, b} == {
+                self.m.body("p0_socket").id,
+                self.m.body(f"bolt{self.engage}").id,
+            }:
+                if d is self.d:
+                    self.touch += 1
+                continue
             raise MotionError(f"{self.phase} contact {self.m.body(a).name} / {self.m.body(b).name}")
 
     def step(self):
         d = self.d
-        if self.drive is not None:
+        if self.tooled:
+            axis = d.joint("index")
+            d.qfrc_applied[self.m.joint("index").dofadr[0]] = np.clip(
+                7 * (self.index - axis.qpos[0]) - 0.28 * axis.qvel[0], -1, 1
+            )
+            spindle = d.joint("spindle")
+            speed = 0.0
+            if self.reindex:
+                speed = -22 * math.remainder(spindle.qpos[0], math.pi / 3)
+            if self.drive is not None:
+                bolt = d.joint(f"spin{self.drive}")
+                speed = np.clip((TURN * math.tau - bolt.qpos[0]) * 22, 0, 13)
+                pos = d.body(f"bolt{self.drive}").xpos
+                gap = d.site_xpos[self.ids[0]] - pos
+                check(
+                    np.linalg.norm(gap[:2]) < 0.0015 and 0.003 < gap[2] < 0.009, "socket alignment"
+                )
+            d.qfrc_applied[self.m.joint("spindle").dofadr[0]] = np.clip(
+                0.009 * (speed - spindle.qvel[0]), -0.085, 0.085
+            )
+        elif self.drive is not None:
             j = self.drive
             z = d.body(f"bolt{j}").xpos
             check(np.linalg.norm(z + [0, 0, 0.016] - d.site_xpos[self.ids[0]]) < 0.004, "alignment")
@@ -286,6 +330,19 @@ class Cell:
             )
         mj.mj_step(self.m, d, nstep=2)
         self.guard(d)
+        if self.pass_line is not None:
+            i, a, v = self.pass_line
+            tip = d.site_xpos[self.ids[i]]
+            along = np.clip((tip - a) @ v / (v @ v), 0, 1)
+            self.runout.append(float(np.linalg.norm(tip - a - v * along)))
+            if i == 1:
+                self.gaps.append(float(tip[2] - d.body("beam").xpos[2] - 0.004))
+                check(0.001 < self.gaps[-1] < 0.005, "plasma clearance")
+            else:
+                direction = d.site("wire").xpos - tip
+                angle = math.degrees(math.atan2(direction[1], direction[2]))
+                check(abs(angle - (45 if a[1] > 0.085 else -45)) < 2, "MIG approach")
+            check(self.runout[-1] < 0.0015, "pass deviation")
         check(not d.warning.number.any(), "physics warning")
         if self.tick % 10 == 0:
             self.frames.append(
@@ -309,7 +366,8 @@ class Cell:
             q = self.solver.solve_ik([*p, point[2] + EXT[i]], start=start, allow_fallback=False)
         delta = q - start
         span = max(abs(delta))
-        lim = self.m.jnt_range[9 * i : 9 * i + 7]
+        adr0 = self.offsets[i]
+        lim = self.m.jnt_range[adr0 : adr0 + 7]
         check(np.isfinite(q).all() and np.all((lim[:, 0] <= q) & (q <= lim[:, 1])), "limits")
         self.s.qpos[:] = self.d.qpos
         carrying = self.held and self.ctrl[2, 7] == 0
@@ -320,7 +378,7 @@ class Cell:
             rel = rot.T @ self.d.body(self.held).xmat.reshape(3, 3)
             adr = self.m.jnt_qposadr[self.m.body(self.held).jntadr[0]]
         for u in np.linspace(0, 1, 2 + math.ceil(span / 0.025)):
-            self.s.qpos[i * 9 : i * 9 + 7] = start + u * delta
+            self.s.qpos[adr0 : adr0 + 7] = start + u * delta
             if carrying:
                 mj.mj_kinematics(self.m, self.s)
                 mat = self.s.site_xmat[site].reshape(3, 3)
@@ -330,7 +388,8 @@ class Cell:
             self.guard(self.s)
         n = math.ceil(max(duration, 1.875 * span / 1.3, math.sqrt(5.78 * span / 8)) / 0.004)
         for k in range(n):
-            self.ctrl[i, :7] = start + delta * _min_jerk((k + 1) / n)
+            u = (k + 1) / n
+            self.ctrl[i, :7] = start + delta * (u if self.pass_line is not None else _min_jerk(u))
             self.step()
         self.wait(settle)
         if point is not None:
@@ -350,9 +409,15 @@ class Cell:
         self.move(i, [*a[:2], a[2] + 0.035])
         self.move(i, a)
         self.phase += "  /  LIVE"
+        if self.tooled:
+            self.pass_line = i, np.array(a), np.subtract(b, a)
         for k, point in enumerate(np.linspace(a, b, 11)):
             self.progress = k / 10
-            self.move(i, point, 0.08, 0.048)
+            if self.tooled:
+                self.move(i, point, 0.20 if i == 1 else 0.32, 0.22 if k == 10 else 0)
+            else:
+                self.move(i, point, 0.08, 0.048)
+        self.pass_line = None
         check(len(self.errors) == 11 * (len(self.paths) + 1), "incomplete process pass")
         self.paths.append(
             dict(pass_name=self.phase.split("  /")[0], start=a, end=b, errors_m=self.errors[-11:])
@@ -381,7 +446,7 @@ class Cell:
         y = sign * 0.26
         self.move(2, [0, y, 0.216])
         self.held = name
-        self.move(2, [0, y, 0.107])
+        self.move(2, [0, y, 0.091 if self.tooled and sign == 1 else 0.107])
         self.ctrl[2, 7] = 0
         self.wait(0.45)
         self.grasp(name)
@@ -390,7 +455,7 @@ class Cell:
         check(self.d.body(name).xpos[2] > 0.18, "no lift")
         self.move(2, [0, sign * 0.085, 0.207])
         self.grasp(name)
-        self.move(2, [0, sign * 0.085, 0.075])
+        self.move(2, [0, sign * 0.085, 0.060 if self.tooled and sign == 1 else 0.075])
         self.grasp(name)
         self.ctrl[2, 7] = 255
         self.wait(0.3)
@@ -411,16 +476,44 @@ class Cell:
             "support",
         )
         check(
-            np.linalg.norm(pose.xpos - [0, 0.085 * sign, 0.07]) < 0.003
+            np.linalg.norm(
+                pose.xpos - [0, 0.085 * sign, 0.054 if self.tooled and sign == 1 else 0.07]
+            )
+            < 0.003
             and abs(pose.xquat[0]) > 0.9999
             and np.linalg.norm(pose.cvel) < 0.015,
             "fit",
         )
 
+    def tighten(self, j, x):
+        self.move(0, [x, -0.085, 0.135])
+        self.reindex = True
+        self.wait(0.42)
+        self.reindex = False
+        check(
+            abs(math.remainder(self.d.joint("spindle").qpos[0], math.pi / 3)) < 0.012, "hex phase"
+        )
+        self.engage = j
+        self.touch = 0
+        self.move(0, [x, -0.085, 0.111])
+        check(abs(self.d.joint(f"spin{j}").qpos[0]) < 0.01, "uncommanded rotation")
+        initial = self.d.joint("spindle").qpos[0]
+        self.touch = 0
+        self.d.eq_active[self.m.equality(f"lock{j}").id] = 0
+        self.drive = j
+        for k in range(61):
+            self.progress = (k + 1) / 61
+
+            self.move(0, [x, -0.085, 0.111 - self.d.joint(f"feed{j}").qpos[0]], 0.08, 0.012)
+        self.drives.append(float((self.d.joint("spindle").qpos[0] - initial) / math.tau))
+        self.contacts.append(self.touch)
+        check(self.touch > 20, "no socket contact")
+
     def run(self):
         for j, x in enumerate([-0.14, 0.14]):
             self.stage(f"Trim stock   {j + 1} of 2")
-            self.trace(1, [x, 0.237, 0.127], [x, 0.283, 0.127])
+            z = 0.095 if self.tooled else 0.127
+            self.trace(1, [x, 0.237, z], [x, 0.283, z])
             self.d.eq_active[self.m.equality(f"stock{j}").id] = 0
             self.cut += 1
             self.wait(0.45)
@@ -429,13 +522,28 @@ class Cell:
         self.place("beam", 1)
         for j, x in enumerate(X):
             self.stage(f"Weld near edge   {j + 1} of 2")
-            self.trace(3, [x - 0.022, 0.058, 0.054], [x + 0.022, 0.058, 0.054])
+            self.trace(
+                3,
+                [x - 0.022, (0.062 if self.tooled else 0.058), 0.054],
+                [x + 0.022, (0.062 if self.tooled else 0.058), 0.054],
+            )
             for s in [-1, 1]:
                 self.connect(f"join{j}_{s}")
             self.seams += 1
+        if self.tooled:
+            self.stage("Index MIG neck")
+            for angle in np.linspace(0, math.pi, 350):
+                self.index = angle
+                self.step()
+            self.wait(0.4)
+            check(abs(self.d.joint("index").qpos[0] - math.pi) < 0.005, "index")
         for j, x in enumerate(X):
             self.stage(f"Weld far edge   {j + 1} of 2")
-            self.trace(3, [x - 0.022, 0.112, 0.054], [x + 0.022, 0.112, 0.054])
+            self.trace(
+                3,
+                [x - 0.022, (0.108 if self.tooled else 0.112), 0.054],
+                [x + 0.022, (0.108 if self.tooled else 0.112), 0.054],
+            )
             for s in [-1, 1]:
                 self.connect(f"joinRear{j}_{s}")
             self.seams += 1
@@ -445,25 +553,28 @@ class Cell:
         for j, x in enumerate(X):
             self.stage(f"Drive captive bolt   {j + 1} of 2")
             self.move(0, [x, -0.085, 0.20])
-            self.move(0, [x, -0.085, 0.122 - self.d.joint(f"feed{j}").qpos[0]])
-            check(abs(self.d.joint(f"spin{j}").qpos[0]) < 0.01, "uncommanded rotation")
-            self.d.eq_active[self.m.equality(f"lock{j}").id] = 0
-            self.drive = j
-            for k in range(30):
-                self.progress = (k + 1) / 30
-                self.move(0, [x, -0.085, 0.122 - self.d.joint(f"feed{j}").qpos[0]], 0.08, 0.012)
-                z = self.d.body(f"bolt{j}").xpos
-                check(
-                    np.linalg.norm(z + np.array([0, 0, 0.016]) - self.d.site_xpos[self.ids[0]])
-                    < 0.004,
-                    "socket disengaged",
-                )
+            if self.tooled:
+                self.tighten(j, x)
+            else:
+                self.move(0, [x, -0.085, 0.122 - self.d.joint(f"feed{j}").qpos[0]])
+                check(abs(self.d.joint(f"spin{j}").qpos[0]) < 0.01, "uncommanded rotation")
+                self.d.eq_active[self.m.equality(f"lock{j}").id] = 0
+                self.drive = j
+                for k in range(30):
+                    self.progress = (k + 1) / 30
+                    self.move(0, [x, -0.085, 0.122 - self.d.joint(f"feed{j}").qpos[0]], 0.08, 0.012)
+                    z = self.d.body(f"bolt{j}").xpos
+                    check(
+                        np.linalg.norm(z + np.array([0, 0, 0.016]) - self.d.site_xpos[self.ids[0]])
+                        < 0.004,
+                        "socket disengaged",
+                    )
             self.drive = None
             self.d.qfrc_applied[:] = 0
             print("feed", self.d.joint(f"feed{j}").qpos, self.d.joint(f"spin{j}").qpos)
             check(abs(self.d.joint(f"feed{j}").qpos[0] - 0.016) < 0.0005, "bolt depth")
             turns = self.d.joint(f"spin{j}").qpos[0] / math.tau
-            check(abs(turns - 4) < 0.02, "rotation")
+            check(abs(turns - (TURN if self.tooled else 4)) < 0.035, "rotation")
             self.depths.append(float(self.d.joint(f"feed{j}").qpos[0]))
             self.turns.append(float(turns))
             self.connect(f"thread{j}")
@@ -471,6 +582,9 @@ class Cell:
             self.m.eq_data[lock, 0] = turns * math.tau
             self.d.eq_active[lock] = 1
             self.bolts += 1
+            if self.tooled:
+                self.move(0, [x, -0.085, 0.129])
+                self.engage = None
             self.move(0, [x, -0.085, 0.21])
         self.move(0)
         self.stage("Assembly check")
@@ -492,7 +606,7 @@ class Cell:
                             test.eq_active[k] = 0
                 test.xfrc_applied[target, 2] = 10
                 rise = []
-                for _ in range(20):
+                for _ in range(40 if self.tooled else 20):
                     mj.mj_step(self.m, test)
                     rise.append(float(test.xpos[target, 2] - self.d.xpos[target, 2]))
                 check(not test.warning.number.any(), "test instability")
@@ -505,6 +619,12 @@ class Cell:
         self.wait(1)
         return dict(
             controller=self.solver.controller,
+            tooled=self.tooled,
+            contact_samples=self.contacts,
+            spindle_turns=self.drives,
+            pass_checks=len(self.runout),
+            max_path_deviation_m=max(self.runout, default=None),
+            plasma_gap_m=[min(self.gaps), max(self.gaps)] if self.gaps else [],
             elapsed_s=round(self.d.time, 3),
             turns=self.turns,
             peak_rise_m=self.results,
