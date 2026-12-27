@@ -49,7 +49,13 @@ ROBOT_VIEWS = {
     "hangs": ((-14.2, 2.3, 1.9), 11.0, 128.0, -12.0),
     "both": ((-4.5, 3.0, 2.4), 27.0, 62.0, -12.0),
 }
-VIEW_OF = {"returns": "takes", "backs": "takes"}
+VIEW_OF = {"returns": "takes", "backs": "takes", "swaps": "sets"}
+
+
+def bolting_view(beam):
+    """Close on the near end of a left roof beam, given its row from the eave."""
+    x, _, z = build_erection()[1][f"beam_l{beam}"].goal
+    return ((float(x), 0.12, float(z) + 0.14), 1.5, 132.0, -14.0)
 
 
 def robot_timeline(events, end):
@@ -77,7 +83,11 @@ def robot_timeline(events, end):
         final = words[0] == "First"
         seen += action == "takes"
         rate = 1.0 if final else 4.0 if seen < 2 else 9.0
-        look = ROBOT_VIEWS["both" if final else VIEW_OF.get(action, action)]
+        if action == "drives":
+            row = 0 if "eave" in job["text"] else int(words[-1])
+            look, rate = bolting_view(row), rate / 2
+        else:
+            look = ROBOT_VIEWS["both" if final else VIEW_OF.get(action, action)]
         target = np.array([*look[0], *look[1:]])
         begin = target if camera is None else camera
         n = max(1, round((stop - job["time"]) / rate * FPS))

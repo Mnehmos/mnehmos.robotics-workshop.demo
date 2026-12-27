@@ -123,6 +123,8 @@ def _densify(points, step: float = 0.02) -> np.ndarray:
 
 
 class DualBodyRobot:
+    belts = dict.fromkeys(BODIES, HOLSTERS)  # holsters each body wears
+
     def __init__(self, seed: int = 0, job: str = "bench"):
         self.job = JOBS[job]
         xml = build_dual_body(job=job)
@@ -181,7 +183,7 @@ class DualBodyRobot:
         self._beam_lifted = False
         mujoco.mj_resetData(self.model, self.data)
         for body in BODIES:
-            for holster in HOLSTERS:
+            for holster in self.belts[body]:
                 adr = self._free(tool_name(body, holster))
                 self.data.qpos[adr] += START_BACK
                 self.data.qpos[adr : adr + 2] += rng.uniform(-0.0012, 0.0012, 2)
@@ -638,7 +640,7 @@ class DualBodyRobot:
         """Tipping margin and height of the centre of mass."""
         m, d = self.model, self.data
         roots = {m.body("carrier").id}
-        roots |= {m.body(tool_name(b, h)).id for b in BODIES for h in HOLSTERS}
+        roots |= {m.body(tool_name(b, h)).id for b in BODIES for h in self.belts[b]}
         if self._beam_lifted:
             roots.add(m.body(self.beam).id)
         ids = np.flatnonzero(np.isin(m.body_rootid, list(roots)))
@@ -682,7 +684,7 @@ class DualBodyRobot:
     # -- belt exchanges ------------------------------------------------------------------
 
     def _holster(self, arm: Arm, kind: str) -> Holster:
-        for holster in HOLSTERS:
+        for holster in self.belts[arm.body]:
             if holster.side == arm.side and holster.tool in kind.split("|"):
                 return holster
         raise DualBodyError(f"{arm.id} has no holster for {kind}.")
@@ -807,7 +809,7 @@ class DualBodyRobot:
             self._check_attached(arm)
             tool = arm.attached
             arm.grip = self._relative(arm, tool)
-            holster = next(h for h in HOLSTERS if tool_name(arm.body, h) == tool)
+            holster = next(h for h in self.belts[arm.body] if tool_name(arm.body, h) == tool)
             allowed = self._dock_contacts(arm, holster, tool)
             options = self._ways_home(arm, holster)
             transit, line, empty = self._reach_line(arm, options, allowed, BACK_OUT)
@@ -851,7 +853,7 @@ class DualBodyRobot:
     def belt_ready(self) -> bool:
         try:
             for body in BODIES:
-                for holster in HOLSTERS:
+                for holster in self.belts[body]:
                     self._check_stowed(body, holster)
         except DualBodyError:
             return False
@@ -880,8 +882,8 @@ class DualBodyRobot:
         """How far each jaw closes to sit just off this beam's flange edges."""
         return SCALE * (JAW_OPEN - JAW_SIDE_GAP) - self.job.width_m / 2
 
-    def _jaws(self, closed: bool) -> None:
-        for arm in self.arms.values():
+    def _jaws(self, closed: bool, arms=None) -> None:
+        for arm in arms or self.arms.values():
             for k in "pn":
                 servo = self.model.actuator(f"{arm.attached}_jaw_{k}_servo").id
                 self.data.ctrl[servo] = self._jaw_travel() if closed else 0.0

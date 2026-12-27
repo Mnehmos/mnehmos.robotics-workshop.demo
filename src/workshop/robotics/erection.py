@@ -204,12 +204,18 @@ def clip_top(x):
     return canopy(-1) + 2 if x < 0 else top(x) + 1.25
 
 
+COPE = 88.8  # in; half length of a roof beam's top flange
+
+
 def _purlin_steel(name):
-    """W8x10 roof beam, 190 in long, body origin at its bottom centre."""
+    """W8x10 roof beam, 190 in long, body origin at its bottom centre.
+
+    The top flange is cut back (coped) at both ends, so a straight driver can reach the bolts.
+    """
     s = _Steel(name, 1, GALV)
     d, bf, tw, tf, half = 7.89, 3.94, 0.17, 0.205, 95
     s.box(-bf / 2, bf / 2, -half, half, 0, tf)
-    s.box(-bf / 2, bf / 2, -half, half, d - tf, d)
+    s.box(-bf / 2, bf / 2, -COPE, COPE, d - tf, d)
     s.box(-tw / 2, tw / 2, -half, half, tf, d - tf)
     for end, y in (("a", -90), ("b", 90)):
         s.bolts(f"{name}_{end}", [(x, y, 0) for x in (-1.25, 1.25)], (0, 0, 0.6))

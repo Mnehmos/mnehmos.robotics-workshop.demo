@@ -32,14 +32,16 @@ joined by eight roof beams. The result stands with the crane let go.
 - **FR-012** The robot measures bolt-hole offsets above the seats and corrects them before
   lowering. Its beams pass the same bolting gate, and it lets go only after both ends are bolted.
 - **FR-013** Contact between the two machines, or between either and unrelated steel, stops the run.
+- **FR-014** The robot drives its own roof bolts with drivers from its belts. The socket turns a
+  bolt by contact, and a bolt counts only after six turns and a stall torque of at least 45 Nm.
 
 ## Acceptance
 
 - **SC-001** Seeds 0 to 3 bolt all 26 joints. Evidence: `results.json`.
 - **SC-002** A 2 kN push at one eave, along the building, moves the finished bay under 5 mm.
 - **SC-003** The same push with every bolt removed brings it down (negative control).
-- **SC-004** With the robot, seeds 0 and 1 bolt all 26 joints and every belt tool returns to its
-  holster. Evidence: `results-robot.json`.
+- **SC-004** With the robot, seeds 0 and 1 bolt all 26 joints, the robot drives 16 bolts tight,
+  and every belt tool returns to its holster. Evidence: `results-robot.json`.
 
 ## Out of scope
 

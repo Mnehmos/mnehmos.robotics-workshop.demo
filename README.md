@@ -113,10 +113,12 @@ uv run python scripts/erect_bay.py --record artifacts/erection.npz
 uv run --extra video python scripts/render_erection.py artifacts/erection.npz artifacts/first-bay.mp4
 ```
 
-With `--robot`, the dual-body robot sets the left half of the roof from its forklift while the
-crane feeds it beams and sets the right half:
+With `--robot`, the dual-body robot sets the left half of the roof from its forklift and drives
+the bolts, while the crane feeds it beams and sets the right half:
 
 ![The robot on its forklift setting a roof beam between the frames](docs/first-bay-robot.png)
+
+![Two drivers running bolts into the ends of a roof beam](docs/first-bay-bolting.png)
 
 ```powershell
 uv run python scripts/erect_bay.py --robot --record artifacts/first-bay-robot.npz

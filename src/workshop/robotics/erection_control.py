@@ -380,8 +380,11 @@ class Erector:
             for i in range(50):
                 self.step(begin + (state - begin) * (i + 1) / 50)
 
-    def bolt(self, joint):
-        """Accept the live fit, then join the parts exactly where they sit."""
+    def bolt(self, joint, only=None):
+        """Accept the live fit, then join the parts exactly where they sit.
+
+        `only` fastens one bolt of the pattern. The joint counts as bolted once all are in.
+        """
         j = self.joints[joint]
         plane, gap, _ = self.misfit(joint)
         if plane > j.tolerance or gap > 0.004:
@@ -391,6 +394,8 @@ class Erector:
             )
         mine = self.points(j.part, j.points)
         for k, eq in enumerate(self.eq[joint]):
+            if only is not None and k != only:
+                continue
             self.model.eq_data[eq, :3] = j.points[k]
             if j.other:
                 p, r = self.pose(j.other)
@@ -398,6 +403,8 @@ class Erector:
             else:
                 self.model.eq_data[eq, 3:6] = mine[k]
             self.data.eq_active[eq] = 1
+        if not all(self.data.eq_active[eq] for eq in self.eq[joint]):
+            return
         self.event(f"bolted {joint}", bolted=joint)
         self.receipts.append(
             {

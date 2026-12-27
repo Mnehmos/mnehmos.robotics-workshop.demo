@@ -1,11 +1,21 @@
+import math
 import threading
 
 import mujoco
+import numpy as np
 import pytest
 
 from workshop.robotics.dual_body import JOBS
 from workshop.robotics.erection import BAY
-from workshop.robotics.first_bay import FEED_X, FirstBay, Lockstep, compile_first_bay
+from workshop.robotics.first_bay import (
+    FEED_X,
+    THREAD,
+    TIGHT_NM,
+    TURNS,
+    FirstBay,
+    Lockstep,
+    compile_first_bay,
+)
 
 
 def _may_touch(model, a, b):
@@ -89,3 +99,46 @@ def test_crane_hands_a_roof_beam_to_the_robot():
     robot._grip_beam(allowed)
     robot._raise_beam(0.3, allowed)
     assert robot.pose(name)[0][2] - JOBS["roof"].depth_m / 2 > site.stand_top + 0.25
+
+
+def test_a_roof_bolt_goes_down_only_when_it_is_turned():
+    model = compile_first_bay()
+    data = mujoco.MjData(model)
+    screw = "screw_beam_l3_a0"
+    feed, turn = data.joint(f"{screw}_feed"), data.joint(f"{screw}_turn")
+    feed.qfrc_applied[0] = -100.0  # as hard as the driver's spring pushes
+    for _ in range(250):
+        mujoco.mj_step(model, data)
+    assert abs(turn.qpos[0]) < 0.01 and abs(feed.qpos[0]) < 0.001
+    feed.qfrc_applied[0] = 0.0
+    turn.qfrc_applied[0] = -10.0
+    for _ in range(1500):
+        mujoco.mj_step(model, data)
+    assert turn.qpos[0] == pytest.approx(-2 * math.pi * TURNS, abs=0.05)
+    assert feed.qpos[0] == pytest.approx(-TURNS * THREAD, abs=0.0005)
+
+
+@pytest.mark.scenario
+def test_two_drivers_run_a_pair_of_bolts_tight():
+    # The beam waits on the robot's stands, so only the bolting is tried here.
+    site = FirstBay(0, record_hz=0)
+    robot, name = site.robot, "beam_l3"
+    start = site.data.joint(f"free_{name}").qpos
+    start[:] = [FEED_X, BAY / 2, site.stand_top + 0.0005, 1, 0, 0, 0]
+    mujoco.mj_forward(site.model, site.data)
+    robot.beam = name
+    fastened = []
+    site.crane.bolt = lambda joint, only=None: fastened.append((joint, only))
+    robot.attach({"a_left": "driver", "b_right": "driver"})
+    robot.drive(0.0)
+    robot.stabilizers(True)
+    robot.carriage(1.5, lift=0.2)
+    robot._run_in(name, 0)
+    assert sorted(fastened) == [("beam_l3_a", 0), ("beam_l3_b", 0)]
+    driven = [r["evidence"] for r in robot.receipts if r["action"] == "drive_bolt"]
+    assert len(driven) == 2
+    for bolt in driven:
+        assert bolt["turns"] == pytest.approx(TURNS, abs=0.02)
+        assert bolt["stall_torque_nm"] > TIGHT_NM
+    loose = [site.data.joint(f"screw_{name}_{end}1_turn").qpos[0] for end in "ab"]
+    assert np.abs(loose).max() < 0.5
