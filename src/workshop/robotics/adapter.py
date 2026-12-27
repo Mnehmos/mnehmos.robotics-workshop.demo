@@ -996,6 +996,8 @@ class MujocoAdapter:
         arm_id: str | None = None,
         start: np.ndarray | None = None,
         rotation: np.ndarray | None = None,
+        *,
+        allow_fallback: bool = True,
     ) -> np.ndarray:
         arm = self.arms[arm_id] if arm_id else self.arm1
         position = np.asarray(position, dtype=float)
@@ -1025,7 +1027,7 @@ class MujocoAdapter:
         # Exhaust all weighted seeds before a single uniform pass. This changes only
         # scratch IK, never a rejected collision, live command, or verification.
         attempts = [(self.controller, seed) for seed in seeds]
-        if self.controller == "attention":
+        if self.controller == "attention" and allow_fallback:
             attempts.extend(("baseline", seed) for seed in seeds)
         for solver, seed in attempts:
             q = seed.copy()

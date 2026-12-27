@@ -19,3 +19,13 @@ a regression test. Oriented spawn footprints also reserve open-gripper clearance
 
 This milestone does not solve overlapping piles. LLM provider work follows the verified
 baseline and must use the same semantic and physical boundaries.
+
+## Separate shared-station experiment
+
+The [relay benchmark](../relay.md) reuses the pinned Panda through the workshop
+composer. Mesh names are shared across instances. Simulation omits visual-only
+meshes and retains the collision meshes and explicit body inertias. Blocks are
+unattached free bodies. The synchronization policy and placement test are specific
+to this benchmark and have no effect on scene 001 or 002. The solver now accepts
+an explicit opt-out of uniform retries for controlled comparisons. Existing callers
+keep their previous retry policy.

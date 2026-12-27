@@ -84,6 +84,19 @@ planner can then try a tucked route before moving. This guards against a wall
 contact that stopped the original attention run at 33/37 on seed 0. The test
 in `tests/integration/test_attention.py` preserves the failed pose.
 
+### Multi-arm generalization benchmark
+
+Run a shared 12-Panda relay on a perturbed workbench, with both controllers and no
+solver fallback. Use the optional video extra to replay the recorded attention run.
+
+```powershell
+uv run python scripts/relay.py --arms 12 --shape jitter --seed 101 --rounds 3 --trace relay.npz
+uv run --extra video python scripts/render_relay.py relay.npz relay.mp4
+```
+
+See the [experiment and results](docs/relay.md) for larger stations, spacing limits,
+repeated handoffs and the distinction between local control and team scheduling.
+
 ### Scene 002 · two arms, 37 tools
 
 A plain launch opens the scene menu; pick **Expanded workshop**, or go straight in:
