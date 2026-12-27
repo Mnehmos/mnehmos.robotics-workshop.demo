@@ -108,3 +108,24 @@ def test_full_belt_and_beam_sequence(seed):
     assert min(drive["least_tipping_margin_m"] for drive in drives) > 1.0
     assert robot.belt_ready()
     assert np.abs(robot.data.qvel).max() < 0.05
+
+
+def test_bay_rejects_unplaced_stock():
+    robot = DualBodyRobot(0, "bay")
+    assert robot.model.neq == 0
+    for name in ["beam", "beam_1", "beam_2", "beam_3"]:
+        assert robot.model.joint("free_" + name).type[0] == mujoco.mjtJoint.mjJNT_FREE
+        assert robot.model.body_gravcomp[robot.model.body(name).id] == 0
+    with pytest.raises(DualBodyError, match="failed roof check"):
+        robot._check_bay(4)
+
+
+@pytest.mark.scenario
+def test_four_roof_members_survive_the_next_lifts_and_tool_return():
+    robot = DualBodyRobot(0, "bay")
+    robot.demonstrate_bay()
+    placed = [r["subject"] for r in robot.receipts if r["action"] == "set_roof_beam"]
+    assert placed == ["beam", "beam_1", "beam_2", "beam_3"]
+    assert robot.belt_ready()
+    robot.hold(1.0)
+    assert len(robot._check_bay(4)) == 4

@@ -82,7 +82,8 @@ class Job:
 BENCH = Job("W12x26", 0.310, 0.165, 0.00965, 0.00584, 5.8, 38.7, 1.24, 0.90, (0.54, 0.54))
 # The stands sit outside the wheels, so the forklift can drive on between them with the beam up.
 ROOF_BEAM = Job("W8x10", 0.200, 0.100, 0.0052, 0.0043, 4.83, 14.9, 1.00, 2.10, (0.25, 0.70))
-JOBS = {"bench": BENCH, "roof": ROOF_BEAM}
+BAY_PITCH = 5.40
+JOBS = {"bay": ROOF_BEAM, "bench": BENCH, "roof": ROOF_BEAM}
 
 # Half a bay of the metal building, as seats for the roof beams: distance from the building's
 # centreline and height of the beam's underside. The steel itself belongs to the building model;
@@ -499,16 +500,23 @@ def _clamp(root: ET.Element, tool: ET.Element, name: str, accent: str) -> None:
     ET.SubElement(root.find("contact"), "exclude", body1=f"{name}_jaw_p", body2=f"{name}_jaw_n")
 
 
-def _workpiece(root: ET.Element, world: ET.Element, job: Job) -> None:
+def _workpiece(
+    root: ET.Element, world: ET.Element, job: Job, index_in_bay: int = 0, rack=None
+) -> None:
     """A structural I-beam on two stands, for four hands."""
     depth, width = job.depth_m / SCALE, job.width_m / SCALE
     flange, web = job.flange_m / SCALE, job.web_m / SCALE
     half_length, x = job.length_m / SCALE / 2, job.beam_x_m / SCALE
+    suffix = f"_{index_in_bay}" if index_in_bay else ""
+    lane = index_in_bay * BAY_PITCH / SCALE
     stand_top = BEAM_TOP - depth
     foot = 0.15 if job is BENCH else 0.07  # keep the way clear for the wheels
     for index, s in enumerate((-1, 1)):
         stand = ET.SubElement(
-            world, "body", name=f"stand_{index}", pos=values((x, s * job.stand_y_m / SCALE, 0))
+            world if rack is None else rack,
+            "body",
+            name=f"stand_{index}{suffix}",
+            pos=values((x, lane + s * job.stand_y_m / SCALE, 0)),
         )
         _geom(stand, "box", (0, 0, 0.015), (0.17, foot, 0.015), material="rack_mat")
         _geom(
@@ -519,8 +527,10 @@ def _workpiece(root: ET.Element, world: ET.Element, job: Job) -> None:
             material="frame_mat",
         )
         _geom(stand, "box", (0, 0, stand_top - 0.01), (0.09, 0.07, 0.01), material="hazard")
-    beam = ET.SubElement(world, "body", name="beam", pos=values((x, 0, BEAM_TOP - depth / 2)))
-    ET.SubElement(beam, "freejoint", name="free_beam")
+    beam = ET.SubElement(
+        world, "body", name="beam" + suffix, pos=values((x, lane, BEAM_TOP - depth / 2))
+    )
+    ET.SubElement(beam, "freejoint", name="free_beam" + suffix)
     areas = (width * flange, width * flange, (depth - 2 * flange) * web)
     boxes = (
         ((0, 0, (depth - flange) / 2), (width / 2, half_length, flange / 2)),
@@ -578,6 +588,42 @@ def _roof_frames(world: ET.Element) -> None:
                 (0.09, 0.10, (height - under) / 2),
                 "hazard",
             )
+
+
+def _bay_context(world: ET.Element) -> None:
+    """Visual continuation of the two portal frames beyond the working half."""
+    eave, height = SEATS_M[0]
+    low, z0 = SEATS_M[1]
+    ridge, z1 = SEATS_M[-1]
+    pitch = math.atan((z1 - z0) / (low - ridge))
+    half = eave / 2 / math.cos(pitch)
+    z = z1 - 0.05 - math.tan(pitch) * (eave / 2 - ridge) - 0.15 / math.cos(pitch)
+    for j in range(2):
+        parent = world.find(f"body[@name='frame_{j}']")
+
+        def plate(x, h, dx, dy, dz, angle=0.0, material="primer", parent=parent):
+            _visual(
+                parent,
+                "box",
+                (x / SCALE, 0, h / SCALE),
+                (dx / SCALE, dy / SCALE, dz / SCALE),
+                material=material,
+                euler=(0, angle, 0),
+            )
+
+        for sign in (-1, 1):
+            x = CENTRELINE_X_M + sign * eave
+            mid = CENTRELINE_X_M + sign * eave / 2
+            if sign > 0:
+                plate(x, height / 2 - 0.2, 0.15, 0.10, height / 2 - 0.2)
+                plate(mid, z, half, 0.1, 0.15, pitch)
+            for edge in (-1, 1):
+                plate(x + 0.15 * edge, 2.36, 0.015, 0.145, 2.36)
+                plate(mid, z + 0.15 * edge / math.cos(pitch), half, 0.14, 0.014, pitch * sign)
+            plate(x, 0.035, 0.31, 0.24, 0.035, material="steel")
+            plate(x - sign * 0.585, 4.40, 0.56, 0.095, 0.08, sign * 0.54)
+            plate(x - sign * 0.18, 4.385, 0.022, 0.16, 0.46, material="frame_mat")
+        plate(CENTRELINE_X_M, z1 - 0.15, 0.035, 0.16, 0.235, material="steel")
 
 
 def _person(world: ET.Element) -> None:
@@ -647,7 +693,7 @@ def build_dual_body(path: Path | None = None, job: str = "bench") -> str:
     """Return the scene's MJCF, optionally writing it to `path`.
 
     `job` picks the work: "bench" is the heavy beam on its stands, "roof" is a light roof beam
-    and two half frames to set it on.
+    and two half frames to set it on. "bay" adds a transverse four-place feed rack.
     """
     root = _scene_skeleton(replace(SCENE_002, id="dual-body", title="Dual-body tool-belt robot"))
     root.find("statistic").attrib.update(center="0.2 0 1.0", extent="2.6")
@@ -680,7 +726,7 @@ def build_dual_body(path: Path | None = None, job: str = "bench") -> str:
         rgb1="0.30 0.32 0.34",
         rgb2="0.34 0.36 0.38",
     )
-    roof = job == "roof"
+    roof = job in ("roof", "bay")
     reach = 16 if roof else 4
     ET.SubElement(
         asset, "material", name="floor_mat", texture="floor", texrepeat=values((2 * reach,) * 2)
@@ -706,10 +752,21 @@ def build_dual_body(path: Path | None = None, job: str = "bench") -> str:
             _shoulder_arm(root, world, torso, body, side)
         for holster in HOLSTERS:
             _belt_tool(root, world, body, holster)
-    _workpiece(root, world, JOBS[job])
+    rack = None
+    if job == "bay":
+        rack = ET.SubElement(world, "body", name="shuttle")
+        # The transfer rail runs below the travel surface. Posts slide in the slots.
+        for x in (0.415, 0.585):
+            _visual(world, "box", (x, 0, 0.001), (0.018, 10, 0.001), material="black_mat")
+        _joint(root, rack, "feed", "slide", "0 -1 0", (-0.1, 8.2), 10000, 2500, 2000, 15)
+    for i in range(len(SEATS_M) if job == "bay" else 1):
+        _workpiece(root, world, JOBS[job], i, rack)
     if roof:
         _roof_frames(world)
-    _person(world)
+    if job == "bay":
+        _bay_context(world)
+    else:
+        _person(world)
     _enlarge(root, SCALE)
     text = ET.tostring(root, encoding="unicode")
     if path is not None:

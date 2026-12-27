@@ -100,6 +100,18 @@ sets it down, then swaps to a driver and a hook and puts everything back. With
 `--roof` it raises a roof beam on its boom, drives in between two frames, and sets it up to 5.83 m
 high. Contact alone holds a tool to a wrist. Design, dimensions, and limits: [ADR 008](docs/decisions/008-dual-body-tool-belt.md).
 
+## Assembly experiments
+
+[Loose hardware](docs/joint/) shows two opposed grippers moving a parts drawer and fitting
+individual bolt and nut pairs. [Roof placement](docs/bay/) shows the four-arm reach
+forklift loading and seating four beams. These experiments run separately.
+
+```powershell
+uv run --extra video python scripts/run_loose.py --pairs 4 --record artifacts/joint.mp4
+uv run python scripts/run_loose.py --pairs 16
+uv run python scripts/run_dual_body.py --bay --headless
+```
+
 ## What is implemented
 
 - One fixed Menagerie Panda with a parallel gripper, tabletop, rack, and six wrenches:
