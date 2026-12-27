@@ -1,0 +1,1520 @@
+[
+  {
+    "seed": 0,
+    "receipts": [
+      {
+        "time": 7.8,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": -0.0,
+          "carrying": [],
+          "least_tipping_margin_m": 1.236,
+          "slope_to_tip_deg": 43.9,
+          "forks_raised_m": -0.0
+        }
+      },
+      {
+        "time": 15.536,
+        "action": "attach",
+        "subject": "a_left_clamp",
+        "arm": "a_left",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.124,
+          "tilt_mrad": 0.15
+        }
+      },
+      {
+        "time": 15.536,
+        "action": "attach",
+        "subject": "a_right_clamp",
+        "arm": "a_right",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.191,
+          "tilt_mrad": 0.1
+        }
+      },
+      {
+        "time": 15.536,
+        "action": "attach",
+        "subject": "b_left_clamp",
+        "arm": "b_left",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.474,
+          "tilt_mrad": 0.14
+        }
+      },
+      {
+        "time": 15.536,
+        "action": "attach",
+        "subject": "b_right_clamp",
+        "arm": "b_right",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.121,
+          "tilt_mrad": 0.1
+        }
+      },
+      {
+        "time": 18.136,
+        "action": "feed",
+        "subject": "beam",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": 2.488,
+          "residual_mm": 0.004
+        }
+      },
+      {
+        "time": 29.522,
+        "action": "lift",
+        "subject": "beam",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.6,
+          "end_to_end_tilt_mrad": -0.03,
+          "peak_joint_torque_share": {
+            "a_left": 0.21,
+            "a_right": 0.17,
+            "b_left": 0.18,
+            "b_right": 0.19
+          }
+        }
+      },
+      {
+        "time": 59.074,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 6.251,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 25.7,
+          "forks_raised_m": 4.96
+        }
+      },
+      {
+        "time": 79.282,
+        "action": "set_roof_beam",
+        "subject": "beam",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.83,
+          "from_centreline_m": 0.3,
+          "across_error_mm": -0.6,
+          "along_error_mm": 0.4,
+          "skew_mrad": -4.9,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 29.5
+        }
+      },
+      {
+        "time": 102.834,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.0,
+          "forks_raised_m": 4.85
+        }
+      },
+      {
+        "time": 129.934,
+        "action": "feed",
+        "subject": "beam_1",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": -28.206,
+          "residual_mm": -0.147
+        }
+      },
+      {
+        "time": 139.332,
+        "action": "lift",
+        "subject": "beam_1",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.5,
+          "end_to_end_tilt_mrad": -0.07,
+          "peak_joint_torque_share": {
+            "a_left": 0.21,
+            "a_right": 0.16,
+            "b_left": 0.18,
+            "b_right": 0.19
+          }
+        }
+      },
+      {
+        "time": 164.536,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 4.274,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_1"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.4,
+          "forks_raised_m": 4.63
+        }
+      },
+      {
+        "time": 184.684,
+        "action": "set_roof_beam",
+        "subject": "beam_1",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.5,
+          "from_centreline_m": 2.29,
+          "across_error_mm": -0.6,
+          "along_error_mm": 0.2,
+          "skew_mrad": -9.1,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 30.3
+        }
+      },
+      {
+        "time": 203.888,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.8,
+          "forks_raised_m": 4.52
+        }
+      },
+      {
+        "time": 230.988,
+        "action": "feed",
+        "subject": "beam_2",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": 8.943,
+          "residual_mm": -0.093
+        }
+      },
+      {
+        "time": 240.314,
+        "action": "lift",
+        "subject": "beam_2",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.4,
+          "end_to_end_tilt_mrad": -0.03,
+          "peak_joint_torque_share": {
+            "a_left": 0.21,
+            "a_right": 0.16,
+            "b_left": 0.18,
+            "b_right": 0.2
+          }
+        }
+      },
+      {
+        "time": 260.486,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 1.987,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_2"
+          ],
+          "least_tipping_margin_m": 1.228,
+          "slope_to_tip_deg": 27.4,
+          "forks_raised_m": 4.25
+        }
+      },
+      {
+        "time": 280.562,
+        "action": "set_roof_beam",
+        "subject": "beam_2",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.12,
+          "from_centreline_m": 4.57,
+          "across_error_mm": -0.6,
+          "along_error_mm": 0.1,
+          "skew_mrad": 2.7,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 31.3
+        }
+      },
+      {
+        "time": 294.734,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 27.7,
+          "forks_raised_m": 4.14
+        }
+      },
+      {
+        "time": 321.834,
+        "action": "feed",
+        "subject": "beam_3",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": 29.961,
+          "residual_mm": -0.056
+        }
+      },
+      {
+        "time": 331.924,
+        "action": "lift",
+        "subject": "beam_3",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.6,
+          "end_to_end_tilt_mrad": -0.03,
+          "peak_joint_torque_share": {
+            "a_left": 0.2,
+            "a_right": 0.16,
+            "b_left": 0.17,
+            "b_right": 0.2
+          }
+        }
+      },
+      {
+        "time": 349.724,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.445,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_3"
+          ],
+          "least_tipping_margin_m": 1.222,
+          "slope_to_tip_deg": 27.3,
+          "forks_raised_m": 4.27
+        }
+      },
+      {
+        "time": 369.938,
+        "action": "set_roof_beam",
+        "subject": "beam_3",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.14,
+          "from_centreline_m": 6.12,
+          "across_error_mm": -0.6,
+          "along_error_mm": -0.1,
+          "skew_mrad": 11.5,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 31.3
+        }
+      },
+      {
+        "time": 381.738,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 27.7,
+          "forks_raised_m": 4.16
+        }
+      },
+      {
+        "time": 403.736,
+        "action": "stow",
+        "subject": "a_left_clamp",
+        "arm": "a_left",
+        "verified": true,
+        "evidence": {
+          "error_mm": 0.891,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.736,
+        "action": "stow",
+        "subject": "a_right_clamp",
+        "arm": "a_right",
+        "verified": true,
+        "evidence": {
+          "error_mm": 0.99,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.736,
+        "action": "stow",
+        "subject": "b_left_clamp",
+        "arm": "b_left",
+        "verified": true,
+        "evidence": {
+          "error_mm": 1.113,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.736,
+        "action": "stow",
+        "subject": "b_right_clamp",
+        "arm": "b_right",
+        "verified": true,
+        "evidence": {
+          "error_mm": 1.006,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 406.036,
+        "action": "bay",
+        "subject": "roof",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "members": [
+            {
+              "beam": "beam",
+              "seat_m": 5.83,
+              "offset_mm": [
+                -0.615,
+                0.374,
+                -0.015
+              ],
+              "skew_mrad": -4.949
+            },
+            {
+              "beam": "beam_1",
+              "seat_m": 5.5,
+              "offset_mm": [
+                -0.589,
+                0.235,
+                -0.015
+              ],
+              "skew_mrad": -9.096
+            },
+            {
+              "beam": "beam_2",
+              "seat_m": 5.12,
+              "offset_mm": [
+                -0.64,
+                0.129,
+                -0.015
+              ],
+              "skew_mrad": 2.678
+            },
+            {
+              "beam": "beam_3",
+              "seat_m": 5.14,
+              "offset_mm": [
+                -0.626,
+                -0.084,
+                -0.015
+              ],
+              "skew_mrad": 11.486
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "seed": 4,
+    "receipts": [
+      {
+        "time": 7.8,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": -0.0,
+          "carrying": [],
+          "least_tipping_margin_m": 1.236,
+          "slope_to_tip_deg": 43.9,
+          "forks_raised_m": -0.0
+        }
+      },
+      {
+        "time": 15.228,
+        "action": "attach",
+        "subject": "a_left_clamp",
+        "arm": "a_left",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.12,
+          "tilt_mrad": 0.16
+        }
+      },
+      {
+        "time": 15.228,
+        "action": "attach",
+        "subject": "a_right_clamp",
+        "arm": "a_right",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.197,
+          "tilt_mrad": 0.11
+        }
+      },
+      {
+        "time": 15.228,
+        "action": "attach",
+        "subject": "b_left_clamp",
+        "arm": "b_left",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.373,
+          "tilt_mrad": 0.17
+        }
+      },
+      {
+        "time": 15.228,
+        "action": "attach",
+        "subject": "b_right_clamp",
+        "arm": "b_right",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.144,
+          "tilt_mrad": 0.12
+        }
+      },
+      {
+        "time": 17.828,
+        "action": "feed",
+        "subject": "beam",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": 25.742,
+          "residual_mm": 0.041
+        }
+      },
+      {
+        "time": 29.47,
+        "action": "lift",
+        "subject": "beam",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.5,
+          "end_to_end_tilt_mrad": -0.11,
+          "peak_joint_torque_share": {
+            "a_left": 0.2,
+            "a_right": 0.18,
+            "b_left": 0.18,
+            "b_right": 0.19
+          }
+        }
+      },
+      {
+        "time": 59.014,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 6.247,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 25.7,
+          "forks_raised_m": 4.96
+        }
+      },
+      {
+        "time": 79.35,
+        "action": "set_roof_beam",
+        "subject": "beam",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.83,
+          "from_centreline_m": 0.3,
+          "across_error_mm": -0.5,
+          "along_error_mm": 0.4,
+          "skew_mrad": -7.8,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 29.5
+        }
+      },
+      {
+        "time": 102.894,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.0,
+          "forks_raised_m": 4.85
+        }
+      },
+      {
+        "time": 129.994,
+        "action": "feed",
+        "subject": "beam_1",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": 12.386,
+          "residual_mm": -0.071
+        }
+      },
+      {
+        "time": 139.518,
+        "action": "lift",
+        "subject": "beam_1",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.4,
+          "end_to_end_tilt_mrad": -0.09,
+          "peak_joint_torque_share": {
+            "a_left": 0.19,
+            "a_right": 0.17,
+            "b_left": 0.18,
+            "b_right": 0.2
+          }
+        }
+      },
+      {
+        "time": 164.708,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 4.269,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_1"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.4,
+          "forks_raised_m": 4.63
+        }
+      },
+      {
+        "time": 184.982,
+        "action": "set_roof_beam",
+        "subject": "beam_1",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.5,
+          "from_centreline_m": 2.29,
+          "across_error_mm": -0.6,
+          "along_error_mm": 0.1,
+          "skew_mrad": 10.7,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 30.3
+        }
+      },
+      {
+        "time": 204.172,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.8,
+          "forks_raised_m": 4.52
+        }
+      },
+      {
+        "time": 231.272,
+        "action": "feed",
+        "subject": "beam_2",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": -21.885,
+          "residual_mm": -0.158
+        }
+      },
+      {
+        "time": 240.558,
+        "action": "lift",
+        "subject": "beam_2",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.3,
+          "end_to_end_tilt_mrad": -0.16,
+          "peak_joint_torque_share": {
+            "a_left": 0.19,
+            "a_right": 0.18,
+            "b_left": 0.19,
+            "b_right": 0.19
+          }
+        }
+      },
+      {
+        "time": 260.73,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 1.987,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_2"
+          ],
+          "least_tipping_margin_m": 1.228,
+          "slope_to_tip_deg": 27.4,
+          "forks_raised_m": 4.25
+        }
+      },
+      {
+        "time": 280.766,
+        "action": "set_roof_beam",
+        "subject": "beam_2",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.12,
+          "from_centreline_m": 4.57,
+          "across_error_mm": -0.5,
+          "along_error_mm": 0.1,
+          "skew_mrad": 0.0,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 31.3
+        }
+      },
+      {
+        "time": 294.938,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 27.7,
+          "forks_raised_m": 4.14
+        }
+      },
+      {
+        "time": 322.038,
+        "action": "feed",
+        "subject": "beam_3",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": 0.143,
+          "residual_mm": -0.129
+        }
+      },
+      {
+        "time": 331.528,
+        "action": "lift",
+        "subject": "beam_3",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.4,
+          "end_to_end_tilt_mrad": -0.09,
+          "peak_joint_torque_share": {
+            "a_left": 0.19,
+            "a_right": 0.17,
+            "b_left": 0.18,
+            "b_right": 0.2
+          }
+        }
+      },
+      {
+        "time": 349.328,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.442,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_3"
+          ],
+          "least_tipping_margin_m": 1.224,
+          "slope_to_tip_deg": 27.3,
+          "forks_raised_m": 4.27
+        }
+      },
+      {
+        "time": 369.568,
+        "action": "set_roof_beam",
+        "subject": "beam_3",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.14,
+          "from_centreline_m": 6.12,
+          "across_error_mm": -0.6,
+          "along_error_mm": 0.0,
+          "skew_mrad": 11.1,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 31.3
+        }
+      },
+      {
+        "time": 381.368,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 27.7,
+          "forks_raised_m": 4.16
+        }
+      },
+      {
+        "time": 403.954,
+        "action": "stow",
+        "subject": "a_left_clamp",
+        "arm": "a_left",
+        "verified": true,
+        "evidence": {
+          "error_mm": 1.017,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.954,
+        "action": "stow",
+        "subject": "a_right_clamp",
+        "arm": "a_right",
+        "verified": true,
+        "evidence": {
+          "error_mm": 0.961,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.954,
+        "action": "stow",
+        "subject": "b_left_clamp",
+        "arm": "b_left",
+        "verified": true,
+        "evidence": {
+          "error_mm": 0.802,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.954,
+        "action": "stow",
+        "subject": "b_right_clamp",
+        "arm": "b_right",
+        "verified": true,
+        "evidence": {
+          "error_mm": 0.966,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 406.2,
+        "action": "bay",
+        "subject": "roof",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "members": [
+            {
+              "beam": "beam",
+              "seat_m": 5.83,
+              "offset_mm": [
+                -0.538,
+                0.425,
+                -0.015
+              ],
+              "skew_mrad": -7.828
+            },
+            {
+              "beam": "beam_1",
+              "seat_m": 5.5,
+              "offset_mm": [
+                -0.565,
+                0.066,
+                -0.015
+              ],
+              "skew_mrad": 10.707
+            },
+            {
+              "beam": "beam_2",
+              "seat_m": 5.12,
+              "offset_mm": [
+                -0.534,
+                0.092,
+                -0.015
+              ],
+              "skew_mrad": 0.02
+            },
+            {
+              "beam": "beam_3",
+              "seat_m": 5.14,
+              "offset_mm": [
+                -0.581,
+                0.039,
+                -0.015
+              ],
+              "skew_mrad": 11.076
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "seed": 7,
+    "receipts": [
+      {
+        "time": 7.8,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": -0.0,
+          "carrying": [],
+          "least_tipping_margin_m": 1.236,
+          "slope_to_tip_deg": 43.9,
+          "forks_raised_m": -0.0
+        }
+      },
+      {
+        "time": 15.198,
+        "action": "attach",
+        "subject": "a_left_clamp",
+        "arm": "a_left",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.442,
+          "tilt_mrad": 0.2
+        }
+      },
+      {
+        "time": 15.198,
+        "action": "attach",
+        "subject": "a_right_clamp",
+        "arm": "a_right",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.174,
+          "tilt_mrad": 0.14
+        }
+      },
+      {
+        "time": 15.198,
+        "action": "attach",
+        "subject": "b_left_clamp",
+        "arm": "b_left",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.056,
+          "tilt_mrad": 0.18
+        }
+      },
+      {
+        "time": 15.198,
+        "action": "attach",
+        "subject": "b_right_clamp",
+        "arm": "b_right",
+        "verified": true,
+        "evidence": {
+          "seat_gap_mm": 0.891,
+          "lateral_mm": 0.178,
+          "tilt_mrad": 0.14
+        }
+      },
+      {
+        "time": 17.798,
+        "action": "feed",
+        "subject": "beam",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": 17.56,
+          "residual_mm": 0.028
+        }
+      },
+      {
+        "time": 29.244,
+        "action": "lift",
+        "subject": "beam",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.6,
+          "end_to_end_tilt_mrad": -0.14,
+          "peak_joint_torque_share": {
+            "a_left": 0.2,
+            "a_right": 0.17,
+            "b_left": 0.2,
+            "b_right": 0.18
+          }
+        }
+      },
+      {
+        "time": 58.786,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 6.247,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 25.6,
+          "forks_raised_m": 4.96
+        }
+      },
+      {
+        "time": 78.986,
+        "action": "set_roof_beam",
+        "subject": "beam",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.83,
+          "from_centreline_m": 0.3,
+          "across_error_mm": -0.5,
+          "along_error_mm": 0.5,
+          "skew_mrad": 2.9,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 29.5
+        }
+      },
+      {
+        "time": 102.528,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.0,
+          "forks_raised_m": 4.85
+        }
+      },
+      {
+        "time": 129.628,
+        "action": "feed",
+        "subject": "beam_1",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": -16.987,
+          "residual_mm": -0.126
+        }
+      },
+      {
+        "time": 139.212,
+        "action": "lift",
+        "subject": "beam_1",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.5,
+          "end_to_end_tilt_mrad": -0.17,
+          "peak_joint_torque_share": {
+            "a_left": 0.2,
+            "a_right": 0.17,
+            "b_left": 0.2,
+            "b_right": 0.18
+          }
+        }
+      },
+      {
+        "time": 164.378,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 4.257,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_1"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.4,
+          "forks_raised_m": 4.63
+        }
+      },
+      {
+        "time": 184.712,
+        "action": "set_roof_beam",
+        "subject": "beam_1",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.5,
+          "from_centreline_m": 2.29,
+          "across_error_mm": -0.5,
+          "along_error_mm": 0.2,
+          "skew_mrad": -8.1,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 30.3
+        }
+      },
+      {
+        "time": 203.878,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 26.8,
+          "forks_raised_m": 4.52
+        }
+      },
+      {
+        "time": 230.978,
+        "action": "feed",
+        "subject": "beam_2",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": -27.252,
+          "residual_mm": -0.17
+        }
+      },
+      {
+        "time": 240.502,
+        "action": "lift",
+        "subject": "beam_2",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.5,
+          "end_to_end_tilt_mrad": -0.17,
+          "peak_joint_torque_share": {
+            "a_left": 0.2,
+            "a_right": 0.17,
+            "b_left": 0.19,
+            "b_right": 0.18
+          }
+        }
+      },
+      {
+        "time": 260.676,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 1.988,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_2"
+          ],
+          "least_tipping_margin_m": 1.228,
+          "slope_to_tip_deg": 27.3,
+          "forks_raised_m": 4.25
+        }
+      },
+      {
+        "time": 280.95,
+        "action": "set_roof_beam",
+        "subject": "beam_2",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.12,
+          "from_centreline_m": 4.57,
+          "across_error_mm": -0.5,
+          "along_error_mm": 0.2,
+          "skew_mrad": -11.1,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 31.3
+        }
+      },
+      {
+        "time": 295.124,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 27.7,
+          "forks_raised_m": 4.14
+        }
+      },
+      {
+        "time": 322.224,
+        "action": "feed",
+        "subject": "beam_3",
+        "arm": "shuttle",
+        "verified": true,
+        "evidence": {
+          "initial_mm": -1.898,
+          "residual_mm": -0.134
+        }
+      },
+      {
+        "time": 331.682,
+        "action": "lift",
+        "subject": "beam_3",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "rise_mm": 289.5,
+          "end_to_end_tilt_mrad": -0.11,
+          "peak_joint_torque_share": {
+            "a_left": 0.19,
+            "a_right": 0.17,
+            "b_left": 0.2,
+            "b_right": 0.18
+          }
+        }
+      },
+      {
+        "time": 349.482,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.441,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp",
+            "beam_3"
+          ],
+          "least_tipping_margin_m": 1.223,
+          "slope_to_tip_deg": 27.3,
+          "forks_raised_m": 4.27
+        }
+      },
+      {
+        "time": 369.69,
+        "action": "set_roof_beam",
+        "subject": "beam_3",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "beam_kg": 72.0,
+          "seat_height_m": 5.14,
+          "from_centreline_m": 6.12,
+          "across_error_mm": -0.5,
+          "along_error_mm": 0.0,
+          "skew_mrad": 10.1,
+          "reached_out_m": 3.0,
+          "tipping_margin_m": 1.45,
+          "slope_to_tip_deg": 31.2
+        }
+      },
+      {
+        "time": 381.49,
+        "action": "drive",
+        "subject": "carrier",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "position_m": 0.0,
+          "carrying": [
+            "a_left_clamp",
+            "a_right_clamp",
+            "b_left_clamp",
+            "b_right_clamp"
+          ],
+          "least_tipping_margin_m": 1.237,
+          "slope_to_tip_deg": 27.7,
+          "forks_raised_m": 4.16
+        }
+      },
+      {
+        "time": 403.72,
+        "action": "stow",
+        "subject": "a_left_clamp",
+        "arm": "a_left",
+        "verified": true,
+        "evidence": {
+          "error_mm": 1.21,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.72,
+        "action": "stow",
+        "subject": "a_right_clamp",
+        "arm": "a_right",
+        "verified": true,
+        "evidence": {
+          "error_mm": 1.073,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.72,
+        "action": "stow",
+        "subject": "b_left_clamp",
+        "arm": "b_left",
+        "verified": true,
+        "evidence": {
+          "error_mm": 0.893,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 403.72,
+        "action": "stow",
+        "subject": "b_right_clamp",
+        "arm": "b_right",
+        "verified": true,
+        "evidence": {
+          "error_mm": 0.954,
+          "tilt_mrad": 0.0
+        }
+      },
+      {
+        "time": 406.016,
+        "action": "bay",
+        "subject": "roof",
+        "arm": "all",
+        "verified": true,
+        "evidence": {
+          "members": [
+            {
+              "beam": "beam",
+              "seat_m": 5.83,
+              "offset_mm": [
+                -0.518,
+                0.476,
+                -0.015
+              ],
+              "skew_mrad": 2.883
+            },
+            {
+              "beam": "beam_1",
+              "seat_m": 5.5,
+              "offset_mm": [
+                -0.489,
+                0.228,
+                -0.015
+              ],
+              "skew_mrad": -8.079
+            },
+            {
+              "beam": "beam_2",
+              "seat_m": 5.12,
+              "offset_mm": [
+                -0.52,
+                0.203,
+                -0.015
+              ],
+              "skew_mrad": -11.059
+            },
+            {
+              "beam": "beam_3",
+              "seat_m": 5.14,
+              "offset_mm": [
+                -0.547,
+                0.006,
+                -0.015
+              ],
+              "skew_mrad": 10.078
+            }
+          ]
+        }
+      }
+    ]
+  }
+]
