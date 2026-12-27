@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from workshop.robotics.dual_body import build_dual_body  # noqa: E402
 from workshop.robotics.scene import ROOT, build_scene  # noqa: E402
 from workshop.scenes import SCENES  # noqa: E402
 
@@ -14,3 +15,7 @@ for scene in SCENES:
     path = ROOT / "sim" / "scenes" / NAMES[scene.id]
     build_scene(path, manifest=scene)
     print(path)
+
+path = ROOT / "sim" / "scenes" / "dual_body.xml"
+build_dual_body(path)
+print(path)

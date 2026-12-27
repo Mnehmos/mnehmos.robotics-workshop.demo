@@ -81,6 +81,23 @@ seed, versions, and failure reason. Viewer results go to `artifacts/viewer-lates
 headless results use `artifacts/run-SEED.json`. Earlier reports are preserved in `artifacts/history/`.
 `--report PATH` chooses a destination. Reset is the only live-world pose initialization boundary.
 
+### Dual-body tool-belt robot
+
+![Two torsos with tool belts raising a beam together](docs/dual-body.png)
+
+One robot, two torsos on a shared lift. Each torso wears a tool belt and has two arms, and
+each wrist is an attachment point that locks onto whatever it takes from the belt.
+
+```powershell
+uv run python scripts/run_dual_body.py                       # watch it
+uv run python scripts/run_dual_body.py --headless --seeds 0 1 2
+uv run --extra video python scripts/run_dual_body.py --record artifacts/dual-body.mp4
+```
+
+All four wrists take gripper hands, lift a 2.9 m beam together, hang the hands back up, swap
+to a driver and a hook, and return those. Contact alone holds a tool to a wrist. Design,
+dimensions, and limits: [ADR 008](docs/decisions/008-dual-body-tool-belt.md).
+
 ## What is implemented
 
 - One fixed Menagerie Panda with a parallel gripper, tabletop, rack, and six wrenches:

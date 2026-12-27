@@ -1,0 +1,2098 @@
+[
+ {
+  "seed": 0,
+  "success": true,
+  "error": null,
+  "simulated_seconds": 62.46,
+  "wall_seconds": 24.8,
+  "receipts": [
+   {
+    "time": 6.17,
+    "action": "attach",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.078,
+     "tilt_mrad": 0.52
+    }
+   },
+   {
+    "time": 6.17,
+    "action": "attach",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.156,
+     "tilt_mrad": 0.36
+    }
+   },
+   {
+    "time": 6.17,
+    "action": "attach",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.195,
+     "tilt_mrad": 0.39
+    }
+   },
+   {
+    "time": 6.17,
+    "action": "attach",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.155,
+     "tilt_mrad": 0.36
+    }
+   },
+   {
+    "time": 13.926,
+    "action": "lift",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "rise_mm": 246.1,
+     "end_to_end_tilt_mrad": 0.02
+    }
+   },
+   {
+    "time": 20.252,
+    "action": "lower",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "shift_mm": 1.82
+    }
+   },
+   {
+    "time": 28.338,
+    "action": "stow",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 1.166,
+     "tilt_mrad": 0.03
+    }
+   },
+   {
+    "time": 28.338,
+    "action": "stow",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.385,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 28.338,
+    "action": "stow",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.259,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 28.338,
+    "action": "stow",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.598,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 38.78,
+    "action": "attach",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.143,
+     "tilt_mrad": 0.1
+    }
+   },
+   {
+    "time": 38.78,
+    "action": "attach",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.215,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 38.78,
+    "action": "attach",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.156,
+     "tilt_mrad": 0.11
+    }
+   },
+   {
+    "time": 38.78,
+    "action": "attach",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.039,
+     "tilt_mrad": 0.28
+    }
+   },
+   {
+    "time": 44.448,
+    "action": "carry_through_twist",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.804,
+     "tilt_mrad": 0.57
+    }
+   },
+   {
+    "time": 44.448,
+    "action": "carry_through_twist",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.798,
+     "tilt_mrad": 0.46
+    }
+   },
+   {
+    "time": 44.448,
+    "action": "carry_through_twist",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.762,
+     "tilt_mrad": 0.55
+    }
+   },
+   {
+    "time": 44.448,
+    "action": "carry_through_twist",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.597,
+     "tilt_mrad": 0.53
+    }
+   },
+   {
+    "time": 58.742,
+    "action": "stow",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.717,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 58.742,
+    "action": "stow",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.473,
+     "tilt_mrad": 0.01
+    }
+   },
+   {
+    "time": 58.742,
+    "action": "stow",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.585,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 58.742,
+    "action": "stow",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.286,
+     "tilt_mrad": 0.01
+    }
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "success": true,
+  "error": null,
+  "simulated_seconds": 67.7,
+  "wall_seconds": 32.8,
+  "receipts": [
+   {
+    "time": 5.568,
+    "action": "attach",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.204,
+     "tilt_mrad": 0.4
+    }
+   },
+   {
+    "time": 5.568,
+    "action": "attach",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.044,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 5.568,
+    "action": "attach",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.172,
+     "tilt_mrad": 0.38
+    }
+   },
+   {
+    "time": 5.568,
+    "action": "attach",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.183,
+     "tilt_mrad": 0.39
+    }
+   },
+   {
+    "time": 14.892,
+    "action": "lift",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "rise_mm": 246.1,
+     "end_to_end_tilt_mrad": -0.11
+    }
+   },
+   {
+    "time": 21.22,
+    "action": "lower",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "shift_mm": 1.67
+    }
+   },
+   {
+    "time": 29.328,
+    "action": "stow",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.183,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 29.328,
+    "action": "stow",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.332,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 29.328,
+    "action": "stow",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.205,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 29.328,
+    "action": "stow",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.443,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 41.806,
+    "action": "attach",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.172,
+     "tilt_mrad": 0.12
+    }
+   },
+   {
+    "time": 41.806,
+    "action": "attach",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.025,
+     "tilt_mrad": 0.25
+    }
+   },
+   {
+    "time": 41.806,
+    "action": "attach",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.192,
+     "tilt_mrad": 0.13
+    }
+   },
+   {
+    "time": 41.806,
+    "action": "attach",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.255,
+     "tilt_mrad": 0.25
+    }
+   },
+   {
+    "time": 49.512,
+    "action": "carry_through_twist",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.064,
+     "tilt_mrad": 0.06
+    }
+   },
+   {
+    "time": 49.512,
+    "action": "carry_through_twist",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.801,
+     "tilt_mrad": 0.56
+    }
+   },
+   {
+    "time": 49.512,
+    "action": "carry_through_twist",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.081,
+     "tilt_mrad": 0.12
+    }
+   },
+   {
+    "time": 49.512,
+    "action": "carry_through_twist",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.646,
+     "tilt_mrad": 0.53
+    }
+   },
+   {
+    "time": 61.192,
+    "action": "stow",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.233,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 61.192,
+    "action": "stow",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.29,
+     "tilt_mrad": 0.01
+    }
+   },
+   {
+    "time": 61.192,
+    "action": "stow",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.184,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 61.192,
+    "action": "stow",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.035,
+     "tilt_mrad": 0.01
+    }
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "success": true,
+  "error": null,
+  "simulated_seconds": 61.24,
+  "wall_seconds": 22.9,
+  "receipts": [
+   {
+    "time": 5.558,
+    "action": "attach",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.05,
+     "tilt_mrad": 0.48
+    }
+   },
+   {
+    "time": 5.558,
+    "action": "attach",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.046,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 5.558,
+    "action": "attach",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.208,
+     "tilt_mrad": 0.41
+    }
+   },
+   {
+    "time": 5.558,
+    "action": "attach",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.042,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 13.438,
+    "action": "lift",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "rise_mm": 246.0,
+     "end_to_end_tilt_mrad": -0.05
+    }
+   },
+   {
+    "time": 19.766,
+    "action": "lower",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "shift_mm": 1.71
+    }
+   },
+   {
+    "time": 31.022,
+    "action": "stow",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.341,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 31.022,
+    "action": "stow",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.608,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 31.022,
+    "action": "stow",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.324,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 31.022,
+    "action": "stow",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.467,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 40.64,
+    "action": "attach",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.164,
+     "tilt_mrad": 0.12
+    }
+   },
+   {
+    "time": 40.64,
+    "action": "attach",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.215,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 40.64,
+    "action": "attach",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.2,
+     "tilt_mrad": 0.14
+    }
+   },
+   {
+    "time": 40.64,
+    "action": "attach",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.209,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 47.336,
+    "action": "carry_through_twist",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.043,
+     "tilt_mrad": 0.04
+    }
+   },
+   {
+    "time": 47.336,
+    "action": "carry_through_twist",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.8,
+     "tilt_mrad": 0.48
+    }
+   },
+   {
+    "time": 47.336,
+    "action": "carry_through_twist",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.013,
+     "tilt_mrad": 0.12
+    }
+   },
+   {
+    "time": 47.336,
+    "action": "carry_through_twist",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.801,
+     "tilt_mrad": 0.4
+    }
+   },
+   {
+    "time": 57.658,
+    "action": "stow",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.53,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 57.658,
+    "action": "stow",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.527,
+     "tilt_mrad": 0.01
+    }
+   },
+   {
+    "time": 57.658,
+    "action": "stow",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.287,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 57.658,
+    "action": "stow",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.482,
+     "tilt_mrad": 0.01
+    }
+   }
+  ]
+ },
+ {
+  "seed": 3,
+  "success": true,
+  "error": null,
+  "simulated_seconds": 56.42,
+  "wall_seconds": 26.4,
+  "receipts": [
+   {
+    "time": 5.598,
+    "action": "attach",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.207,
+     "tilt_mrad": 0.41
+    }
+   },
+   {
+    "time": 5.598,
+    "action": "attach",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.036,
+     "tilt_mrad": 0.23
+    }
+   },
+   {
+    "time": 5.598,
+    "action": "attach",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.195,
+     "tilt_mrad": 0.4
+    }
+   },
+   {
+    "time": 5.598,
+    "action": "attach",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.16,
+     "tilt_mrad": 0.37
+    }
+   },
+   {
+    "time": 13.238,
+    "action": "lift",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "rise_mm": 246.1,
+     "end_to_end_tilt_mrad": -0.01
+    }
+   },
+   {
+    "time": 19.548,
+    "action": "lower",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "shift_mm": 1.88
+    }
+   },
+   {
+    "time": 27.33,
+    "action": "stow",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.473,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.33,
+    "action": "stow",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.544,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.33,
+    "action": "stow",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.302,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.33,
+    "action": "stow",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.401,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 36.66,
+    "action": "attach",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.097,
+     "tilt_mrad": 0.07
+    }
+   },
+   {
+    "time": 36.66,
+    "action": "attach",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.222,
+     "tilt_mrad": 0.23
+    }
+   },
+   {
+    "time": 36.66,
+    "action": "attach",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.201,
+     "tilt_mrad": 0.14
+    }
+   },
+   {
+    "time": 36.66,
+    "action": "attach",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.259,
+     "tilt_mrad": 0.25
+    }
+   },
+   {
+    "time": 43.626,
+    "action": "carry_through_twist",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.331,
+     "tilt_mrad": 0.24
+    }
+   },
+   {
+    "time": 43.626,
+    "action": "carry_through_twist",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.245,
+     "tilt_mrad": 0.26
+    }
+   },
+   {
+    "time": 43.626,
+    "action": "carry_through_twist",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.034,
+     "tilt_mrad": 0.13
+    }
+   },
+   {
+    "time": 43.626,
+    "action": "carry_through_twist",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.517,
+     "tilt_mrad": 0.19
+    }
+   },
+   {
+    "time": 53.24,
+    "action": "stow",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.259,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 53.24,
+    "action": "stow",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.533,
+     "tilt_mrad": 0.01
+    }
+   },
+   {
+    "time": 53.24,
+    "action": "stow",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.124,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 53.24,
+    "action": "stow",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.31,
+     "tilt_mrad": 0.01
+    }
+   }
+  ]
+ },
+ {
+  "seed": 4,
+  "success": true,
+  "error": null,
+  "simulated_seconds": 64.36,
+  "wall_seconds": 30.6,
+  "receipts": [
+   {
+    "time": 5.798,
+    "action": "attach",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.062,
+     "tilt_mrad": 0.51
+    }
+   },
+   {
+    "time": 5.798,
+    "action": "attach",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.155,
+     "tilt_mrad": 0.36
+    }
+   },
+   {
+    "time": 5.798,
+    "action": "attach",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.012,
+     "tilt_mrad": 0.51
+    }
+   },
+   {
+    "time": 5.798,
+    "action": "attach",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.062,
+     "tilt_mrad": 0.2
+    }
+   },
+   {
+    "time": 13.468,
+    "action": "lift",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "rise_mm": 246.1,
+     "end_to_end_tilt_mrad": -0.08
+    }
+   },
+   {
+    "time": 19.806,
+    "action": "lower",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "shift_mm": 1.65
+    }
+   },
+   {
+    "time": 27.684,
+    "action": "stow",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 1.228,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.684,
+    "action": "stow",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.408,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.684,
+    "action": "stow",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 1.244,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.684,
+    "action": "stow",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.401,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 39.368,
+    "action": "attach",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.121,
+     "tilt_mrad": 0.09
+    }
+   },
+   {
+    "time": 39.368,
+    "action": "attach",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.257,
+     "tilt_mrad": 0.25
+    }
+   },
+   {
+    "time": 39.368,
+    "action": "attach",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.195,
+     "tilt_mrad": 0.14
+    }
+   },
+   {
+    "time": 39.368,
+    "action": "attach",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.201,
+     "tilt_mrad": 0.21
+    }
+   },
+   {
+    "time": 46.388,
+    "action": "carry_through_twist",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.352,
+     "tilt_mrad": 0.26
+    }
+   },
+   {
+    "time": 46.388,
+    "action": "carry_through_twist",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.804,
+     "tilt_mrad": 0.49
+    }
+   },
+   {
+    "time": 46.388,
+    "action": "carry_through_twist",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.011,
+     "tilt_mrad": 0.11
+    }
+   },
+   {
+    "time": 46.388,
+    "action": "carry_through_twist",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.801,
+     "tilt_mrad": 0.44
+    }
+   },
+   {
+    "time": 58.44,
+    "action": "stow",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.403,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 58.44,
+    "action": "stow",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 1.191,
+     "tilt_mrad": 0.01
+    }
+   },
+   {
+    "time": 58.44,
+    "action": "stow",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.039,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 58.44,
+    "action": "stow",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.488,
+     "tilt_mrad": 0.01
+    }
+   }
+  ]
+ },
+ {
+  "seed": 5,
+  "success": true,
+  "error": null,
+  "simulated_seconds": 55.82,
+  "wall_seconds": 17.8,
+  "receipts": [
+   {
+    "time": 5.668,
+    "action": "attach",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.011,
+     "tilt_mrad": 0.5
+    }
+   },
+   {
+    "time": 5.668,
+    "action": "attach",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.175,
+     "tilt_mrad": 0.38
+    }
+   },
+   {
+    "time": 5.668,
+    "action": "attach",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.039,
+     "tilt_mrad": 0.5
+    }
+   },
+   {
+    "time": 5.668,
+    "action": "attach",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.056,
+     "tilt_mrad": 0.21
+    }
+   },
+   {
+    "time": 13.428,
+    "action": "lift",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "rise_mm": 246.2,
+     "end_to_end_tilt_mrad": 0.03
+    }
+   },
+   {
+    "time": 19.736,
+    "action": "lower",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "shift_mm": 1.78
+    }
+   },
+   {
+    "time": 27.384,
+    "action": "stow",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 1.094,
+     "tilt_mrad": 0.03
+    }
+   },
+   {
+    "time": 27.384,
+    "action": "stow",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.649,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.384,
+    "action": "stow",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 1.169,
+     "tilt_mrad": 0.03
+    }
+   },
+   {
+    "time": 27.384,
+    "action": "stow",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.391,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 37.702,
+    "action": "attach",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.103,
+     "tilt_mrad": 0.07
+    }
+   },
+   {
+    "time": 37.702,
+    "action": "attach",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.04,
+     "tilt_mrad": 0.32
+    }
+   },
+   {
+    "time": 37.702,
+    "action": "attach",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.081,
+     "tilt_mrad": 0.06
+    }
+   },
+   {
+    "time": 37.702,
+    "action": "attach",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.197,
+     "tilt_mrad": 0.21
+    }
+   },
+   {
+    "time": 43.168,
+    "action": "carry_through_twist",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.806,
+     "tilt_mrad": 0.57
+    }
+   },
+   {
+    "time": 43.168,
+    "action": "carry_through_twist",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.307,
+     "tilt_mrad": 0.29
+    }
+   },
+   {
+    "time": 43.168,
+    "action": "carry_through_twist",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.768,
+     "tilt_mrad": 0.55
+    }
+   },
+   {
+    "time": 43.168,
+    "action": "carry_through_twist",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.801,
+     "tilt_mrad": 0.45
+    }
+   },
+   {
+    "time": 51.592,
+    "action": "stow",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.552,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 51.592,
+    "action": "stow",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.142,
+     "tilt_mrad": 0.01
+    }
+   },
+   {
+    "time": 51.592,
+    "action": "stow",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.555,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 51.592,
+    "action": "stow",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.487,
+     "tilt_mrad": 0.01
+    }
+   }
+  ]
+ },
+ {
+  "seed": 6,
+  "success": true,
+  "error": null,
+  "simulated_seconds": 56.51,
+  "wall_seconds": 19.5,
+  "receipts": [
+   {
+    "time": 6.132,
+    "action": "attach",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.077,
+     "tilt_mrad": 0.52
+    }
+   },
+   {
+    "time": 6.132,
+    "action": "attach",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.153,
+     "tilt_mrad": 0.36
+    }
+   },
+   {
+    "time": 6.132,
+    "action": "attach",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.154,
+     "tilt_mrad": 0.36
+    }
+   },
+   {
+    "time": 6.132,
+    "action": "attach",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.165,
+     "tilt_mrad": 0.37
+    }
+   },
+   {
+    "time": 13.918,
+    "action": "lift",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "rise_mm": 246.1,
+     "end_to_end_tilt_mrad": 0.19
+    }
+   },
+   {
+    "time": 20.234,
+    "action": "lower",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "shift_mm": 1.81
+    }
+   },
+   {
+    "time": 28.396,
+    "action": "stow",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.932,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 28.396,
+    "action": "stow",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.37,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 28.396,
+    "action": "stow",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.372,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 28.396,
+    "action": "stow",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.51,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 38.558,
+    "action": "attach",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.111,
+     "tilt_mrad": 0.08
+    }
+   },
+   {
+    "time": 38.558,
+    "action": "attach",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.206,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 38.558,
+    "action": "attach",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.031,
+     "tilt_mrad": 0.02
+    }
+   },
+   {
+    "time": 38.558,
+    "action": "attach",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.053,
+     "tilt_mrad": 0.24
+    }
+   },
+   {
+    "time": 43.95,
+    "action": "carry_through_twist",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.209,
+     "tilt_mrad": 0.16
+    }
+   },
+   {
+    "time": 43.95,
+    "action": "carry_through_twist",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.12,
+     "tilt_mrad": 0.18
+    }
+   },
+   {
+    "time": 43.95,
+    "action": "carry_through_twist",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.065,
+     "tilt_mrad": 0.1
+    }
+   },
+   {
+    "time": 43.95,
+    "action": "carry_through_twist",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.796,
+     "tilt_mrad": 0.62
+    }
+   },
+   {
+    "time": 52.938,
+    "action": "stow",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.223,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 52.938,
+    "action": "stow",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.305,
+     "tilt_mrad": 0.01
+    }
+   },
+   {
+    "time": 52.938,
+    "action": "stow",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.25,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 52.938,
+    "action": "stow",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.535,
+     "tilt_mrad": 0.01
+    }
+   }
+  ]
+ },
+ {
+  "seed": 7,
+  "success": true,
+  "error": null,
+  "simulated_seconds": 74.25,
+  "wall_seconds": 37.4,
+  "receipts": [
+   {
+    "time": 5.812,
+    "action": "attach",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.06,
+     "tilt_mrad": 0.5
+    }
+   },
+   {
+    "time": 5.812,
+    "action": "attach",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.175,
+     "tilt_mrad": 0.38
+    }
+   },
+   {
+    "time": 5.812,
+    "action": "attach",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.01,
+     "tilt_mrad": 0.5
+    }
+   },
+   {
+    "time": 5.812,
+    "action": "attach",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.736,
+     "lateral_mm": 0.164,
+     "tilt_mrad": 0.37
+    }
+   },
+   {
+    "time": 13.366,
+    "action": "lift",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "rise_mm": 246.2,
+     "end_to_end_tilt_mrad": -0.01
+    }
+   },
+   {
+    "time": 19.698,
+    "action": "lower",
+    "subject": "beam",
+    "arm": "all",
+    "verified": true,
+    "evidence": {
+     "shift_mm": 1.77
+    }
+   },
+   {
+    "time": 27.374,
+    "action": "stow",
+    "subject": "a_left_hand_tool",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 2.04,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.374,
+    "action": "stow",
+    "subject": "a_right_hand_tool",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.408,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 27.374,
+    "action": "stow",
+    "subject": "b_left_hand_tool",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 1.227,
+     "tilt_mrad": 0.02
+    }
+   },
+   {
+    "time": 27.374,
+    "action": "stow",
+    "subject": "b_right_hand_tool",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.425,
+     "tilt_mrad": 0.05
+    }
+   },
+   {
+    "time": 42.318,
+    "action": "attach",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.174,
+     "tilt_mrad": 0.12
+    }
+   },
+   {
+    "time": 42.318,
+    "action": "attach",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.215,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 42.318,
+    "action": "attach",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.087,
+     "tilt_mrad": 0.06
+    }
+   },
+   {
+    "time": 42.318,
+    "action": "attach",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.251,
+     "tilt_mrad": 0.25
+    }
+   },
+   {
+    "time": 52.246,
+    "action": "carry_through_twist",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.302,
+     "tilt_mrad": 0.22
+    }
+   },
+   {
+    "time": 52.246,
+    "action": "carry_through_twist",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.803,
+     "tilt_mrad": 0.42
+    }
+   },
+   {
+    "time": 52.246,
+    "action": "carry_through_twist",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.636,
+     "lateral_mm": 0.505,
+     "tilt_mrad": 0.38
+    }
+   },
+   {
+    "time": 52.246,
+    "action": "carry_through_twist",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "seat_gap_mm": 0.616,
+     "lateral_mm": 0.755,
+     "tilt_mrad": 0.5
+    }
+   },
+   {
+    "time": 65.714,
+    "action": "stow",
+    "subject": "a_driver",
+    "arm": "a_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.302,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 65.714,
+    "action": "stow",
+    "subject": "a_hook",
+    "arm": "a_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.53,
+     "tilt_mrad": 0.01
+    }
+   },
+   {
+    "time": 65.714,
+    "action": "stow",
+    "subject": "b_driver",
+    "arm": "b_left",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.357,
+     "tilt_mrad": 0.0
+    }
+   },
+   {
+    "time": 65.714,
+    "action": "stow",
+    "subject": "b_hook",
+    "arm": "b_right",
+    "verified": true,
+    "evidence": {
+     "error_mm": 0.45,
+     "tilt_mrad": 0.01
+    }
+   }
+  ]
+ }
+]
