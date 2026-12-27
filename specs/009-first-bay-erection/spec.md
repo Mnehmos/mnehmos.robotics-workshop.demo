@@ -1,0 +1,39 @@
+# Feature Specification: First-bay erection
+
+**Request (2026-12-27):** "we should continue our metal building fab demo."
+
+**Reading used:** take the E40 portal frame, so far a CAD fit study on branch
+`codex/spatial-attention-ik`, and erect its first bay at full scale under physics.
+
+## Observable capability
+
+A crane takes 16 pieces of steel from their delivery racks and builds two portal frames
+joined by eight roof beams. The result stands with the crane let go.
+
+## Requirements
+
+- **FR-001** Main steel uses the E40 dimensions and real steel density.
+- **FR-002** Steel is lifted by clamp contact and friction only. No constraint joins steel to
+  the crane, and no live pose is written after reset.
+- **FR-003** Each column foot drops over four modelled anchor bolts through real holes.
+- **FR-004** Each rafter is joined at the peak on ground stands, then lifted whole between the
+  standing columns.
+- **FR-005** A joint is bolted only if its live hole offsets fit the clearance: 1.6 mm at the
+  knees and peak, 3.2 mm at column feet and slotted roof beam seats, gap at most 4 mm.
+- **FR-006** Bolted parts are joined where they sit. Bolting never moves steel into place.
+- **FR-007** The clamp lets go only after the joints it is holding are bolted.
+- **FR-008** All six clamp pads must bear before travel. Any unplanned contact by the crane or
+  the carried steel stops the run with a named error.
+- **FR-009** The crane's combined centre of gravity must stay inside its outriggers.
+- **FR-010** Delivery positions vary by seed (8 mm, 1 mrad).
+
+## Acceptance
+
+- **SC-001** Seeds 0 to 3 bolt all 26 joints. Evidence: `results.json`.
+- **SC-002** A 2 kN push at one eave, along the building, moves the finished bay under 5 mm.
+- **SC-003** The same push with every bolt removed brings it down (negative control).
+
+## Out of scope
+
+Structural rating, bolt preload, wind, rod bracing, girts, panels, anchor and weld design,
+sensing, and any claim that this is a safe erection procedure.

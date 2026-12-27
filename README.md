@@ -81,6 +81,23 @@ seed, versions, and failure reason. Viewer results go to `artifacts/viewer-lates
 headless results use `artifacts/run-SEED.json`. Earlier reports are preserved in `artifacts/history/`.
 `--report PATH` chooses a destination. Reset is the only live-world pose initialization boundary.
 
+### Metal building: first bay
+
+![Two portal frames joined by roof beams, with the crane alongside](docs/first-bay.png)
+
+A crane erects the first bay of a 40 ft wide metal building at full scale: four 655 kg
+columns, two rafters joined on the ground and lifted at 1.3 t, and eight roof beams.
+
+```powershell
+uv run python scripts/erect_bay.py --report artifacts/erection.json
+uv run python scripts/erect_bay.py --record artifacts/erection.npz
+uv run --extra video python scripts/render_erection.py artifacts/erection.npz artifacts/first-bay.mp4
+```
+
+Clamps hold the steel by contact, column feet drop over real anchor bolts, and a joint is
+bolted only where the measured holes line up. Weights, order of work, and limits:
+[ADR 009](docs/decisions/009-first-bay-erection.md).
+
 ## What is implemented
 
 - One fixed Menagerie Panda with a parallel gripper, tabletop, rack, and six wrenches:

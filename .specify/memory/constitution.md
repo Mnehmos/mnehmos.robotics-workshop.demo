@@ -70,3 +70,12 @@ in its holder after settling; every recovery and blocker is reported as an incid
 with incidents is never reported incident-free. Compatibility: scene 001 stops on the first
 failed verification exactly as before, with bit-identical seeded physics. See
 `specs/005-arm-awareness-recovery/`.
+
+**Amendment 5 (2026-12-27, feature `009-first-bay-erection`)** — Principle 7 gains another
+declared scene: a full-scale first bay of the E40 metal building, erected by a stand-in truck
+crane. Steel is held by clamp contact alone. Point constraints stand for bolts and switch on
+only at a joint whose live hole offsets pass its clearance gate, where the steel already sits.
+Affected verification: grip, fit, contact, tipping, and a push test with a no-bolts control.
+Compatibility: scenes 001 and 002 are unchanged; this scene has its own script and is not in
+the launcher registry. Amendment 4 belongs to the dual-body robot feature. See
+`specs/009-first-bay-erection/`.
