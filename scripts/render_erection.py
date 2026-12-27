@@ -121,7 +121,7 @@ def robot_timeline(events, end):
     if tight and any("tightens" in e["text"] for e in jobs):
         jobs.append({"time": tight - 10.0, "text": "Robot turns each rod's tightener to 5 kN"})
     jobs.sort(key=lambda e: e["time"])
-    last = [job for job in jobs if job["text"].startswith("Robot returns")][-1:]
+    last = [job for job in jobs if job["text"].endswith("next beam")][-1:]
     for job in last:
         job["text"] = "Robot backs out"
     bracing_from = next((e["time"] for e in jobs if "hooks from" in e["text"]), end)
