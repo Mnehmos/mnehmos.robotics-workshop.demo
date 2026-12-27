@@ -238,3 +238,8 @@ uv run python scripts/dolly_lot.py artifacts/d310
 uv run --extra video python scripts/render_dolly.py artifacts/d310 D310.mp4
 uv run pytest -q tests/integration/test_dolly.py tests/integration/test_fab.py
 ```
+
+## Metal building portal
+
+[Open the E40 study](docs/portal/) for the animated shop sequence, 3D steelwork,
+angled cleat and measured bolt access checks. This is a separate CAD study.
