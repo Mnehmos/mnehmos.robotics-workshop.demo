@@ -125,6 +125,7 @@ def _densify(points, step: float = 0.02) -> np.ndarray:
 
 class DualBodyRobot:
     def __init__(self, seed: int = 0, job: str = "bench"):
+        self.erect = job == "erect"
         self.bay = job == "bay"
         self.job = JOBS[job]
         xml = build_dual_body(job=job)
@@ -175,6 +176,7 @@ class DualBodyRobot:
     def reset(self, seed: int) -> None:
         """Seat the belt tools and lay the beam down with small seeded offsets."""
         self.seed = seed
+        self.fasteners = {}
         rng = np.random.default_rng(seed)
         self.receipts.clear()
         self.peak_contact_depth = 0.0
@@ -193,6 +195,8 @@ class DualBodyRobot:
         for index in range(len(SEATS_M) if self.bay else 1):
             name = f"beam_{index}" if index else "beam"
             adr = self._free(name)
+            if self.erect:
+                continue
             self.data.qpos[adr : adr + 2] += rng.uniform((-0.015, -0.03), (0.015, 0.03))
             yaw = rng.uniform(-0.012, 0.012)
             self.data.qpos[adr + 3 : adr + 7] = (np.cos(yaw / 2), 0, 0, np.sin(yaw / 2))
@@ -467,6 +471,10 @@ class DualBodyRobot:
     # -- execution -----------------------------------------------------------------------
 
     def _step(self, allowed) -> None:
+        if self.fasteners:
+            from .erect import react
+
+            react(self)
         mujoco.mj_step(self.model, self.data)
         if self.on_step:
             self.on_step()
@@ -1029,6 +1037,10 @@ class DualBodyRobot:
         gap = self.pose(self.beam)[0][2] - self.job.depth_m / 2 - seat_z
         # 5 mm past contact takes the weight off the jaw toes.
         self.carriage(3.0, allowed, lift=self.lift_height() - gap - 0.005)
+        if self.erect:
+            from .erect import fasten
+
+            fasten(self, seat, allowed)
         self._release_beam(moves, allowed)
         self.carriage(1.5, lift=self.lift_height() + 0.3)
         pos, rot = self.pose(self.beam)
@@ -1043,7 +1055,7 @@ class DualBodyRobot:
             "set_roof_beam",
             self.beam,
             "all",
-            beam_kg=round(self.job.mass_kg, 1),
+            beam_kg=round(float(self.model.body(self.beam).mass[0]), 1),
             seat_height_m=seat_z,
             from_centreline_m=distance,
             across_error_mm=round(float(off[0]) * 1000, 1),
@@ -1103,12 +1115,14 @@ class DualBodyRobot:
 
     def demonstrate_roof(self, seat: int = 3) -> None:
         """Hands on, one roof beam set at its real height, hands back."""
+        if self.erect and seat != 0:
+            raise DualBodyError("Hardware is staged only at the eave")
         self.stage = "The forklift drives up to a roof beam"
         self.drive(0.0)
         self.stabilizers(True)
         self.stage = "Each body takes two hands from its belt"
         self.attach({arm: "clamp" for arm in self.arms})
-        self.stage = "Four hands take a 72 kg roof beam"
+        self.stage = f"Four hands take a {self.model.body(self.beam).mass[0]:.0f} kg roof beam"
         self.set_roof_beam(seat)
         self.stage = "Hands go back on the belts"
         self.ready()
@@ -1117,6 +1131,11 @@ class DualBodyRobot:
         self.hold(0.5)
         if not self.belt_ready():
             raise DualBodyError("A belt tool moved after it was returned.")
+
+        if self.erect:
+            from .erect import verify
+
+            verify(self)
 
     def _check_bay(self, count: int) -> list[dict]:
         """Inspect all delivered members again, including previously released ones."""

@@ -33,6 +33,9 @@ SHOTS = {
     "Drivers run": ((0.25, 0, 1.10), 3.5, 165, -6),
     "Every tool": ((0.25, 0, 1.05), 3.7, 200, -7),
     # Setting a roof beam.
+    "Slide hardware": ((2.22, -1.125, 2.63), 0.62, 90, -14),
+    "Drive eave": ((2.22, -1.125, 2.63), 0.46, 90, -9),
+    "Release after": ((2.1, 0, 2.85), 4.2, 142, -15),
     "The forklift drives up": ((-0.5, 0, 0.9), 5.4, 128, -9),
     "Four hands take": ((0.20, 0, 1.05), 3.8, 118, -8),
     "The shuttle": ((0.5, 1.2, 0.95), 6.4, 126, -28),
@@ -110,7 +113,9 @@ class Film:
 def attempt(robot: DualBodyRobot, seat: int | None = None) -> dict:
     started, error = time.perf_counter(), None
     try:
-        if robot.bay:
+        if robot.erect:
+            robot.demonstrate_roof(0)
+        elif robot.bay:
             robot.demonstrate_bay()
         elif seat is None:
             robot.demonstrate()
@@ -168,6 +173,9 @@ def main() -> int:
     parser.add_argument("--speed", type=float, default=2.0, help="Video speed (default 2)")
     parser.add_argument("--report", type=Path, default=Path("artifacts/dual-body.json"))
     jobs = parser.add_mutually_exclusive_group()
+    jobs.add_argument(
+        "--erect", action="store_true", help="Lift and bolt the eave member on both seats"
+    )
     jobs.add_argument("--bay", action="store_true", help="Load and set all four roof beams")
     jobs.add_argument(
         "--roof",
@@ -176,7 +184,9 @@ def main() -> int:
         help="Set a roof beam on this seat instead (0 is the eave, 3 is by the ridge)",
     )
     args = parser.parse_args()
-    job = "bay" if args.bay else ("bench" if args.roof is None else "roof")
+    job = (
+        "erect" if args.erect else "bay" if args.bay else ("bench" if args.roof is None else "roof")
+    )
 
     results = []
     if args.record:
