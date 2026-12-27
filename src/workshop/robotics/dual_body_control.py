@@ -133,6 +133,8 @@ class DualBodyRobot:
     leg_reach = STABILIZER_REACH * SCALE  # m the front stabilizers slide out
 
     def __init__(self, seed: int = 0, job: str = "bench"):
+        self.manual = job == "manual"
+        self.miss_first = False
         self.erect = job == "erect"
         self.bay = job == "bay"
         self.job = JOBS[job]
@@ -186,6 +188,7 @@ class DualBodyRobot:
         """Seat the belt tools and lay the beam down with small seeded offsets."""
         self.seed = seed
         self.fasteners = {}
+        self.held_parts = {}
         rng = np.random.default_rng(seed)
         self.receipts.clear()
         self.peak_contact_depth = 0.0
@@ -317,6 +320,12 @@ class DualBodyRobot:
             mujoco.mju_mat2Quat(quat, (rot @ arm.grip[1]).ravel())
             self.plan.qpos[adr : adr + 3] = pos + rot @ arm.grip[0]
             self.plan.qpos[adr + 3 : adr + 7] = quat
+            if arm.id in self.held_parts:
+                part, local, orient = self.held_parts[arm.id]
+                joint = self.plan.joint(part)
+                joint.qpos[:3] = pos + rot @ local
+                mujoco.mju_mat2Quat(quat, (rot @ orient).ravel())
+                joint.qpos[3:] = quat
 
     def _blocked(self, poses, depth: float, allowed=frozenset()):
         for arm, q in poses:
@@ -496,6 +505,9 @@ class DualBodyRobot:
 
             react(self)
         mujoco.mj_step(self.model, self.data)
+        if self.miss_first and self.stage == "Pinch attempt 1":
+            for k in "pn":
+                self.data.actuator("a_left_finger_" + k + "_servo").ctrl[0] = 0
 
     def _machine_hits_work(self) -> tuple[str, str] | None:
         """The forklift, girder, or a torso touching a stand or a building frame."""
@@ -1087,6 +1099,10 @@ class DualBodyRobot:
         self.carriage(1.0, allowed, reach=ROOF_REACH + miss)
         loaded = self._balance()
         self.stage = f"The beam goes down on its seats, {seat_z:.2f} m up"
+        if self.manual:
+            from .dexterity import register
+
+            register(self, allowed)
         gap = self.pose(self.beam)[0][2] - self.job.depth_m / 2 - seat_z
         # 5 mm past contact takes the weight off the jaw toes.
         self.carriage(3.0, allowed, lift=self.lift_height() - gap - 0.005)
@@ -1094,6 +1110,11 @@ class DualBodyRobot:
             from .erect import fasten
 
             fasten(self, seat, allowed)
+        if self.manual:
+            from .dexterity import install
+
+            install(self, allowed)
+            moves = [v for v in moves if v.arm.id not in ("a_left", "b_right")]
         self._release_beam(moves, allowed)
         self.carriage(1.5, lift=self.lift_height() + 0.3)
         pos, rot = self.pose(self.beam)
@@ -1123,7 +1144,7 @@ class DualBodyRobot:
         self.stabilizers(False)
         self.drive(0.0)
         self.stabilizers(True)
-        self.carriage(12.0, lift=0.60 if self.bay and seat else 0.0)
+        self.carriage(12.0, lift=0.60 if (self.bay and seat) or self.manual else 0.0)
 
     def _torque_use(self, arm: Arm) -> np.ndarray:
         """Each joint's servo torque as a share of its limit."""
@@ -1168,7 +1189,7 @@ class DualBodyRobot:
 
     def demonstrate_roof(self, seat: int = 3) -> None:
         """Hands on, one roof beam set at its real height, hands back."""
-        if self.erect and seat != 0:
+        if (self.erect or self.manual) and seat != 0:
             raise DualBodyError("Hardware is staged only at the eave")
         self.stage = "The forklift drives up to a roof beam"
         self.drive(0.0)
@@ -1189,6 +1210,10 @@ class DualBodyRobot:
             from .erect import verify
 
             verify(self)
+        if self.manual:
+            from .dexterity import verify_bolts
+
+            verify_bolts(self)
 
     def _check_bay(self, count: int) -> list[dict]:
         """Inspect all delivered members again, including previously released ones."""

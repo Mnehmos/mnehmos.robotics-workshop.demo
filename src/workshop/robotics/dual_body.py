@@ -83,7 +83,13 @@ BENCH = Job("W12x26", 0.310, 0.165, 0.00965, 0.00584, 5.8, 38.7, 1.24, 0.90, (0.
 # The stands sit outside the wheels, so the forklift can drive on between them with the beam up.
 ROOF_BEAM = Job("W8x10", 0.200, 0.100, 0.0052, 0.0043, 4.83, 14.9, 1.00, 2.10, (0.25, 0.70))
 BAY_PITCH = 5.40
-JOBS = {"erect": ROOF_BEAM, "bay": ROOF_BEAM, "bench": BENCH, "roof": ROOF_BEAM}
+JOBS = {
+    "manual": ROOF_BEAM,
+    "erect": ROOF_BEAM,
+    "bay": ROOF_BEAM,
+    "bench": BENCH,
+    "roof": ROOF_BEAM,
+}
 
 # Half a bay of the metal building, as seats for the roof beams: distance from the building's
 # centreline and height of the beam's underside. The steel itself belongs to the building model;
@@ -792,7 +798,7 @@ def build_dual_body(path: Path | None = None, job: str = "bench", bolting: bool 
         rgb1="0.30 0.32 0.34",
         rgb2="0.34 0.36 0.38",
     )
-    roof = job in ("roof", "bay", "erect")
+    roof = job in ("roof", "bay", "erect", "manual")
     reach = 16 if roof else 4
     ET.SubElement(
         asset, "material", name="floor_mat", texture="floor", texrepeat=values((2 * reach,) * 2)
@@ -830,11 +836,15 @@ def build_dual_body(path: Path | None = None, job: str = "bench", bolting: bool 
         _workpiece(root, world, JOBS[job], i, rack)
     if roof:
         _roof_frames(world)
-    if job in ("bay", "erect"):
+    if job in ("bay", "erect", "manual"):
         _bay_context(world)
     else:
         _person(world)
     _enlarge(root, SCALE)
+    if job == "manual":
+        from .dexterity import equip
+
+        equip(root, world)
     if job == "erect":
         from .erect import hardware
 

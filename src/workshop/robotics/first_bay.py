@@ -322,6 +322,7 @@ class SiteRobot(DualBodyRobot):
         self.on_step, self.stage, self.beam = None, "Ready", "beam_l3"
         self.lowest_balance, self.peak_contact_depth = np.inf, 0.0
         self._beam_lifted, self.receipts, self.seed = False, [], seed
+        self.held_parts = {}  # loose parts in the fingers of the bench robot; none here
         self.arms = {f"{b}_{s}": self._arm(b, s) for b in BODIES for s in ("left", "right")}
         self._rng = np.random.default_rng(seed + 1)
         self._forks = np.zeros(2)

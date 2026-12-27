@@ -1,13 +1,13 @@
-# Eave installation on the four-arm reach forklift
+# Legacy guided test · Eave installation on the four-arm reach forklift
 
 [Watch seed 0](Eave.mp4) · [Three runs and motor-off check](results.json)
 
 Run the existing workshop controller with the eave tooling enabled.
 
 ```sh
-uv run python scripts/run_dual_body.py --erect
-uv run python scripts/run_dual_body.py --erect --headless --seeds 0 1 2
-uv run --extra video python scripts/run_dual_body.py --erect --record artifacts/eave.mp4
+uv run python scripts/run_dual_body.py --guided
+uv run python scripts/run_dual_body.py --guided --headless --seeds 0 1 2
+uv run --extra video python scripts/run_dual_body.py --guided --record artifacts/eave.mp4
 ```
 
 The truck approaches two stands. Four wrists take clamps from the belts, grip a 4.83 m member weighing 73 kg with end plates, raise it and drive it to the two portal frames. At 5.14 m both seats must touch the beam before the drivers deploy. The inner clamps steady the beam. Each outer hand uses two powered spindles to slide passive trays across the joint, recenter, then drive the bolts. Each tray carries one free bolt above and one free square nut below. The nut pocket resists rotation. All eight pieces have gravity and contact. No hardware pose is assigned during installation.
