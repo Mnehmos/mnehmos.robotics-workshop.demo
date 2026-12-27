@@ -124,6 +124,11 @@ the bolts, while the crane feeds it beams and sets the right half:
 uv run python scripts/erect_bay.py --robot --record artifacts/first-bay-robot.npz
 ```
 
+Last come eight tension rods, an X in each side wall and roof slope. The film ends with the same
+push on the bay with and without them; `--part bracing` renders only that part.
+
+![Side by side: the bay leaning without rods and upright with them](docs/first-bay-bracing.png)
+
 Clamps hold the steel by contact, column feet drop over real anchor bolts, and a joint is
 bolted only where the measured holes line up. Weights, order of work, and limits:
 [ADR 009](docs/decisions/009-first-bay-erection.md).

@@ -42,12 +42,17 @@ def main():
     if args.record:
         args.record.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(
-            args.record, frames=np.array(crane.frames), events=json.dumps(crane.events)
+            args.record,
+            frames=np.array(crane.frames),
+            events=json.dumps(crane.events),
+            **{f"sway_{kind}": np.array(rows) for kind, rows in crane.sway.items()},
         )
     print(
         f"seed {args.seed}: {report['joints_bolted']}/{report['joints_total']} joints bolted "
         f"in {report['simulated_seconds']} s; push test {report['push_bolted_mm']} mm bolted, "
-        f"{report['push_unbolted_mm']} mm unbolted" + (f"; FAILED {failure}" if failure else "")
+        f"{report['push_unbolted_mm']} mm unbolted; {report['rods_tight']}/{report['rods_total']} "
+        f"rods tight, sway {report['sway_braced_mm']} mm braced, "
+        f"{report['sway_unbraced_mm']} mm unbraced" + (f"; FAILED {failure}" if failure else "")
     )
     return failure is not None
 

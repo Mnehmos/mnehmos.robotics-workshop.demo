@@ -81,6 +81,32 @@ joint counts when both of its bolts are in.
 - The outer clamps grip 50 mm further in than in ADR 008, because the flange now ends sooner.
   Any further in and the left hand struggled to reach the beam on its stands.
 
+## Rod bracing
+
+After the last roof beam, once the robot has backed out, the bay gets an X of two rods in each
+side wall and each roof slope. Three sources set the order: rods belong in the first bay, walls
+before roof ([NAVFAC steelworker manual](https://constructionmanuals.tpub.com/14251/css/Brace-Rods-209.htm)),
+after its eave and roof beams are bolted, and taut but not over-tightened
+([Buck Steel manual](https://www.bucksteel.com/wp-content/uploads/2017/06/Buck-Steel-Metal-Building-Installation-Manual.pdf)).
+Matching diagonals show that a panel is square
+([Mueller manual](https://www.manualsdir.com/manuals/546235/mueller-pre-fab.html?page=33)).
+
+| Part | Choice |
+|---|---|
+| Rod | 3/4 in round steel, through the web at each end, with a hillside washer and nut |
+| Length | 5.79 m in the walls, 6.89 m in the roof |
+| Model | A MuJoCo tendon with the stiffness of the real rod. It pulls and never pushes |
+| Crossing | The two rods of an X are 1.5 in apart, so they pass each other |
+| Before fitting | 10 mm of air around the whole rod, and diagonals within 3.2 mm of matching |
+| Tight | 5 kN in each rod, both of a pair drawn up together |
+
+The finished bay barely needs the rods here, because its steel and joints are perfectly rigid.
+So the sway test takes away what a designer would not count on: the column nuts come off and the
+roof beams may pivot on their bolts. A 5 kN push at one eave then moves it about 2 mm.
+Without rods the same push tips it 0.63 m, where its feet jam on their anchor bolts.
+
+Rod size, positions and tension are choices made here, not an engineered bracing design.
+
 ## What the simulation caught
 
 - Bolting pushed the beam 4 mm sideways when both bolts were joined only at the end, because
@@ -114,5 +140,9 @@ joint counts when both of its bolts are in.
 - The crane's own weight is cancelled in its joints. The tipping check adds it back, using an
   assumed 19 t truck.
 - With the robot, only delivery seeds 0 and 1 were run (`results-robot.json`).
-- There is no rod bracing yet. The bay stands on its rigid bolted joints alone.
+- Nobody is shown fitting the rods. They appear in place and are then tightened. Their weight
+  (about 13 to 15 kg each) and sag are left out, and so is any local bending of the webs.
+- Rods are not solid once fitted. Their paths are checked for clearance only when they go in.
+- With only column nuts off, the unbraced bay moved 13 mm under the same push instead of tipping,
+  because rigid roof beams pry against their seats.
 - Drill holes are modelled only in the column feet; elsewhere they are measured points.

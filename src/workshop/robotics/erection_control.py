@@ -16,6 +16,7 @@ from .erection import (
     ACTUATORS,
     APEX_GAP,
     BAR_DROP,
+    BAY,
     BOOM_MIN,
     HALF_SPAN,
     HEAD,
@@ -25,8 +26,12 @@ from .erection import (
     PEDESTAL,
     PITCH,
     PIVOT_Z,
+    ROD_RADIUS,
+    ROD_SLACK,
+    ROD_YIELD,
     SECTION_STROKE,
     build_erection,
+    build_rods,
     top,
 )
 
@@ -34,6 +39,10 @@ JAWS = ("ip", "in", "op", "on")
 FULL_SPREAD = 1.6
 SPEED, SLEW_SPEED, TILT_SPEED = 0.75, 0.16, 0.20
 CHASSIS_MASS, CHASSIS_CG_Y = 19000.0, 14.2
+ROD_TENSION = 5000.0  # N; taut, about a tenth of what the threads can take
+ROD_DAMPING = 2000.0  # N s/m
+SQUARE = 0.0032  # m; most the two diagonals of an X may differ from their drawn difference
+ROD_CLEAR = 0.010  # m of air wanted around every rod
 
 
 class ErectionError(RuntimeError):
@@ -72,6 +81,8 @@ class Erector:
         self.eq = {
             j.name: [m.equality(f"{j.name}_{k}").id for k in range(len(j.points))] for j in joints
         }
+        self.rods = {r.name: r for r in build_rods()}
+        self.tendon = {n: m.tendon(n).id for n in self.rods}
         self._scatter()
         self.command = {j: 0.0 for j in ACTUATORS}
         self.integral = dict.fromkeys(ACTUATORS, 0.0)
@@ -81,6 +92,7 @@ class Erector:
         self.steps = 0
         self.record_every = round(1 / (record_hz * m.opt.timestep)) if record_hz else 0
         self.frames, self.events = [], []
+        self.sway = {}  # what each sway test looked like, for the film
         self.receipts = []
         self.min_margin = math.inf
         self.peak_moment = 0.0
@@ -644,29 +656,159 @@ class Erector:
         for i in range(4):
             for tag in ("l", "r"):
                 self.beam(f"beam_{tag}{i}")
-        self.event("First bay standing")
         park = np.array([0.0, 2.9, 8.2, 0.0, 0.0, 0.6, 0.0, 0.0])
         self.move(park)
+        self.brace()
+        self.event("First bay standing")
         self.hold(3.0)
+
+    # Bracing ------------------------------------------------------------------------------
+
+    def rod_ends(self, name):
+        rod = self.rods[name]
+        return [self.points(part, [p])[0] for part, p in zip(rod.parts, rod.points)]
+
+    def rod_length(self, name):
+        a, b = self.rod_ends(name)
+        return float(np.linalg.norm(b - a))
+
+    def rod_tension(self, name, data=None):
+        """Pull in a rod, from its live length. A slack rod carries nothing."""
+        t, d = self.tendon[name], data or self.data
+        stretch = d.ten_length[t] - self.model.tendon_lengthspring[t, 1]
+        return float(max(0.0, stretch) * self.model.tendon_stiffness[t])
+
+    def rod_blocked(self, name):
+        """Name of anything within the clearance around a rod's line, or None."""
+        a, b = self.rod_ends(name)
+        length = np.linalg.norm(b - a)
+        along = (b - a) / length
+        across = np.cross(along, [0, 0, 1])
+        across /= np.linalg.norm(across)
+        up = np.cross(along, across)
+        hit = np.array([-1], np.int32)
+        # The rod starts and ends in a web, so the first and last 3 cm are left out.
+        groups = np.array([1, 1, 1, 1, 0, 0], np.uint8)
+        around = [(0.0, 0.0)] + [
+            (math.cos(k * math.pi / 4), math.sin(k * math.pi / 4)) for k in range(8)
+        ]
+        for c, s in around:
+            start = a + 0.03 * along + (ROD_RADIUS + ROD_CLEAR) * (c * across + s * up)
+            reach = mujoco.mj_ray(self.model, self.data, start, along, groups, 1, -1, hit)
+            if 0 <= reach < length - 0.06:
+                return self.owner[hit[0]]
+        return None
+
+    def brace(self):
+        """Fit an X of rods in both walls, then both roof slopes, and draw each one taut."""
+        for panel in dict.fromkeys(r.panel for r in self.rods.values()):
+            pair = [n for n, r in self.rods.items() if r.panel == panel]
+            place = label(panel)
+            self.event(f"Fit the rods in {place}")
+            self.hold(1.0)
+            off = self._check_panel(pair)
+            before = {n: self.pose(n)[0] for n in self.parts}
+            for name in pair:
+                t = self.tendon[name]
+                self.model.tendon_lengthspring[t, 1] = self.rod_length(name)
+                self.model.tendon_damping[t] = ROD_DAMPING
+                self.event(f"fitted {name}", fitted=name)
+            self.event(f"Tighten the rods in {place}")
+            self._draw_up(pair)
+            moved = max(np.linalg.norm(self.pose(n)[0] - p) for n, p in before.items())
+            for name, error in zip(pair, off):
+                self.receipts.append(
+                    {
+                        "rod": name,
+                        "length_m": round(self.rod_length(name), 4),
+                        "off_drawn_length_mm": round(error * 1000, 3),
+                        "tension_kN": round(self.rod_tension(name) / 1000, 3),
+                        "steel_moved_mm": round(float(moved) * 1000, 3),
+                    }
+                )
+
+    def _check_panel(self, pair):
+        """Stop unless both rods have a clear way and the panel is square; return length errors.
+
+        Equal diagonals mean a square panel. The rods of an X are drawn 1.5 in apart, so each is
+        compared with its own drawn length.
+        """
+        for name in pair:
+            blocked = self.rod_blocked(name)
+            if blocked:
+                self._fail(f"{name} would touch {blocked}")
+        off = [self.rod_length(n) - self._drawn(n) for n in pair]
+        if abs(off[0] - off[1]) > SQUARE:
+            place = label(self.rods[pair[0]].panel)
+            self._fail(f"{place} is out of square by {abs(off[0] - off[1]) * 1000:.1f} mm")
+        return off
+
+    def _drawn(self, name):
+        a, b = (np.array(p) for p in self.rods[name].points)
+        return float(np.linalg.norm(b + [0, BAY, 0] - a))
+
+    def _draw_up(self, pair):
+        """Turn both nuts together until each rod holds its tension with the steel at rest."""
+        dt = self.model.opt.timestep
+        for step in range(round(6.0 / dt)):
+            aim = ROD_TENSION * min(1.0, step * dt / 3.0)
+            for name in pair:
+                t = self.tendon[name]
+                rate = 5.0 * (aim - self.rod_tension(name)) / self.model.tendon_stiffness[t]
+                self.model.tendon_lengthspring[t, 1] -= rate * dt
+            self.step(self.state)
+        for name in pair:
+            pull = self.rod_tension(name)
+            if abs(pull - ROD_TENSION) > 0.05 * ROD_TENSION:
+                self._fail(f"{name} holds {pull / 1000:.2f} kN, not {ROD_TENSION / 1000:.0f}")
 
     # Acceptance ---------------------------------------------------------------------------
 
     def push_test(self, bolted=True, force=2000.0, seconds=2.0):
         """Push one eave along the building on a copied state; return its movement in metres."""
-        d = mujoco.MjData(self.model)
-        mujoco.mj_copyData(d, self.model, self.data)
-        if not bolted:
-            d.eq_active[:] = 0
+        return self._push(self.eq if bolted else (), bolted, force, seconds)[0]
+
+    def sway_test(self, braced=True, force=5000.0, seconds=2.0):
+        """The same push on a pin-jointed bay, where only bracing can resist the lean.
+
+        Anchor nuts come off, and roof beams may pivot on their bolts instead of prying against
+        their seats, which rigid steel does far too well. Returns the eave's movement in metres
+        and the largest rod tension in newtons.
+        """
+        m = self.model
+        beams = [i for i in range(m.ngeom) if self.owner[i].startswith("beam")]
+        masks = m.geom_contype.copy(), m.geom_conaffinity.copy()
+        m.geom_contype[beams] = m.geom_conaffinity[beams] = 0
+        kept = [j for j in self.eq if not j.endswith("_base")]
+        frames = self.sway["braced" if braced else "unbraced"] = []
+        result = self._push(kept, braced, force, seconds, frames)
+        m.geom_contype[:], m.geom_conaffinity[:] = masks
+        return result
+
+    def _push(self, joints, braced, force, seconds, record=None):
+        m, d = self.model, mujoco.MjData(self.model)
+        mujoco.mj_copyData(d, m, self.data)
+        for name, constraints in self.eq.items():
+            if name not in joints:
+                d.eq_active[constraints] = 0
+        nuts = m.tendon_lengthspring.copy(), m.tendon_damping.copy()
+        if not braced:
+            m.tendon_lengthspring[:, 1], m.tendon_damping[:] = ROD_SLACK, 0.0
         b = self.body["column_al"]
         point = np.array([0, 0, top(10) * IN])
         before = d.xpos[b] + d.xmat[b].reshape(3, 3) @ point
-        for _ in range(round(seconds / self.model.opt.timestep)):
+        tension = 0.0
+        for step in range(round(seconds / m.opt.timestep)):
+            if record is not None and step % 4 == 0:
+                record.append(np.r_[d.time, d.qpos].astype(np.float32))
             d.xfrc_applied[b, :3] = (0, -force, 0)
             arm = d.xpos[b] + d.xmat[b].reshape(3, 3) @ point - d.xipos[b]
             d.xfrc_applied[b, 3:] = np.cross(arm, (0, -force, 0))
-            mujoco.mj_step(self.model, d)
+            mujoco.mj_step(m, d)
+            tension = max(tension, *(self.rod_tension(n, d) for n in self.rods))
         after = d.xpos[b] + d.xmat[b].reshape(3, 3) @ point
-        return float(np.linalg.norm(after - before))
+        m.tendon_lengthspring[:], m.tendon_damping[:] = nuts
+        return float(np.linalg.norm(after - before)), tension
 
     def report(self):
         worst = {}
@@ -678,6 +820,8 @@ class Erector:
             np.abs(self.data.qvel[self.model.joint(f"free_{n}").dofadr[0] :][:6]).max()
             for n in self.parts
         )
+        braced, tension = self.sway_test()
+        unbraced, _ = self.sway_test(False)
         return {
             "seed": self.seed,
             "simulated_seconds": round(float(self.data.time), 1),
@@ -691,6 +835,12 @@ class Erector:
             "residual_speed": float(speed),
             "push_bolted_mm": round(self.push_test() * 1000, 3),
             "push_unbolted_mm": round(self.push_test(False) * 1000, 1),
+            "rods_tight": int(sum("rod" in r for r in self.receipts)),
+            "rods_total": len(self.rods),
+            "sway_braced_mm": round(braced * 1000, 3),
+            "sway_unbraced_mm": round(unbraced * 1000, 1),
+            "sway_peak_rod_kN": round(tension / 1000, 2),
+            "rod_yield_kN": round(ROD_YIELD / 1000, 1),
             "lean": worst,
             "receipts": self.receipts,
             "events": self.events,
@@ -698,8 +848,11 @@ class Erector:
 
 
 def label(name):
-    kind, tag = name.split("_")
     side = {"l": "left", "r": "right"}
+    if name.startswith("rod_"):
+        _, kind, tag = name.split("_")
+        return f"the {side[tag[0]]} {'wall' if kind == 'wall' else 'roof slope'}"
+    kind, tag = name.split("_")
     if kind == "beam":
         place = "eave beam" if tag[1] == "0" else f"roof beam {tag[1]}"
         return f"the {side[tag[0]]} {place}"

@@ -86,7 +86,9 @@ declared scene: a full-scale first bay of the E40 metal building, erected by a s
 crane. Steel is held by clamp contact alone. Point constraints stand for bolts and switch on
 only at a joint whose live hole offsets pass its clearance gate, where the steel already sits.
 A joint coupling stands for the thread of each bolt the robot drives; only turning advances it.
-Affected verification: grip, fit, contact, tipping, and a push test with a no-bolts control.
+Bracing rods are tendons that can only pull and stay slack until fitted and tightened.
+Affected verification: grip, fit, contact, tipping, and push tests with
+no-bolts and no-rods controls.
 The dual-body robot of amendment 4 may join this scene and share its physics state.
 Compatibility: scenes 001 and 002 are unchanged; this scene has its own script and is not in
 the launcher registry. See

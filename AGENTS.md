@@ -11,7 +11,8 @@ Read `specs/001-hardmount-wrench-rack/spec.md`, its plan, and
   scene: four wrists swap belt tools through contact-only locks and share one beam lift.
 - The first-bay erection (`specs/009-first-bay-erection/`, `scripts/erect_bay.py`) is a separate
   full-scale scene. Steel is held by clamp contact; constraints only stand for bolts, after a
-  measured fit check, and for the threads of the bolts the robot drives.
+  measured fit check, and for the threads of the bolts the robot drives. Bracing rods are
+  tendons that only pull, fitted after a clearance and squareness check.
 - Observation commits grasp bookkeeping per arm: a worker commits only its own arm
   (`observe(commit=arm_id)`); displays, reports, and UI polls always use `commit=False`.
 - MuJoCo owns physical truth. Never write live object poses during pick/place, use a weld

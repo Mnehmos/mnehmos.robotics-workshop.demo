@@ -35,15 +35,22 @@ joined by eight roof beams. The result stands with the crane let go.
 - **FR-014** The robot drives its own roof bolts with drivers from its belts. The socket turns a
   bolt by contact, and a bolt counts only after six turns and a stall torque of at least 45 Nm.
 
+- **FR-015** After the roof beams, an X of rods goes into both side walls and then both roof
+  slopes. A rod goes in only with a clear path and a square panel, and it can only pull.
+
 ## Acceptance
 
 - **SC-001** Seeds 0 to 3 bolt all 26 joints. Evidence: `results.json`.
 - **SC-002** A 2 kN push at one eave, along the building, moves the finished bay under 5 mm.
-- **SC-003** The same push with every bolt removed brings it down (negative control).
+- **SC-003** The same push with every bolt removed moves it over 50 mm (negative control).
 - **SC-004** With the robot, seeds 0 and 1 bolt all 26 joints, the robot drives 16 bolts tight,
   and every belt tool returns to its holster. Evidence: `results-robot.json`.
 
+- **SC-005** All eight rods end tight at 5 kN within 5 %, and tightening moves no steel by 1 mm.
+- **SC-006** With column nuts off and roof beams free to pivot, a 5 kN push at one eave moves the
+  braced bay under 10 mm. Without rods the same push tips it over 200 mm (negative control).
+
 ## Out of scope
 
-Structural rating, bolt preload, wind, rod bracing, girts, panels, anchor and weld design,
+Structural rating, bolt preload, wind, girts, panels, anchor and weld design,
 sensing, and any claim that this is a safe erection procedure.

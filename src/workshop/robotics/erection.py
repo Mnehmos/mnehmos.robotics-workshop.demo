@@ -42,6 +42,13 @@ RIDGE_ALL = [(y, z) for z in (212.5, 219.5, 223, 227) for y in (-3.0, 3.0)]
 FEET = [(x, y) for x in (-12, 4) for y in (-7.5, 7.5)]
 CLIPS = (60, 150, 228)
 
+# Diagonal bracing: 3/4 in round steel rods through the column and rafter webs.
+ROD_RADIUS = 0.375 * IN
+ROD_AREA = math.pi * ROD_RADIUS**2
+ROD_STIFFNESS = 200e9 * ROD_AREA  # N per unit strain
+ROD_YIELD = 250e6 * 0.334 * IN**2  # N, A36 steel at the threads
+ROD_SLACK = 100.0  # m; a rod this long never pulls, so it stands for one not fitted yet
+
 STEEL = "0.55 0.17 0.12 1"
 GALV = "0.72 0.76 0.80 1"
 YELLOW = "0.96 0.66 0.07 1"
@@ -86,6 +93,19 @@ class Joint:
     other_points: tuple
     normal: tuple
     tolerance: float
+
+
+@dataclass(frozen=True)
+class Rod:
+    """A brace that can only pull, between a point on a frame A part and one on a frame B part."""
+
+    name: str
+    parts: tuple[str, str]
+    points: tuple  # each in its own part's frame
+
+    @property
+    def panel(self):
+        return self.name[:-1]
 
 
 class _Steel:
@@ -344,6 +364,55 @@ def build_parts():
     return parts, joints, meshes
 
 
+def build_rods():
+    """One X of two rods in each side wall and each roof slope.
+
+    The two rods of an X are set 1.5 in apart where they cross, so they pass without touching.
+    """
+    rods = []
+    for kind, piece, low, high in (
+        ("wall", "column", (-6.0, 10.0), (-6.0, 150.0)),
+        ("roof", "rafter", (22.0, top(22) - 8), (222.0, top(222) - 6)),
+    ):
+        shift = (1.5, 0) if kind == "wall" else (0, -1.5)
+        for tag, side in (("l", 1), ("r", -1)):
+            for k in (0, 1):
+                ends = [
+                    (side * (x + k * shift[0]) * IN, 0.0, (z + k * shift[1]) * IN)
+                    for x, z in (low, high)
+                ]
+                rods.append(
+                    Rod(
+                        f"rod_{kind}_{tag}{k}",
+                        (f"{piece}_a{tag}", f"{piece}_b{tag}"),
+                        tuple(ends[::-1] if k else ends),
+                    )
+                )
+    return rods
+
+
+def _rod_ends(rod, parts):
+    """Sites where a rod meets each web, with its hillside washer and nut on the far side."""
+    # Frames stand BAY apart, and each rod joins the same kind of part in both.
+    span = np.array(rod.points[1]) + [0, BAY, 0] - rod.points[0]
+    along = span / np.linalg.norm(span)
+    for end, (part, point) in enumerate(zip(rod.parts, rod.points)):
+        out = along if end else -along
+        geoms = parts[part].geoms
+        geoms.append(f'<site name="{rod.name}_{end}" pos="{_f(point)}" size="0.005" group="4"/>')
+        for piece, r, a, b, rgba in (
+            ("thread", 0.0095, 0.0, 0.055, GALV),
+            ("washer", 0.026, 0.004, 0.016, "0.35 0.37 0.40 1"),
+            ("nut", 0.016, 0.016, 0.034, "0.95 0.78 0.2 1"),
+        ):
+            ab = [*(np.array(point) + a * out), *(np.array(point) + b * out)]
+            geoms.append(
+                f'<geom name="{piece}_{rod.name}_{end}" type="cylinder" size="{r}" '
+                f'fromto="{_f(ab)}" contype="0" conaffinity="0" mass="0" group="4" rgba="{rgba}"/>'
+            )
+    return np.linalg.norm(span)
+
+
 def _box(pos, half, rgba, cls="crane", extra=""):
     return (
         f'<geom class="{cls}" type="box" pos="{_f(pos)}" size="{_f(half)}" rgba="{rgba}" {extra}/>'
@@ -430,7 +499,14 @@ ACTUATORS = {
 def build_erection():
     """Return (xml, parts, joints)."""
     parts, joints, meshes = build_parts()
-    bodies, site, equality = [], [], []
+    bodies, site, equality, tendons = [], [], [], []
+    for rod in build_rods():
+        length = _rod_ends(rod, parts)
+        tendons.append(
+            f'<spatial name="{rod.name}" stiffness="{ROD_STIFFNESS / length:.6g}" '
+            f'springlength="0 {ROD_SLACK}" group="4" width="{ROD_RADIUS:.5g}">'
+            f'<site site="{rod.name}_0"/><site site="{rod.name}_1"/></spatial>'
+        )
     for p in parts.values():
         pos, dyaw, dtilt = p.store
         cy, sy, ct, st = (
@@ -558,6 +634,9 @@ def build_erection():
   <equality>
     {"".join(equality)}
   </equality>
+  <tendon>
+    {"".join(tendons)}
+  </tendon>
   <actuator>
     {motors}
   </actuator>

@@ -767,6 +767,7 @@ class FirstBay:
 
     def roof(self, order=(3, 2, 1, 0)):
         self.lockstep.together(lambda: self._crane_roof(order), lambda: self._robot_roof(order))
+        self.crane.brace()
         self.crane.event("First bay standing")
         self.crane.hold(5.0)
 
