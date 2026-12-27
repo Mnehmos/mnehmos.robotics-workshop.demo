@@ -74,7 +74,7 @@ def save_summary(path, summary):
     temporary.replace(path)
 
 
-def sweep(seeds, output: Path, *, serial=False, previous=None):
+def sweep(seeds, output: Path, *, serial=False, previous=None, policy=None):
     seeds = list(seeds)
     if not seeds or len(set(seeds)) != len(seeds) or any(not 0 <= s < 2**32 for s in seeds):
         raise ValueError("Declare a nonempty set of distinct unsigned 32-bit seeds")
@@ -82,7 +82,7 @@ def sweep(seeds, output: Path, *, serial=False, previous=None):
     outcomes = []
     summary = summarize(seeds, outcomes, mode)
     save_summary(output, summary)
-    adapter = MujocoAdapter(seeds[0], scene="002")
+    adapter = MujocoAdapter(seeds[0], scene="002", policy=policy)
     for index, seed in enumerate(seeds):
         if index:
             adapter.reset(seed)

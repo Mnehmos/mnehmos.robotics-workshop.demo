@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+from workshop.learning.policy import load_policy
 from workshop.robotics.adapter import MujocoAdapter
 from workshop.runner import Run
 from workshop.scenes import SCENES, SceneNotFoundError, get_scene
@@ -62,6 +63,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Multi-arm scenes: one arm moving at a time (baseline for the simultaneous run)",
     )
+    parser.add_argument(
+        "--controller",
+        choices=("analytic", "neural"),
+        default="analytic",
+        help="Who decides joint positions: the analytic solver (default) or the trained network",
+    )
     args = parser.parse_args(argv)
 
     if args.list_scenes:
@@ -86,12 +93,15 @@ def main(argv: list[str] | None = None) -> int:
             manifest = get_scene(args.scene)
             args.seed = seed_value(str(report["seed"]))
             args.serial = report.get("execution_mode") == "serial"
+            if isinstance(report.get("controller"), dict):
+                args.controller = "neural"
             if report.get("scatter_profile") == "clutter":
                 args.clutter = True
         except (OSError, KeyError, ValueError, SceneNotFoundError) as exc:
             parser.error(f"Cannot replay this report: {exc}")
 
     scatter = "clutter" if args.clutter else "clear"
+    policy = load_policy(args.controller)
     if not args.headless and not args.record:
         from workshop.menu import booth_scene
         from workshop.viewer import Viewer
@@ -101,11 +111,15 @@ def main(argv: list[str] | None = None) -> int:
         # and the booth hands back to the menu when its window closes.
         menu_first = args.scene is None and not (args.start or args.clutter)
         adapter = (
-            None if menu_first else MujocoAdapter(args.seed, scene=manifest.id, scatter=scatter)
+            None
+            if menu_first
+            else MujocoAdapter(args.seed, scene=manifest.id, scatter=scatter, policy=policy)
         )
         start = args.start
         while True:
-            action = Viewer(adapter, args.report, args.speed, seed=args.seed).show(start)
+            action = Viewer(adapter, args.report, args.speed, seed=args.seed, policy=policy).show(
+                start
+            )
             adapter = None
             start = False
             if action != "booth":
@@ -116,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
 
     prefix = "" if manifest.id == "001" else f"-{manifest.id}"
     report_path = args.report or Path("artifacts") / f"run{prefix}-{args.seed}.json"
-    adapter = MujocoAdapter(args.seed, scene=manifest.id, scatter=scatter)
+    adapter = MujocoAdapter(args.seed, scene=manifest.id, scatter=scatter, policy=policy)
     run = Run(adapter, serial=args.serial)
     recorder = None
     if args.record:

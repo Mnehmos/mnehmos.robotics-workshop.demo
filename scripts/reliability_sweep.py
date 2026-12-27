@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from workshop.learning.policy import load_policy
 from workshop.sweep import sweep
 
 
@@ -18,10 +19,17 @@ def main():
     parser.add_argument(
         "--compare", type=Path, help="A previous summary, including serial baselines"
     )
+    parser.add_argument("--controller", choices=("analytic", "neural"), default="analytic")
     args = parser.parse_args()
     previous = json.loads(args.compare.read_text(encoding="utf-8")) if args.compare else None
     try:
-        summary = sweep(args.seeds, args.output, serial=args.serial, previous=previous)
+        summary = sweep(
+            args.seeds,
+            args.output,
+            serial=args.serial,
+            previous=previous,
+            policy=load_policy(args.controller),
+        )
     except ValueError as exc:
         parser.error(str(exc))
     return 0 if summary["passed"] == summary["total"] else 1

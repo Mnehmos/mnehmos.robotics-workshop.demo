@@ -50,10 +50,12 @@ class Viewer:
         speed: float = 1.0,
         *,
         visible: bool = True,
+        policy=None,
         seed: int = 7,
     ):
         self.report_override = report_path
         self.launch_seed = adapter.seed if adapter is not None else seed
+        self.policy = policy
         self.speed = speed
         self.menu = Menu()
         self.mode = "menu"
@@ -166,7 +168,7 @@ class Viewer:
         self.set_notice(f"Loading {manifest.title}...")
         self.draw_menu()
         try:
-            adapter = MujocoAdapter(seed, scene=manifest.id, scatter=wanted)
+            adapter = MujocoAdapter(seed, scene=manifest.id, scatter=wanted, policy=self.policy)
         except Exception as exc:
             self.set_notice(f"Could not load scene {manifest.id}: {exc}", error=True)
             return

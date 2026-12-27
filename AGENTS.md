@@ -17,6 +17,8 @@ Read `specs/001-hardmount-wrench-rack/spec.md`, its plan, and
   grasp, or placement verification stops that job. Scene 001 stops the run; scene 002 treats it
   as a bounded, reported blocker (withdraw the arm, re-observe, retry; see spec 005 FR-020).
   Never report success without physical verification; preserve the seed and honest report.
+- `--controller neural` swaps only the pose solver (`specs/007-learned-arm-control/`): the network
+  proposes joints, MuJoCo checks them, and there is no silent analytic fallback.
 - Physics changes need physical outcome tests. Preserve failed seeds as regression cases.
 - Setup: `uv sync --frozen --extra dev --extra video`.
 - Gates: `uv run ruff check src tests scripts`, `uv run ruff format --check src tests scripts`,

@@ -125,6 +125,7 @@ class Run:
             "scene": self.adapter.manifest.id,
             "scatter_profile": self.adapter.profile_name,
             "execution_mode": self.mode,
+            "controller": self.adapter.policy.report() if self.adapter.policy else "analytic",
             "demo_version": __version__,
             "mujoco_version": mujoco.__version__,
             "python_version": platform.python_version(),
@@ -159,6 +160,7 @@ class Run:
                 f"--seed {self.adapter.seed}"
                 + (" --clutter" if self.adapter.profile_name == "clutter" else "")
                 + (" --serial" if self.serial else "")
+                + (" --controller neural" if self.adapter.policy else "")
             ),
         }
 

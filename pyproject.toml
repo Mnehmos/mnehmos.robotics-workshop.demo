@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 video = ["imageio==2.37.4", "imageio-ffmpeg==0.6.0"]
+train = ["jax==0.12.2"]
 dev = ["pytest==9.1.1", "ruff==0.16.7"]
 
 [project.scripts]

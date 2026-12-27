@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from workshop.learning.policy import load_policy
 from workshop.robotics.adapter import MujocoAdapter
 from workshop.runner import Run
 
@@ -17,9 +18,10 @@ def main() -> int:
         "--seeds", type=int, nargs="+", default=[0, 1, 2, 7, 19, 42, 73, 101, 2026, 9999]
     )
     parser.add_argument("--output", type=Path, default=Path("artifacts/verification.json"))
+    parser.add_argument("--controller", choices=("analytic", "neural"), default="analytic")
     args = parser.parse_args()
     outcomes = []
-    adapter = MujocoAdapter(args.seeds[0])
+    adapter = MujocoAdapter(args.seeds[0], policy=load_policy(args.controller))
     for index, seed in enumerate(args.seeds):
         if index:
             adapter.reset(seed)

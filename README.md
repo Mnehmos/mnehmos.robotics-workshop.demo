@@ -81,6 +81,18 @@ seed, versions, and failure reason. Viewer results go to `artifacts/viewer-lates
 headless results use `artifacts/run-SEED.json`. Earlier reports are preserved in `artifacts/history/`.
 `--report PATH` chooses a destination. Reset is the only live-world pose initialization boundary.
 
+### Let a neural network drive the arms
+
+```powershell
+uv run python scripts/run_demo.py --headless --seed 7 --controller neural
+```
+
+One 19,000-parameter network decides the joint positions of every arm; MuJoCo checks each
+proposal, and the same physical verification decides success. Local runs: scene 001 completes
+10/10 seeds. Scene 002 completes 1 of 4 seeds (21, 33, 37, and 36 of 37 tools), where the default
+analytic solver completes all 4, so the network is opt-in. Comparison with one network per arm
+and with unfamiliar robots: [ADR 007](docs/decisions/007-learned-arm-control.md).
+
 ## What is implemented
 
 - One fixed Menagerie Panda with a parallel gripper, tabletop, rack, and six wrenches:
