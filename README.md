@@ -202,3 +202,12 @@ uv run python scripts/kitting.py --fixture --retire 3 --trace kits.npz
 uv run --extra video python scripts/render_kitting.py kits.npz kits.mp4
 uv run python scripts/kitting.py --arms 14 --shape jitter --seed 214 --retire 6 --learned
 ```
+
+## FAB 01 • steel skid
+
+[Watch four arms assemble a steel skid](docs/Fab-01.mp4) · [Animated preview](docs/Fab-01.gif) · [Process model and measurements](docs/fabrication.md)
+
+```sh
+uv run python scripts/fabricate.py --trace skid.npz --report skid.json
+uv run --extra video python scripts/render_fab.py skid.npz skid.mp4
+```
