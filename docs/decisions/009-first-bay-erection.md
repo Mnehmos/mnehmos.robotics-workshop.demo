@@ -164,8 +164,12 @@ the hands can carry side by side, so they need a different way of holding them.
 ## Limits
 
 - Bolts are point constraints at the outer rows of each pattern, or two per roof beam end. They
-  have no preload or strength. The robot drives the 16 on the left roof beams. The rest,
-  including the crane's roof beams, are fixed without anyone shown installing them.
+  have no preload or strength.
+- The robot drives 16 of the 112 bolts, those on the left roof beams. The other 96 still connect by
+  themselves once their holes line up: 48 where rafters meet columns, 16 at the ridges, 16 at the
+  column feet and 16 on the right roof beams. The goal is for the robot to drive all of them.
+- MuJoCo reports no near miss between two boxes that pass edge to edge, so the arm planner can
+  leave less room around a tool holder than it intends. Real contact still stops the run.
 - About 61 Nm only snugs a 3/4 in bolt. Final tightening is not done. The driver's reaction goes
   into the arm, and the bolts start in the beam rather than being picked up.
 - Steel is rigid. Real rafters flex, and that dominates real fit-up.
