@@ -1,0 +1,13 @@
+Item,Quantity,Nominal geometry in mm
+Side rail,2,"50 x 50 x 2.5 square tube, L310, one insert bore"
+Threaded boss,2,"M12 x 1.75 envelope, OD20 x 20"
+Fixed wheel bracket,4,"46 x 46 flange, 28 clear between cheeks"
+Wheel tread,4,64 OD x 22 tread on 46 OD hub
+Wheel hub,4,"46 OD x 26, bore 8.3"
+Axle,4,"8 x 40 pin, retention details omitted"
+Welded rear stop,1,280 x 40 x 8 plate from 400 blank
+Crush sleeve,2,18 OD x 13.5 ID x 40
+Washer,2,30 OD x 13 ID x 3
+Captive screw,2,"M12 x 1.75, 19 AF, 58 modeled under head, retention omitted"
+Removable front stop,1,"40 x 40 x 2 tube, L280, two sleeve bores"
+Lift-out bin,1,"240 x 118 footprint, 244 x 126 rim, 96 high"

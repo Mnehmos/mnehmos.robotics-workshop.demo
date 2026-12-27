@@ -28,7 +28,7 @@ def geom(body, pos, size, color=STEEL, kind="box", **kw):
     )
 
 
-def build(visual=False, tooled=False):
+def build(visual=False, tooled=False, *, xml=False):
     root = station_xml(Layout(4, 1.18), visual)
     world = root.find("worldbody")
     eq = root.find("equality")
@@ -222,6 +222,8 @@ def build(visual=False, tooled=False):
                 )
     if tooled:
         equip(root)
+    if xml:
+        return root
     if tooled and visual:
         dress(world)
     return mj.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
@@ -233,7 +235,13 @@ def check(cond, msg):
 
 
 class Cell:
-    def __init__(self, controller="attention", tooled=False):
+    base = BASE
+    angles = ANGLE
+    extensions = EXT
+    origin = 0.0
+    handler = 2
+
+    def __init__(self, controller="attention", tooled=False, *, model=None):
         self.tooled = tooled
         self.index = 0.0
         self.reindex = False
@@ -245,19 +253,22 @@ class Cell:
         self.touch = 0
         self.contacts = []
         self.solver = MujocoAdapter(0, scene="002", controller=controller)
-        self.m = m = build(tooled=tooled)
+        self.m = m = build(tooled=tooled) if model is None else model
+        count = len(self.base)
         self.d = d = mj.MjData(m)
         self.s = mj.MjData(m)
-        self.ctrl = d.ctrl.reshape(4, 8)
+        self.ctrl = d.ctrl.reshape(count, 8)
         self.park = self.solver.solve_ik([0.225, 0, 0.37], start=HOME, allow_fallback=False)
         self.ctrl[:, :7] = self.park
         self.ctrl[:, 7] = 255
-        self.offsets = [m.joint(f"p{i}_joint1").qposadr[0] for i in range(4)]
+        self.offsets = [m.joint(f"p{i}_joint1").qposadr[0] for i in range(count)]
         for adr in self.offsets:
             d.qpos[adr : adr + 9] = np.r_[self.park, 0.04, 0.04]
-        self.ids = [m.site(f"tip{i}" if i != 2 else "p2_grasp").id for i in range(4)]
+        self.ids = [
+            m.site(f"tip{i}" if i not in (2, 4) else f"p{i}_grasp").id for i in range(count)
+        ]
         self.arm = np.array(
-            [m.body(i).name.startswith(("p0_", "p1_", "p2_", "p3_")) for i in range(m.nbody)]
+            [m.body(i).name.startswith(("p0_", "p1_", "p2_", "p3_", "p4_")) for i in range(m.nbody)]
         )
         self.fingers = [m.body("p2_" + side + "_finger").id for side in ("left", "right")]
         self.phase = "Ready"
@@ -358,21 +369,25 @@ class Cell:
         start = self.ctrl[i, :7].copy()
         if point is None:
             q = self.park.copy()
-            if i == 3:
+            if i == 3 and len(self.base) == 4:
                 q[0] = -1.25
         else:
-            c, s = math.cos(ANGLE[i]), math.sin(ANGLE[i])
-            p = np.array([[c, s], [-s, c]]) @ (np.array(point[:2]) - BASE[i])
-            q = self.solver.solve_ik([*p, point[2] + EXT[i]], start=start, allow_fallback=False)
+            point = np.array(point, dtype=float) + [self.origin, 0, 0]
+            c, s = math.cos(self.angles[i]), math.sin(self.angles[i])
+            p = np.array([[c, s], [-s, c]]) @ (np.array(point[:2]) - self.base[i])
+            q = self.solver.solve_ik(
+                [*p, point[2] + self.extensions[i]], start=start, allow_fallback=False
+            )
         delta = q - start
         span = max(abs(delta))
         adr0 = self.offsets[i]
-        lim = self.m.jnt_range[adr0 : adr0 + 7]
+        jid = self.m.joint(f"p{i}_joint1").id
+        lim = self.m.jnt_range[jid : jid + 7]
         check(np.isfinite(q).all() and np.all((lim[:, 0] <= q) & (q <= lim[:, 1])), "limits")
         self.s.qpos[:] = self.d.qpos
-        carrying = self.held and self.ctrl[2, 7] == 0
+        carrying = self.held and self.ctrl[self.handler, 7] == 0
         if carrying:
-            site = self.ids[2]
+            site = self.ids[self.handler]
             rot = self.d.site_xmat[site].reshape(3, 3)
             offset = rot.T @ (self.d.body(self.held).xpos - self.d.site_xpos[site])
             rel = rot.T @ self.d.body(self.held).xmat.reshape(3, 3)
@@ -410,7 +425,7 @@ class Cell:
         self.move(i, a)
         self.phase += "  /  LIVE"
         if self.tooled:
-            self.pass_line = i, np.array(a), np.subtract(b, a)
+            self.pass_line = i, np.array(a) + [self.origin, 0, 0], np.subtract(b, a)
         for k, point in enumerate(np.linspace(a, b, 11)):
             self.progress = k / 10
             if self.tooled:
@@ -444,24 +459,24 @@ class Cell:
     def place(self, name, sign):
         self.stage("Fit rear crossmember" if sign == 1 else "Fit bolted crossmember")
         y = sign * 0.26
-        self.move(2, [0, y, 0.216])
+        self.move(self.handler, [0, y, 0.216])
         self.held = name
-        self.move(2, [0, y, 0.091 if self.tooled and sign == 1 else 0.107])
-        self.ctrl[2, 7] = 0
+        self.move(self.handler, [0, y, 0.091 if self.tooled and sign == 1 else 0.107])
+        self.ctrl[self.handler, 7] = 0
         self.wait(0.45)
         self.grasp(name)
-        self.move(2, [0, y, 0.209])
+        self.move(self.handler, [0, y, 0.209])
         self.grasp(name)
         check(self.d.body(name).xpos[2] > 0.18, "no lift")
-        self.move(2, [0, sign * 0.085, 0.207])
+        self.move(self.handler, [0, sign * 0.085, 0.207])
         self.grasp(name)
-        self.move(2, [0, sign * 0.085, 0.060 if self.tooled and sign == 1 else 0.075])
+        self.move(self.handler, [0, sign * 0.085, 0.060 if self.tooled and sign == 1 else 0.075])
         self.grasp(name)
-        self.ctrl[2, 7] = 255
+        self.ctrl[self.handler, 7] = 255
         self.wait(0.3)
         self.held = None
-        self.move(2, [0, sign * 0.085, 0.21])
-        self.move(2)
+        self.move(self.handler, [0, sign * 0.085, 0.21])
+        self.move(self.handler)
         self.verify(name, sign)
 
     def verify(self, name, sign):
@@ -477,7 +492,8 @@ class Cell:
         )
         check(
             np.linalg.norm(
-                pose.xpos - [0, 0.085 * sign, 0.054 if self.tooled and sign == 1 else 0.07]
+                pose.xpos
+                - [self.origin, 0.085 * sign, 0.054 if self.tooled and sign == 1 else 0.07]
             )
             < 0.003
             and abs(pose.xquat[0]) > 0.9999
@@ -509,6 +525,9 @@ class Cell:
         self.contacts.append(self.touch)
         check(self.touch > 20, "no socket contact")
 
+    def transfer(self, station):
+        pass
+
     def run(self):
         for j, x in enumerate([-0.14, 0.14]):
             self.stage(f"Trim stock   {j + 1} of 2")
@@ -520,6 +539,7 @@ class Cell:
             check(self.d.body(f"scrap{j}").xpos[2] < 0.045, "scrap retained")
         self.move(1)
         self.place("beam", 1)
+        self.transfer(1)
         for j, x in enumerate(X):
             self.stage(f"Weld near edge   {j + 1} of 2")
             self.trace(
@@ -549,6 +569,7 @@ class Cell:
             self.seams += 1
         self.move(3, [0, -0.31, 0.23])
         self.move(3)
+        self.transfer(2)
         self.place("tie", -1)
         for j, x in enumerate(X):
             self.stage(f"Drive captive bolt   {j + 1} of 2")
@@ -615,6 +636,7 @@ class Cell:
             self.results[name] = out
             check(out[0] < 0.001 and out[1] > 0.005, "retention contrast")
         self.wait(0.75)
+        self.transfer(3)
         self.stage("Frame complete")
         self.wait(1)
         return dict(

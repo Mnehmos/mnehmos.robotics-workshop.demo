@@ -224,3 +224,17 @@ uv run python scripts/fabricate.py --tooled --trace tooling.npz --report tooling
 uv run --extra video python scripts/render_fab.py tooling.npz tooling.mp4
 uv run pytest -q tests/integration/test_fab.py
 ```
+
+## D310 • parts-bin dolly line
+
+[Watch the production line](docs/D310.mp4) · [Product and model notes](docs/d310/README.md) · [STEP assembly](docs/d310/D310.step)
+
+Five arms make a rolling carrier for a removable bin. An indexed pallet takes
+each unit through cutting and fit-up, welding, fastening and inspection.
+The replay aligns the station traces and includes a deliberately seized wheel.
+
+```sh
+uv run python scripts/dolly_lot.py artifacts/d310
+uv run --extra video python scripts/render_dolly.py artifacts/d310 D310.mp4
+uv run pytest -q tests/integration/test_dolly.py tests/integration/test_fab.py
+```
