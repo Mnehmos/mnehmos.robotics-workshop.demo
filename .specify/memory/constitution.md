@@ -73,8 +73,9 @@ failed verification exactly as before, with bit-identical seeded physics. See
 
 **Amendment 4 (2026-12-27, feature `008-dual-body-tool-belt`)** — Principle 7 gains a third
 declared scene, the dual-body robot. Behavior change: the scene declares one robot with
-two torsos on a tracked carrier, four arms, eight belt tools, two beam stands, and one I-beam. The
-carrier drives along one straight line; this is the only mobile base any scene permits. Wrists lock onto hands through sliding pawls and contact; no weld or other constraint
+two torsos on the forks of an extended-reach forklift, four arms, eight belt tools, two beam stands,
+and one I-beam, or one roof beam and two stand-in building frames. The forklift drives along one
+straight line; this is the only mobile base any scene permits. Wrists lock onto hands through sliding pawls and contact; no weld or other constraint
 may join a hand to a wrist. Affected verification: attaching, returning, lifting,
 and carrying are each accepted from live contacts and poses. Compatibility: scenes 001 and 002, their
 reports, and their command lines are unchanged; this scene has its own script and is not in

@@ -16,6 +16,7 @@ for scene in SCENES:
     build_scene(path, manifest=scene)
     print(path)
 
-path = ROOT / "sim" / "scenes" / "dual_body.xml"
-build_dual_body(path)
-print(path)
+for job, name in (("bench", "dual_body.xml"), ("roof", "dual_body_roof.xml")):
+    path = ROOT / "sim" / "scenes" / name
+    build_dual_body(path, job)
+    print(path)

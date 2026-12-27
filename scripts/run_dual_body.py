@@ -16,22 +16,30 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import mujoco
 import numpy as np
 
-from workshop.robotics.dual_body import SCALE
+from workshop.robotics.dual_body import SCALE, SEATS_M
 from workshop.robotics.dual_body_control import DualBodyError, DualBodyRobot
 
 SIZE = (720, 1280)
 # (lookat, distance, azimuth, elevation) for each stage, in the design units of dual_body.py.
 SHOTS = {
-    "Ready": ((-0.9, 0, 0.75), 4.4, 140, -9),
-    "A tracked": ((-0.55, 0, 0.75), 4.6, 140, -9),
-    "The carrier": ((-0.55, 0, 0.85), 4.7, 128, -9),
-    "The beam goes": ((0.20, 0, 0.95), 3.9, 150, -7),
+    "Ready": ((-0.9, 0, 0.75), 4.8, 140, -9),
+    "A reach": ((-0.75, 0, 0.75), 4.9, 140, -9),
+    "The forklift drives with": ((-0.65, 0, 0.85), 5.0, 128, -9),
+    "The beam goes back": ((0.20, 0, 0.95), 3.9, 150, -7),
     "Each body": ((0.25, 1.0, 1.10), 1.75, 158, -9),
-    "Four hands": ((0.25, 0, 1.10), 3.7, 150, -6),
+    "Four hands and": ((0.25, 0, 1.10), 3.7, 150, -6),
     "Hands go": ((0.25, -1.0, 1.10), 1.75, 200, -9),
     "Same wrists": ((0.15, 1.0, 1.10), 1.85, 135, -9),
     "Drivers run": ((0.25, 0, 1.10), 3.5, 165, -6),
     "Every tool": ((0.25, 0, 1.05), 3.7, 200, -7),
+    # Setting a roof beam.
+    "The forklift drives up": ((-0.5, 0, 0.9), 5.4, 128, -9),
+    "Four hands take": ((0.20, 0, 1.05), 3.8, 118, -8),
+    "The boom lifts": ((0.8, 0, 1.9), 8.6, 112, -5),
+    "It drives in": ((2.6, 0, 2.1), 8.8, 105, -5),
+    "The boom reaches": ((4.6, 0, 2.7), 6.2, 118, -10),
+    "The beam goes down": ((4.9, 0, 3.0), 4.2, 135, -14),
+    "It backs out": ((1.6, 0, 1.8), 9.0, 75, -7),
 }
 
 
@@ -98,10 +106,13 @@ class Film:
         self.renderer.close()
 
 
-def attempt(robot: DualBodyRobot) -> dict:
+def attempt(robot: DualBodyRobot, seat: int | None = None) -> dict:
     started, error = time.perf_counter(), None
     try:
-        robot.demonstrate()
+        if seat is None:
+            robot.demonstrate()
+        else:
+            robot.demonstrate_roof(seat)
     except DualBodyError as exc:
         error = str(exc)
     return {
@@ -114,7 +125,7 @@ def attempt(robot: DualBodyRobot) -> dict:
     }
 
 
-def watch(robot: DualBodyRobot) -> dict:
+def watch(robot: DualBodyRobot, seat: int | None) -> dict:
     import mujoco.viewer
 
     with mujoco.viewer.launch_passive(robot.model, robot.data) as window:
@@ -139,7 +150,7 @@ def watch(robot: DualBodyRobot) -> dict:
                 clock[0] = time.perf_counter()  # planning pauses are not caught up
 
         robot.on_step = sync
-        result = attempt(robot)
+        result = attempt(robot, seat)
         robot.on_step = None
         while window.is_running():
             time.sleep(0.05)
@@ -153,21 +164,28 @@ def main() -> int:
     parser.add_argument("--record", type=Path, help="Write an MP4 of the first seed")
     parser.add_argument("--speed", type=float, default=2.0, help="Video speed (default 2)")
     parser.add_argument("--report", type=Path, default=Path("artifacts/dual-body.json"))
+    parser.add_argument(
+        "--roof",
+        type=int,
+        choices=range(len(SEATS_M)),
+        help="Set a roof beam on this seat instead (0 is the eave, 3 is by the ridge)",
+    )
     args = parser.parse_args()
+    job = "bench" if args.roof is None else "roof"
 
     results = []
     if args.record:
-        robot = DualBodyRobot(args.seeds[0])
+        robot = DualBodyRobot(args.seeds[0], job)
         robot.on_step = film = Film(robot, args.record, args.speed)
         try:
-            results.append(attempt(robot))
+            results.append(attempt(robot, args.roof))
         finally:
             film.close()
     elif args.headless:
         for seed in args.seeds:
-            results.append(attempt(DualBodyRobot(seed)))
+            results.append(attempt(DualBodyRobot(seed, job), args.roof))
     else:
-        results.append(watch(DualBodyRobot(args.seeds[0])))
+        results.append(watch(DualBodyRobot(args.seeds[0], job), args.roof))
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     for result in results:

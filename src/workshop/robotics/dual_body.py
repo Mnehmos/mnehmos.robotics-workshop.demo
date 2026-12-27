@@ -1,4 +1,4 @@
-"""Compose the dual-body robot: two torsos on a tracked carrier, each with a tool belt.
+"""Compose the dual-body robot: two torsos on a reach forklift, each with a tool belt.
 
 The arms use the vendored Panda's shape and joint layout without its hand, built at twice the
 size with torque limits scaled to match. No such arm is on sale: it stands in for an industrial
@@ -24,7 +24,9 @@ from pathlib import Path
 from workshop.scenes import SCENE_002
 from workshop.world.models import ArmSpec
 
+from .mjcf_parts import _geom, _joint, _plate, _robot_body, _visual
 from .panda import load_panda
+from .reach_forklift import WAIST_Z, add_reach_forklift
 from .scene import _add_arm, _scene_skeleton, _write_scene, values
 
 BODIES = ("a", "b")
@@ -32,13 +34,10 @@ SIDES = ("left", "right")
 BODY_Y = {"a": 1.0, "b": -1.0}
 ACCENT = {"a": (0.98, 0.70, 0.05), "b": (0.88, 0.24, 0.07)}
 
-WAIST_Z = 0.98  # belt plane above the floor with the lift at its lowest
-LIFT_TRAVEL = 0.35
 WAIST_RANGE = 0.8  # rad, each way
 
 BELT_HALF = (0.135, 0.175)
 SHOULDER = (0.0, 0.15, 0.44)  # left arm base in the body frame; the right one mirrors y
-SOLID = "7"  # collides with bare arm links (bit 1) and both sides' armor (bits 2 and 4)
 SHOULDER_TILT = 0.0  # arm base axis above horizontal; tilting it up loses the belt and beam
 
 # Wrist attachment point (metres along the flange axis).
@@ -59,25 +58,46 @@ TOOL_MOUNT = FORK_TOP + SHANK[1]
 
 SCALE = 2.0
 
-# AISC W12x26 wide-flange beam, 5.8 m (19 ft) long.
-BEAM_DEPTH_M, BEAM_WIDTH_M, BEAM_FLANGE_M, BEAM_WEB_M = 0.310, 0.165, 0.00965, 0.00584
-BEAM_LENGTH_M = 5.8
-BEAM_KG = 38.7 * BEAM_LENGTH_M
-BEAM_X = 0.62
 
-# Tracked carrier. Tracks run from TRACK_X[0] (rear) to TRACK_X[1] (front, short of the stands).
-TRACK_X = (-1.55, 0.20)
-TRACK_Y, TRACK_HALF_WIDTH, TRACK_RADIUS = 0.62, 0.11, 0.15
-TREADS = 34  # tread pads per side; cosmetic, rolled by the controller
-DRIVE_RANGE = (-2.5, 0.0)
-OUTRIGGER_X = (0.10, -1.38)
-OUTRIGGER_REACH, JACK_TRAVEL = 0.34, 0.16
+@dataclass(frozen=True)
+class Job:
+    """A steel beam waiting on two stands, and where each body's hands take it (real metres)."""
+
+    section: str
+    depth_m: float
+    width_m: float
+    flange_m: float
+    web_m: float
+    length_m: float
+    kg_per_m: float
+    beam_x_m: float  # beam centreline ahead of the carrier's origin
+    stand_y_m: float
+    grips_m: tuple[float, float]  # outer and inner hand, from the body's centreline
+
+    @property
+    def mass_kg(self) -> float:
+        return self.kg_per_m * self.length_m
+
+
+BENCH = Job("W12x26", 0.310, 0.165, 0.00965, 0.00584, 5.8, 38.7, 1.24, 0.90, (0.54, 0.54))
+# The stands sit outside the wheels, so the forklift can drive on between them with the beam up.
+ROOF_BEAM = Job("W8x10", 0.200, 0.100, 0.0052, 0.0043, 4.83, 14.9, 1.00, 2.10, (0.25, 0.70))
+JOBS = {"bench": BENCH, "roof": ROOF_BEAM}
+
+# Half a bay of the metal building, as seats for the roof beams: distance from the building's
+# centreline and height of the beam's underside. The steel itself belongs to the building model;
+# these frames only stand in for it here.
+SEATS_M = ((6.12, 5.14), (4.57, 5.12), (2.29, 5.50), (0.30, 5.83))
+FRAME_Y_M = 2.285
+CENTRELINE_X_M = 10.56  # ahead of the carrier's origin at its working position
+
 BEAM_TOP = 0.84
 
 # Beam clamp hand: jaws slide in under the top flange, so steel carries the load, not friction.
 CLAMP_SEAT = TOOL_MOUNT + 0.045  # pommel top to the face that sits on the flange
 JAW_OPEN = 0.064  # leg face to centre
-JAW_TRAVEL = 0.0205
+JAW_TRAVEL = 0.0400
+JAW_SIDE_GAP = 0.0022  # leg face to flange edge when shut
 
 
 @dataclass(frozen=True)
@@ -112,265 +132,9 @@ def tool_name(body: str, holster: Holster) -> str:
     return f"{body}_{holster.tool}"
 
 
-def _geom(parent, kind, pos, size, **attrs):
-    attrs = {
-        key: value if isinstance(value, str) else values(value) for key, value in attrs.items()
-    }
-    attrs = {"conaffinity": SOLID, **attrs}
-    return ET.SubElement(parent, "geom", type=kind, pos=values(pos), size=values(size), **attrs)
-
-
-def _plate(asset, parent, name, sections, **attrs):
-    """A convex armor block through (z, half depth, half width, x centre, chamfer) sections."""
-    if asset.find(f"mesh[@name='{name}']") is None:
-        points = []
-        for z, dx, dy, cx, cut in sections:
-            for sx in (-1, 1):
-                for sy in (-1, 1):
-                    points += [cx + sx * dx, sy * (dy - cut), z, cx + sx * (dx - cut), sy * dy, z]
-        ET.SubElement(asset, "mesh", name=name, vertex=values(points))
-    attrs = {"conaffinity": SOLID, **attrs}
-    return ET.SubElement(parent, "geom", type="mesh", mesh=name, **attrs)
-
-
-def _visual(parent, kind, pos, size, **attrs):
-    return _geom(parent, kind, pos, size, contype="0", conaffinity="0", mass="0", **attrs)
-
-
-def _robot_body(parent, name, pos, **attrs):
-    return ET.SubElement(parent, "body", name=name, pos=values(pos), gravcomp="1", **attrs)
-
-
-def _joint(root, body, name, kind, axis, limits, kp, kv, force, armature):
-    """A position-servoed joint."""
-    ET.SubElement(
-        body, "joint", name=name, type=kind, axis=axis, range=values(limits), armature=str(armature)
-    )
-    ET.SubElement(
-        root.find("actuator"),
-        "position",
-        name=f"{name}_servo",
-        joint=name,
-        kp=str(kp),
-        kv=str(kv),
-        ctrlrange=values(limits),
-        forcerange=values((-force, force)),
-    )
-
-
-def _hazard(parent, start, step, count, size) -> None:
-    """A row of alternating safety blocks."""
-    for i in range(count):
-        pos = [p + i * d for p, d in zip(start, step)]
-        _visual(parent, "box", pos, size, material="hazard" if i % 2 == 0 else "black_mat")
-
-
-def tread_pose(fraction: float) -> tuple[float, float, float]:
-    """Point (x, z) and pitch at a fraction of the way round the track loop."""
-    straight = TRACK_X[1] - TRACK_X[0] - 2 * TRACK_RADIUS
-    r = TRACK_RADIUS
-    s = (fraction % 1.0) * (2 * straight + math.tau * r)
-    front, rear = TRACK_X[1] - r, TRACK_X[0] + r
-    if s < straight:
-        return front - s, 0.0, 0.0  # along the ground, front to rear
-    s -= straight
-    if s < math.pi * r:
-        angle = s / r
-        return rear - r * math.sin(angle), r - r * math.cos(angle), angle
-    s -= math.pi * r
-    if s < straight:
-        return rear + s, 2 * r, math.pi
-    angle = (s - straight) / r
-    return front + r * math.sin(angle), r + r * math.cos(angle), math.pi + angle
-
-
-def track_loop() -> float:
-    """Length once round the track, in design units."""
-    return 2 * (TRACK_X[1] - TRACK_X[0] - 2 * TRACK_RADIUS) + math.tau * TRACK_RADIUS
-
-
-def _crawler(root: ET.Element, world: ET.Element) -> ET.Element:
-    """Tracks, deck, engine house, counterweight, and four outriggers on one drive joint."""
-    carrier = ET.SubElement(world, "body", name="carrier")
-    _joint(root, carrier, "drive", "slide", "1 0 0", DRIVE_RANGE, 400000, 60000, 30000, 0)
-    middle, half = sum(TRACK_X) / 2, (TRACK_X[1] - TRACK_X[0]) / 2 - TRACK_RADIUS
-    r = TRACK_RADIUS
-    for s, side in ((1, "left"), (-1, "right")):
-        y = s * TRACK_Y
-        _geom(
-            carrier,
-            "box",
-            (middle, y, r + 0.002),
-            (half, TRACK_HALF_WIDTH * 0.85, r - 0.022),
-            material="rack_mat",
-            mass="90",
-        )
-        for x in (middle - half, middle + half):
-            _geom(
-                carrier,
-                "cylinder",
-                (x, y, r + 0.002),
-                (r - 0.020, TRACK_HALF_WIDTH * 0.80),
-                euler=values((math.pi / 2, 0, 0)),
-                material="black_mat",
-                mass="25",
-            )
-        for i in range(6):
-            x = middle - half + (i + 0.5) * half / 3
-            _visual(
-                carrier,
-                "cylinder",
-                (x, y + s * TRACK_HALF_WIDTH * 0.86, 0.085),
-                (0.058, 0.012),
-                euler=values((math.pi / 2, 0, 0)),
-                material="steel",
-            )
-        for x in (middle - half, middle + half):
-            _visual(
-                carrier,
-                "cylinder",
-                (x, y + s * TRACK_HALF_WIDTH * 0.86, r),
-                (0.085, 0.014),
-                euler=values((math.pi / 2, 0, 0)),
-                material="hazard",
-            )
-        for i in range(TREADS):
-            x, z, pitch = tread_pose(i / TREADS)
-            _visual(
-                carrier,
-                "box",
-                (x, y, z + 0.004),
-                (track_loop() / TREADS * 0.40, TRACK_HALF_WIDTH, 0.012),
-                euler=values((0, pitch, 0)),
-                material="black_mat",
-                name=f"tread_{side}_{i}",
-            )
-        # Fender over the track.
-        _geom(
-            carrier,
-            "box",
-            (middle, y, 0.345),
-            (half + 0.13, TRACK_HALF_WIDTH + 0.015, 0.012),
-            material="hazard",
-            mass="8",
-        )
-    _geom(
-        carrier,
-        "box",
-        (middle, 0, 0.27),
-        (half + 0.10, 0.52, 0.085),
-        material="frame_mat",
-        mass="160",
-    )
-    _hazard(carrier, (0.156, -0.45, 0.27), (0, 0.10, 0), 10, (0.004, 0.05, 0.055))
-    # Engine house behind the mast, with louvres, stacks, and a beacon.
-    _plate(
-        root.find("asset"),
-        carrier,
-        "engine_house",
-        (
-            (0.355, 0.36, 0.46, -1.06, 0.03),
-            (0.70, 0.36, 0.46, -1.06, 0.03),
-            (0.80, 0.29, 0.38, -1.06, 0.03),
-        ),
-        material="hazard",
-        mass="150",
-    )
-    for s in (-1, 1):
-        for i in range(6):
-            _visual(
-                carrier,
-                "box",
-                (-1.27 + 0.085 * i, s * 0.462, 0.54),
-                (0.022, 0.004, 0.11),
-                material="black_mat",
-            )
-        _visual(carrier, "cylinder", (-1.20, s * 0.24, 0.87), (0.030, 0.10), material="chrome")
-    _visual(carrier, "cylinder", (-0.90, 0, 0.83), (0.035, 0.035), rgba="1 0.45 0.05 1")
-    # Counterweight slabs hung off the tail.
-    for i in range(3):
-        _geom(
-            carrier,
-            "box",
-            (-1.60, 0, 0.33 + 0.145 * i),
-            (0.11, 0.54 - 0.03 * i, 0.069),
-            material="rack_mat",
-            mass="70",
-        )
-    _hazard(carrier, (-1.712, -0.45, 0.33), (0, 0.10, 0), 10, (0.003, 0.05, 0.030))
-
-    for x, end in zip(OUTRIGGER_X, ("front", "rear")):
-        for s, side in ((1, "left"), (-1, "right")):
-            name = f"outrigger_{end}_{side}"
-            arm = ET.SubElement(carrier, "body", name=name, pos=values((x, s * 0.50, 0.425)))
-            _joint(
-                root,
-                arm,
-                f"{name}_reach",
-                "slide",
-                f"0 {s} 0",
-                (0, OUTRIGGER_REACH),
-                40000,
-                6000,
-                3000,
-                1,
-            )
-            _geom(arm, "box", (0, s * 0.10, 0), (0.045, 0.20, 0.045), material="steel", mass="15")
-            _geom(
-                arm, "box", (0, s * 0.31, 0.03), (0.060, 0.055, 0.13), material="hazard", mass="10"
-            )
-            jack = ET.SubElement(arm, "body", name=f"{name}_jack", pos=values((0, s * 0.31, 0)))
-            _joint(
-                root,
-                jack,
-                f"{name}_jack",
-                "slide",
-                "0 0 -1",
-                (0, JACK_TRAVEL),
-                40000,
-                6000,
-                3000,
-                1,
-            )
-            _geom(jack, "cylinder", (0, 0, -0.10), (0.030, 0.14), material="chrome", mass="5")
-            _geom(jack, "cylinder", (0, 0, -0.250), (0.085, 0.014), material="black_mat", mass="4")
-            for other in (f"{name}_jack", name):
-                ET.SubElement(root.find("contact"), "exclude", body1="carrier", body2=other)
-    return carrier
-
-
-def _carrier(root: ET.Element, world: ET.Element) -> ET.Element:
-    """The crawler, its twin-column mast, and the box girder both torsos stand on."""
-    carrier = _crawler(root, world)
-    mast = ET.SubElement(carrier, "body", name="mast", pos="-0.42 0 0")
-    for s in (-1, 1):
-        _geom(
-            mast,
-            "box",
-            (-0.02, s * 0.20, 1.00),
-            (0.095, 0.075, 0.66),
-            material="frame_mat",
-            mass="45",
-        )
-        _visual(mast, "box", (0.078, s * 0.20, 1.02), (0.008, 0.030, 0.62), material="steel")
-        _visual(mast, "box", (-0.02, s * 0.278, 1.00), (0.05, 0.004, 0.62), material="black_mat")
-        # Gusset leaning into the column foot.
-        _geom(
-            mast,
-            "box",
-            (0.13, s * 0.20, 0.42),
-            (0.030, 0.05, 0.11),
-            euler="0 -0.55 0",
-            material="frame_mat",
-            mass="4",
-        )
-        _visual(mast, "cylinder", (-0.02, s * 0.075, 0.62), (0.032, 0.26), material="black_mat")
-        _visual(mast, "cylinder", (-0.02, s * 0.075, 1.05), (0.019, 0.55), material="chrome")
-    _geom(mast, "box", (-0.02, 0, 1.69), (0.11, 0.30, 0.045), material="frame_mat", mass="12")
-    _hazard(mast, (0.092, -0.25, 1.69), (0, 0.10, 0), 6, (0.003, 0.05, 0.030))
-
-    yoke = _robot_body(carrier, "yoke", (-0.42, 0, WAIST_Z - 0.22))
-    _joint(root, yoke, "lift", "slide", "0 0 1", (0, LIFT_TRAVEL), 150000, 20000, 4000, 5)
+def _girder(root: ET.Element, world: ET.Element) -> ET.Element:
+    """The box girder both torsos stand on, picked up on the forklift's forks."""
+    yoke = add_reach_forklift(root, world)
     _geom(yoke, "box", (0.13, 0, 0), (0.045, 0.32, 0.17), material="rack_mat", mass="25")
     _geom(yoke, "box", (0.15, 0, 0), (0.07, 1.12, 0.075), material="frame_mat", mass="40")
     for z in (-0.082, 0.082):
@@ -735,26 +499,27 @@ def _clamp(root: ET.Element, tool: ET.Element, name: str, accent: str) -> None:
     ET.SubElement(root.find("contact"), "exclude", body1=f"{name}_jaw_p", body2=f"{name}_jaw_n")
 
 
-def _workpiece(root: ET.Element, world: ET.Element) -> None:
+def _workpiece(root: ET.Element, world: ET.Element, job: Job) -> None:
     """A structural I-beam on two stands, for four hands."""
-    depth, width = BEAM_DEPTH_M / SCALE, BEAM_WIDTH_M / SCALE
-    flange, web = BEAM_FLANGE_M / SCALE, BEAM_WEB_M / SCALE
-    half_length = BEAM_LENGTH_M / SCALE / 2
+    depth, width = job.depth_m / SCALE, job.width_m / SCALE
+    flange, web = job.flange_m / SCALE, job.web_m / SCALE
+    half_length, x = job.length_m / SCALE / 2, job.beam_x_m / SCALE
     stand_top = BEAM_TOP - depth
+    foot = 0.15 if job is BENCH else 0.07  # keep the way clear for the wheels
     for index, s in enumerate((-1, 1)):
         stand = ET.SubElement(
-            world, "body", name=f"stand_{index}", pos=values((BEAM_X, s * 0.45, 0))
+            world, "body", name=f"stand_{index}", pos=values((x, s * job.stand_y_m / SCALE, 0))
         )
-        _geom(stand, "box", (0, 0, 0.015), (0.17, 0.15, 0.015), material="rack_mat")
+        _geom(stand, "box", (0, 0, 0.015), (0.17, foot, 0.015), material="rack_mat")
         _geom(
             stand,
             "box",
             (0, 0, stand_top / 2),
-            (0.05, 0.07, stand_top / 2 - 0.02),
+            (0.05, 0.05, stand_top / 2 - 0.02),
             material="frame_mat",
         )
-        _geom(stand, "box", (0, 0, stand_top - 0.01), (0.09, 0.08, 0.01), material="hazard")
-    beam = ET.SubElement(world, "body", name="beam", pos=values((BEAM_X, 0, BEAM_TOP - depth / 2)))
+        _geom(stand, "box", (0, 0, stand_top - 0.01), (0.09, 0.07, 0.01), material="hazard")
+    beam = ET.SubElement(world, "body", name="beam", pos=values((x, 0, BEAM_TOP - depth / 2)))
     ET.SubElement(beam, "freejoint", name="free_beam")
     areas = (width * flange, width * flange, (depth - 2 * flange) * web)
     boxes = (
@@ -773,8 +538,46 @@ def _workpiece(root: ET.Element, world: ET.Element) -> None:
             condim="4",
             solref="0.004 1",
             solimp="0.95 0.99 0.001",
-            mass=str(BEAM_KG / SCALE**3 * area / sum(areas)),
+            mass=str(job.mass_kg / SCALE**3 * area / sum(areas)),
         )
+
+
+def _roof_frames(world: ET.Element) -> None:
+    """Two plain half frames with a flat seat at each roof-beam position."""
+    m = 1 / SCALE
+    (eave, eave_z), (low, low_z), *_, (ridge, ridge_z) = SEATS_M
+    slope = (ridge_z - low_z) / (low - ridge)
+    pad = 0.02
+    for index, s in enumerate((-1, 1)):
+        frame = ET.SubElement(
+            world, "body", name=f"frame_{index}", pos=values((0, s * FRAME_Y_M * m, 0))
+        )
+
+        def box(x, z, size, material="primer", pitch=0.0, frame=frame):
+            _geom(
+                frame,
+                "box",
+                (x * m, 0, z * m),
+                [d * m for d in size],
+                euler=values((0, pitch, 0)),
+                material=material,
+                friction="0.6 0.01 0.001",
+            )
+
+        box(CENTRELINE_X_M - eave, eave_z / 2 - 0.2, (0.15, 0.10, eave_z / 2 - 0.2))
+        # Rafter, its top just under the seats, from the column to the ridge.
+        top = ridge_z - 2 * pad - 0.01
+        half = eave / 2 / math.cos(math.atan(slope))
+        z = top - slope * (eave / 2 - ridge) - 0.15 / math.cos(math.atan(slope))
+        box(CENTRELINE_X_M - eave / 2, z, (half, 0.10, 0.15), pitch=-math.atan(slope))
+        for distance, height in SEATS_M:
+            under = top - slope * (distance - ridge) - 0.03
+            box(
+                CENTRELINE_X_M - distance,
+                (height + under) / 2,
+                (0.09, 0.10, (height - under) / 2),
+                "hazard",
+            )
 
 
 def _person(world: ET.Element) -> None:
@@ -808,6 +611,7 @@ def _enlarge(root: ET.Element, scale: float) -> None:
         tag = element.tag
         if tag in ("body", "geom", "site", "inertial", "light"):
             times(element, "pos", scale)
+            times(element, "fromto", scale)
         if tag in ("geom", "site"):
             times(element, "size", scale)
         if tag in ("geom", "inertial"):
@@ -819,6 +623,8 @@ def _enlarge(root: ET.Element, scale: float) -> None:
             if element.get("file"):
                 element.set("scale", values((scale,) * 3))
             times(element, "vertex", scale)
+        if tag == "spatial":
+            times(element, "width", scale)
         if tag == "statistic":
             times(element, "center", scale)
             times(element, "extent", scale)
@@ -837,8 +643,12 @@ def _enlarge(root: ET.Element, scale: float) -> None:
                 times(element, "ctrlrange", scale)
 
 
-def build_dual_body(path: Path | None = None) -> str:
-    """Return the scene's MJCF, optionally writing it to `path`."""
+def build_dual_body(path: Path | None = None, job: str = "bench") -> str:
+    """Return the scene's MJCF, optionally writing it to `path`.
+
+    `job` picks the work: "bench" is the heavy beam on its stands, "roof" is a light roof beam
+    and two half frames to set it on.
+    """
     root = _scene_skeleton(replace(SCENE_002, id="dual-body", title="Dual-body tool-belt robot"))
     root.find("statistic").attrib.update(center="0.2 0 1.0", extent="2.6")
     world, asset, contact = root.find("worldbody"), root.find("asset"), root.find("contact")
@@ -854,6 +664,7 @@ def build_dual_body(path: Path | None = None) -> str:
         ("black_mat", "0.055 0.06 0.07 1", "0.5"),
         ("chrome", "0.82 0.85 0.88 1", "1"),
         ("hazard", "0.98 0.76 0.05 1", "0.3"),
+        ("primer", "0.45 0.20 0.16 1", "0.3"),
     ):
         ET.SubElement(asset, "material", name=name, rgba=rgba, specular=shine, shininess="0.6")
     ET.SubElement(asset, "material", name="glow", rgba="0.55 0.95 1 1", emission="1")
@@ -869,21 +680,25 @@ def build_dual_body(path: Path | None = None) -> str:
         rgb1="0.30 0.32 0.34",
         rgb2="0.34 0.36 0.38",
     )
-    ET.SubElement(asset, "material", name="floor_mat", texture="floor", texrepeat="8 8")
-    _geom(world, "plane", (0, 0, 0), (4, 4, 0.1), material="floor_mat", name="floor")
-    ET.SubElement(world, "light", pos="1.6 -1.4 3.2", dir="-0.4 0.4 -1", diffuse="0.8 0.8 0.8")
+    roof = job == "roof"
+    reach = 16 if roof else 4
+    ET.SubElement(
+        asset, "material", name="floor_mat", texture="floor", texrepeat=values((2 * reach,) * 2)
+    )
+    size = (reach, reach, 0.1)
+    _geom(world, "plane", (0, 0, 0), size, material="floor_mat", name="floor")
+    lamp = "4.6 -3.4 8.5" if roof else "1.6 -1.4 3.2"
+    ET.SubElement(world, "light", pos=lamp, dir="-0.4 0.4 -1", diffuse="0.8 0.8 0.8")
     ET.SubElement(
         world,
         "light",
-        pos="1.0 2.2 2.6",
+        pos="3.0 5.5 7.0" if roof else "1.0 2.2 2.6",
         dir="-0.3 -0.7 -1",
         diffuse="0.35 0.42 0.5",
         castshadow="false",
     )
 
-    yoke = _carrier(root, world)
-    ET.SubElement(contact, "exclude", body1="yoke", body2="mast")
-    ET.SubElement(contact, "exclude", body1="yoke", body2="carrier")
+    yoke = _girder(root, world)
     for body in BODIES:
         torso = _torso(root, yoke, body)
         ET.SubElement(contact, "exclude", body1="yoke", body2=f"{body}_torso")
@@ -891,7 +706,9 @@ def build_dual_body(path: Path | None = None) -> str:
             _shoulder_arm(root, world, torso, body, side)
         for holster in HOLSTERS:
             _belt_tool(root, world, body, holster)
-    _workpiece(root, world)
+    _workpiece(root, world, JOBS[job])
+    if roof:
+        _roof_frames(world)
     _person(world)
     _enlarge(root, SCALE)
     text = ET.tostring(root, encoding="unicode")

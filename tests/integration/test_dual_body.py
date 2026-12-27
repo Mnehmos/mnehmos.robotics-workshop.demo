@@ -4,6 +4,7 @@ import pytest
 
 from workshop.robotics.dual_body import BODIES, HOLSTERS, arm_prefix, build_dual_body, tool_name
 from workshop.robotics.dual_body_control import DualBodyError, DualBodyRobot
+from workshop.robotics.reach_forklift import boom_joints
 
 
 def test_two_bodies_each_have_a_belt_and_two_attachment_points():
@@ -49,11 +50,48 @@ def test_the_beam_is_a_real_structural_section():
     assert model.body_gravcomp[beam.id] == 0
 
 
-def test_the_carrier_will_not_drive_on_its_outriggers():
+def test_the_forklift_will_not_drive_on_its_stabilizers():
     robot = DualBodyRobot(0)
-    robot.outriggers(True)
-    with pytest.raises(DualBodyError, match="outriggers"):
+    robot.stabilizers(True)
+    with pytest.raises(DualBodyError, match="stabilizers"):
         robot.drive(0.0)
+
+
+def test_the_boom_keeps_the_forks_level_on_a_straight_lift():
+    robot = DualBodyRobot(0)
+    start, _ = robot.pose("yoke")
+    robot.stabilizers(True)
+    robot.carriage(4.0, lift=2.0)
+    here, facing = robot.pose("yoke")
+    assert here - start == pytest.approx([0, 0, 2.0], abs=0.01)
+    assert facing[2, 2] == pytest.approx(1.0, abs=1e-5)
+    with pytest.raises(DualBodyError, match="outside its travel"):
+        robot.carriage(1.0, reach=6.0)
+
+
+def test_reaching_out_brings_the_tipping_edge_closer():
+    robot = DualBodyRobot(0)
+    margins = []
+    for reach in (0.0, 1.0, 2.0):
+        for name, value in boom_joints(reach / 2, 1.0).items():
+            robot.data.joint(name).qpos[0] = value * (2 if name.startswith("boom_") else 1)
+        mujoco.mj_forward(robot.model, robot.data)
+        robot.data.qacc[:] = 0
+        margins.append(robot.balance())
+    assert margins[0] > margins[1] > margins[2] > 0.3
+
+
+@pytest.mark.scenario
+@pytest.mark.parametrize("seed, seat", [(4, 0), (7, 3)])
+def test_roof_beam_is_set_on_its_seats(seed, seat):
+    # Both seeds once hung a clamp crooked: it had slid in its bore on the way to the belt.
+    robot = DualBodyRobot(seed, "roof")
+    robot.demonstrate_roof(seat)
+    (placed,) = (r["evidence"] for r in robot.receipts if r["action"] == "set_roof_beam")
+    assert abs(placed["across_error_mm"]) < 5
+    assert placed["tipping_margin_m"] > 1.0
+    assert not any(robot._touching("beam", f"{arm}_clamp") for arm in robot.arms)
+    assert robot.belt_ready()
 
 
 @pytest.mark.scenario

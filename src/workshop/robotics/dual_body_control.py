@@ -11,28 +11,35 @@ import mujoco
 import numpy as np
 
 from .dual_body import (
-    BEAM_DEPTH_M,
     BODIES,
+    CENTRELINE_X_M,
     CLAMP_SEAT,
     FORK_TOP,
     HOLSTERS,
-    JACK_TRAVEL,
-    JAW_TRAVEL,
-    OUTRIGGER_REACH,
+    JAW_OPEN,
+    JAW_SIDE_GAP,
+    JOBS,
     PAWL_TRAVEL,
     ROOF,
     SCALE,
+    SEATS_M,
     SIDES,
-    TRACK_HALF_WIDTH,
-    TRACK_X,
-    TRACK_Y,
-    TREADS,
     Holster,
     arm_prefix,
     build_dual_body,
     tool_name,
-    track_loop,
-    tread_pose,
+)
+from .reach_forklift import (
+    AXLES_X,
+    BOOM_STAGES,
+    JACK_TRAVEL,
+    STABILIZER_REACH,
+    STABILIZER_X,
+    TIP,
+    WHEEL_HALF_WIDTH,
+    WHEEL_RADIUS,
+    WHEEL_Y,
+    boom_joints,
 )
 
 READY = SCALE * np.array(
@@ -50,7 +57,9 @@ BACK_OUT = 0.045 * SCALE  # frees the pommel from the bore and pawls
 SEAT_GAP = 0.0012 * SCALE  # left between cap and bore roof before the pawls pull it shut
 START_BACK = -3.0  # m; where the carrier starts, behind the working position
 CARRY_BACK = -3.0  # m; how far it reverses with the beam up
-GRIP_SPACING = 0.27 * SCALE  # each hand from its body's centreline
+ROOF_PICK_LIFT = 0.20  # m; bodies ride this much higher over a roof beam, clear of the rafters
+ROOF_REACH = 3.0  # m; how far the boom reaches out over the rafters to set a beam
+ROOF_CLEARANCE = 0.40  # m; beam above its seat while driving in
 
 
 class DualBodyError(RuntimeError):
@@ -114,8 +123,9 @@ def _densify(points, step: float = 0.02) -> np.ndarray:
 
 
 class DualBodyRobot:
-    def __init__(self, seed: int = 0):
-        xml = build_dual_body()
+    def __init__(self, seed: int = 0, job: str = "bench"):
+        self.job = JOBS[job]
+        xml = build_dual_body(job=job)
         self.model = mujoco.MjModel.from_xml_string(xml)
         self.data = mujoco.MjData(self.model)
         # The planning copy reports near misses, so free motion can keep a real gap.
@@ -176,7 +186,7 @@ class DualBodyRobot:
                 self.data.qpos[adr : adr + 2] += rng.uniform(-0.0012, 0.0012, 2)
         self.data.qpos[self.model.joint("drive").qposadr[0]] = START_BACK
         self.data.ctrl[self.model.actuator("drive_servo").id] = START_BACK
-        self._roll_tracks()
+        self._forks = np.zeros(2)  # commanded reach and lift, metres
         adr = self._free("beam")
         self.data.qpos[adr : adr + 2] += rng.uniform((-0.015, -0.03), (0.015, 0.03))
         yaw = rng.uniform(-0.012, 0.012)
@@ -457,8 +467,20 @@ class DualBodyRobot:
             self.on_step()
         if round(self.data.time / self.model.opt.timestep) % 5 == 0:
             hit = self._collision(self.model, self.data, -0.0005 * SCALE, allowed)
+            hit = hit or self._machine_hits_work()
             if hit:
                 raise DualBodyError(f"Unexpected contact: {hit[0]} with {hit[1]}.")
+
+    def _machine_hits_work(self) -> tuple[str, str] | None:
+        """The forklift, girder, or a torso touching a stand or a building frame."""
+        carrier = self.model.body("carrier").id
+        for contact in self.data.contact[: self.data.ncon]:
+            pair = [int(self.model.geom_bodyid[g]) for g in (contact.geom1, contact.geom2)]
+            names = [self._name(i) for i in pair]
+            for i, other in zip(pair, reversed(names)):
+                if self.model.body_rootid[i] == carrier and other.startswith(("stand_", "frame_")):
+                    return self._name(i), other
+        return None
 
     def hold(self, seconds: float, allowed=frozenset()) -> None:
         for _ in range(round(seconds / self.model.opt.timestep)):
@@ -513,57 +535,70 @@ class DualBodyRobot:
             arm.trim = np.clip(arm.trim + sag, -0.01, 0.01) if arm.attached else np.zeros(7)
 
     def carriage(self, seconds: float, allowed=frozenset(), **targets: float) -> None:
-        """Move machine axes smoothly: `drive`, `lift`, `a_waist`, `b_waist`, outrigger parts."""
-        ids = {name: self.model.actuator(f"{name}_servo").id for name in targets}
-        starts = {name: float(self.data.ctrl[i]) for name, i in ids.items()}
-        for name, i in ids.items():
-            low, high = self.model.actuator_ctrlrange[i]
-            if not low - 1e-9 <= targets[name] <= high + 1e-9:
-                raise DualBodyError(f"{name} target {targets[name]} is outside its travel.")
+        """Move machine axes smoothly.
+
+        `reach` and `lift` move the forks in a straight line, in metres from the lowest pose.
+        Other names are joints: `drive`, `a_waist`, `b_waist`, and stabilizer parts.
+        """
+        forks = self._forks.copy()
+        goal = np.array([targets.pop("reach", forks[0]), targets.pop("lift", forks[1])])
+        boom = np.any(goal != forks)
+        starts, ids = {}, {}
+        for name in targets:
+            ids[name] = self.model.actuator(f"{name}_servo").id
+            starts[name] = float(self.data.ctrl[ids[name]])
         steps = round(seconds / self.model.opt.timestep)
         for k in range(1, steps + 1):
+            s = _smooth(k / steps)
             for name, i in ids.items():
-                self.data.ctrl[i] = starts[name] + (targets[name] - starts[name]) * _smooth(
-                    k / steps
-                )
+                self._command(i, name, starts[name] + (targets[name] - starts[name]) * s)
             if "drive" in targets:
-                self._roll_tracks()
+                turned = float(self.data.ctrl[ids["drive"]]) / (WHEEL_RADIUS * SCALE)
+                for axle in ("front", "rear"):
+                    for side in SIDES:
+                        self.data.ctrl[self.model.actuator(f"wheel_{axle}_{side}_servo").id] = (
+                            turned
+                        )
+            if boom:
+                self._forks = forks + (goal - forks) * s
+                for name, value in boom_joints(*(self._forks / SCALE)).items():
+                    if name in BOOM_STAGES:
+                        value *= SCALE
+                    self._command(self.model.actuator(f"{name}_servo").id, name, value)
+            if boom or "drive" in targets:
                 self._watch_balance()
             self._step(allowed)
-        self.hold(0.6 if "drive" in targets else 0.3, allowed)
+        self.hold(0.6 if boom or "drive" in targets else 0.3, allowed)
 
-    def _roll_tracks(self) -> None:
-        """Turn the tread pads with the drive. They are visual only and touch nothing."""
-        travelled = self.data.qpos[self.model.joint("drive").qposadr[0]] / SCALE / track_loop()
-        for side, s in (("left", 1), ("right", -1)):
-            for i in range(TREADS):
-                x, z, pitch = tread_pose(i / TREADS + travelled)
-                geom = self.model.geom(f"tread_{side}_{i}").id
-                self.model.geom_pos[geom] = SCALE * np.array((x, s * TRACK_Y, z + 0.004))
-                self.model.geom_quat[geom] = (np.cos(pitch / 2), 0, np.sin(pitch / 2), 0)
+    def _command(self, actuator: int, name: str, value: float) -> None:
+        low, high = self.model.actuator_ctrlrange[actuator]
+        if not low - 1e-9 <= value <= high + 1e-9:
+            raise DualBodyError(f"{name} target {value:.3f} is outside its travel.")
+        self.data.ctrl[actuator] = value
 
-    def outriggers(self, down: bool, allowed=frozenset()) -> None:
-        """Extend the legs, then lower the pads; or the reverse."""
-        legs = [f"outrigger_{e}_{s}" for e in ("front", "rear") for s in SIDES]
-        reach = {f"{leg}_reach": OUTRIGGER_REACH * SCALE if down else 0.0 for leg in legs}
-        jacks = {f"{leg}_jack": JACK_TRAVEL * SCALE if down else 0.0 for leg in legs}
+    def stabilizers(self, down: bool, allowed=frozenset()) -> None:
+        """Extend the front legs, then lower the pads; or the reverse."""
+        reach = {f"stabilizer_{s}_reach": STABILIZER_REACH * SCALE if down else 0.0 for s in SIDES}
+        jacks = {f"stabilizer_{s}_jack": JACK_TRAVEL * SCALE if down else 0.0 for s in SIDES}
         for part in (reach, jacks) if down else (jacks, reach):
             self.carriage(1.0, allowed, **part)
 
+    def _stabilizers_down(self) -> bool:
+        depth = [self.data.joint(f"stabilizer_{side}_jack").qpos[0] for side in SIDES]
+        return min(depth) > 0.95 * JACK_TRAVEL * SCALE
+
     def drive(self, position: float, allowed=frozenset()) -> None:
-        """Drive to a position along the tracks (0 is at the work), outriggers up."""
-        for name in ("reach", "jack"):
-            for end in ("front", "rear"):
-                for side in SIDES:
-                    joint = self.data.joint(f"outrigger_{end}_{side}_{name}")
-                    if joint.qpos[0] > 0.02:
-                        raise DualBodyError("The outriggers must be up before driving.")
+        """Drive to a position along the bay (0 is at the stands), stabilizers up."""
+        for side in SIDES:
+            for name in ("reach", "jack"):
+                if self.data.joint(f"stabilizer_{side}_{name}").qpos[0] > 0.02:
+                    raise DualBodyError("The stabilizers must be up before driving.")
         distance = abs(position - float(self.data.ctrl[self.model.actuator("drive_servo").id]))
         self.lowest_balance = np.inf
         self.carriage(max(2.0, 2.2 * distance), allowed, drive=position)
         actual = float(self.data.qpos[self.model.joint("drive").qposadr[0]])
         if abs(actual - position) > 0.01:
-            raise DualBodyError(f"The carrier stopped at {actual:.3f} m, not {position:.3f} m.")
+            raise DualBodyError(f"The forklift stopped at {actual:.3f} m, not {position:.3f} m.")
         carried = [arm.attached for arm in self.arms.values() if arm.attached]
         self._receipt(
             "drive",
@@ -572,14 +607,30 @@ class DualBodyRobot:
             position_m=round(actual, 3),
             carrying=[*carried, *(["beam"] if self._beam_lifted else [])],
             least_tipping_margin_m=round(self.lowest_balance, 3),
+            slope_to_tip_deg=round(self.slope_to_tip(), 1),
+            forks_raised_m=round(self.lift_height(), 2),
         )
 
-    def balance(self) -> float:
-        """Distance from the zero-moment point to the nearest edge of the track footprint.
+    def lift_height(self) -> float:
+        """Measured height of the forks above their lowest pose."""
+        return float(self.pose("yoke")[0][2]) - SCALE * TIP[1]
 
-        The model holds the carrier upright, so this statics check, with the drive's
-        acceleration included, is what says whether a real one would stay on its tracks.
+    def slope_to_tip(self) -> float:
+        """Ground slope, in degrees, that would put the resting machine on its tipping edge."""
+        margin, height = self._balance()
+        return float(np.degrees(np.arctan2(margin, height)))
+
+    def balance(self) -> float:
+        """Distance from the zero-moment point to the nearest edge of the support footprint.
+
+        The footprint joins the four wheels, or the rear wheels and the front pads once the
+        stabilizers are down. The model holds the machine upright, so this statics check, with
+        the drive's acceleration included, is what says whether a real one would stay standing.
         """
+        return self._balance()[0]
+
+    def _balance(self) -> tuple[float, float]:
+        """Tipping margin and height of the centre of mass."""
         m, d = self.model, self.data
         roots = {m.body("carrier").id}
         roots |= {m.body(tool_name(b, h)).id for b in BODIES for h in HOLSTERS}
@@ -591,14 +642,21 @@ class DualBodyRobot:
         push = float(d.qacc[m.joint("drive").dofadr[0]])
         point = centre[0] - centre[2] * push / 9.81
         here = float(d.qpos[m.joint("drive").qposadr[0]])
-        rear, front = (here + SCALE * x for x in TRACK_X)
-        side = SCALE * (TRACK_Y + TRACK_HALF_WIDTH)
-        return float(min(front - point, point - rear, side - abs(centre[1])))
+        side = WHEEL_Y + WHEEL_HALF_WIDTH
+        rear, front = (AXLES_X[0], side), (AXLES_X[1], side)
+        if self._stabilizers_down():
+            front = (STABILIZER_X, 0.36 + 0.31 + STABILIZER_REACH)
+        rear, front = (SCALE * np.array(p) for p in (rear, front))
+        x, y = point - here, abs(float(centre[1]))
+        edge = front - rear  # along one flank; the other mirrors it
+        flank = (edge[1] * (x - rear[0]) - edge[0] * (y - rear[1])) / np.linalg.norm(edge)
+        margin = min(front[0] - x, x - rear[0], flank)
+        return float(margin), float(centre[2])
 
     def _watch_balance(self) -> None:
         self.lowest_balance = min(self.lowest_balance, self.balance())
         if self.lowest_balance < 0.3:
-            raise DualBodyError(f"The carrier would tip (margin {self.lowest_balance:.2f} m).")
+            raise DualBodyError(f"The forklift would tip (margin {self.lowest_balance:.2f} m).")
 
     def _pawls(self, arms, closed: bool) -> None:
         for arm in arms:
@@ -701,6 +759,39 @@ class DualBodyRobot:
         pos, rot = self.pose(f"{body}_{holster.name}_holster")
         return pos + rot[:, 2] * FORK_TOP * SCALE, rot
 
+    def _ways_home(self, arm: Arm, holster: Holster) -> list:
+        """Flange stops and headings that slide the carried tool onto its fork from outside."""
+        seat, rot = self._seat(arm.body, holster)
+        offset, turn = arm.grip
+        up, out = rot[:, 2], rot[:, 0]
+        options = []
+        for sign in (1, -1) if holster.tool == "clamp" else (1,):
+            # A clamp hangs equally well turned half way round on its square pommel.
+            flange_rot = rot @ np.diag([sign, sign, 1.0]) @ turn.T
+            home = seat - flange_rot @ offset + up * 0.0006 * SCALE
+            high = home + up * LIFT_OFF
+            options.append(([high + out * SLIDE_OUT, high, home], flange_rot))
+        return options
+
+    def _correct_line(self, arm: Arm, holster: Holster, allowed) -> tuple[np.ndarray, np.ndarray]:
+        """Re-plan the slide onto the fork, and the retreat, from the tool's present seat."""
+        self._sync()
+        arm.grip = self._relative(arm, arm.attached)
+        here, facing = self.flange(arm)
+        stops, rot = max(self._ways_home(arm, holster), key=lambda way: np.trace(way[1].T @ facing))
+        start = self.data.ctrl[arm.actuators] - arm.trim
+        line = self._line(arm, start, [here, *stops], rot, allowed)
+        if line is None:
+            raise DualBodyError(f"{arm.id}: the corrected path onto the fork is blocked.")
+        tool, arm.attached = arm.attached, None
+        retreat = [stops[-1], stops[-1] - rot[:, 2] * BACK_OUT]
+        empty = self._line(arm, line[-1], retreat, rot, allowed)
+        arm.attached = tool
+        self._sync()
+        if empty is None:
+            raise DualBodyError(f"{arm.id}: the corrected retreat from the fork is blocked.")
+        return line, empty
+
     def stow(self, arm_ids) -> None:
         """Hang the attached tools back on their own forks and let go."""
         arrivals, retreats, jobs = [], [], []
@@ -713,21 +804,17 @@ class DualBodyRobot:
             arm.grip = self._relative(arm, tool)
             holster = next(h for h in HOLSTERS if tool_name(arm.body, h) == tool)
             allowed = self._dock_contacts(arm, holster, tool)
-            seat, rot = self._seat(arm.body, holster)
-            offset, turn = arm.grip
-            up, out = rot[:, 2], rot[:, 0]
-            options = []
-            for sign in (1, -1) if holster.tool == "clamp" else (1,):
-                # A clamp hangs equally well turned half way round on its square pommel.
-                flange_rot = rot @ np.diag([sign, sign, 1.0]) @ turn.T
-                home = seat - flange_rot @ offset + up * 0.0006 * SCALE
-                high = home + up * LIFT_OFF
-                options.append(([high + out * SLIDE_OUT, high, home], flange_rot))
+            options = self._ways_home(arm, holster)
             transit, line, empty = self._reach_line(arm, options, allowed, BACK_OUT)
             arrivals.append((Move(arm, transit), Move(arm, line, DOCK_SPEED, allowed)))
             retreats.append(Move(arm, empty, DOCK_SPEED, allowed))
             jobs.append((arm, holster, tool))
         self.run([a for a, _ in arrivals])
+        # A hand can slide a couple of millimetres in its bore as the arm turns over, which is
+        # enough to catch the fork. Measure it again at the belt and correct the last stretch.
+        for i, (arm, holster, _) in enumerate(jobs):
+            line, empty = self._correct_line(arm, holster, retreats[i].allowed)
+            arrivals[i][1].path, retreats[i].path = line, empty
         self.run([b for _, b in arrivals])
         allowed = frozenset().union(*(r.allowed for r in retreats))
         self._pawls([job[0] for job in jobs], False)
@@ -784,11 +871,15 @@ class DualBodyRobot:
 
     # -- the shared beam -----------------------------------------------------------------
 
+    def _jaw_travel(self) -> float:
+        """How far each jaw closes to sit just off this beam's flange edges."""
+        return SCALE * (JAW_OPEN - JAW_SIDE_GAP) - self.job.width_m / 2
+
     def _jaws(self, closed: bool) -> None:
         for arm in self.arms.values():
             for k in "pn":
                 servo = self.model.actuator(f"{arm.attached}_jaw_{k}_servo").id
-                self.data.ctrl[servo] = JAW_TRAVEL * SCALE if closed else 0.0
+                self.data.ctrl[servo] = self._jaw_travel() if closed else 0.0
 
     def _jaws_shut(self) -> bool:
         reach = [
@@ -796,7 +887,7 @@ class DualBodyRobot:
             for arm in self.arms.values()
             for k in "pn"
         ]
-        return min(reach) > 0.9 * JAW_TRAVEL * SCALE
+        return min(reach) > 0.9 * self._jaw_travel()
 
     def _beam_contacts(self) -> frozenset:
         beam = self.model.body("beam").id
@@ -813,18 +904,19 @@ class DualBodyRobot:
             for k in "pn"
         )
 
-    def carry_beam(self, height: float = 0.5) -> None:
-        """Four clamps take the I-beam, the shared lift raises it, and it goes back down."""
-        allowed = self._beam_contacts()
+    def _grip_beam(self, allowed) -> list[Move]:
+        """Set four clamps on the top flange and shut them. Returns the final approach moves."""
         beam_pos, beam_rot = self.pose("beam")
         up = beam_rot[:, 2]
         arrive, moves = [], []
         for arm in self.arms.values():
             self._check_attached(arm)
             torso, _ = self.pose(f"{arm.body}_torso")
-            side = GRIP_SPACING if arm.side == "left" else -GRIP_SPACING
+            sign = 1 if arm.side == "left" else -1
+            outer = sign * torso[1] > 0
+            side = sign * self.job.grips_m[0 if outer else 1]
             along = torso[1] + side - beam_pos[1]
-            top = beam_pos + beam_rot @ np.array([0, along, BEAM_DEPTH_M / 2])
+            top = beam_pos + beam_rot @ np.array([0, along, self.job.depth_m / 2])
             seat = top + up * (CLAMP_SEAT * SCALE + 0.002)
             offset, turn = self._relative(arm, arm.attached)
             options = []
@@ -842,8 +934,12 @@ class DualBodyRobot:
         self.hold(0.6, allowed)
         if not self._jaws_shut():
             raise DualBodyError("A clamp did not close under the flange.")
+        return moves
+
+    def _raise_beam(self, height: float, allowed) -> None:
+        """Lift the gripped beam and confirm that the clamps alone hold it, level."""
         before = self.pose("beam")[0]
-        self.carriage(3.0, allowed, lift=height)
+        self.carriage(3.0, allowed, lift=self.lift_height() + height)
         after, rot = self.pose("beam")
         rise = float(after[2] - before[2])
         roll = float(np.arcsin(np.clip(rot[2, 1], -1, 1)))
@@ -867,25 +963,95 @@ class DualBodyRobot:
             peak_joint_torque_share=load,
         )
         self._beam_lifted = True
-        self.stage = "The carrier drives with the beam in its hands"
-        self.outriggers(False, allowed)
-        self.drive(CARRY_BACK, allowed)
-        if not self._beam_held():
-            raise DualBodyError("A clamp lost the beam while driving.")
-        self.drive(0.0, allowed)
-        self.outriggers(True, allowed)
-        self.stage = "The beam goes back on its stands"
-        self.carriage(3.0, allowed, lift=0.0)
+
+    def _release_beam(self, moves: list[Move], allowed) -> None:
         self._beam_lifted = False
         self._jaws(False)
         self.hold(0.6, allowed)
         self.run([Move(v.arm, v.path[::-1], DOCK_SPEED, allowed) for v in moves])
         self.hold(0.4)
+
+    def carry_beam(self, height: float = 0.5) -> None:
+        """Four clamps take the I-beam, the boom raises it, and it goes back down."""
+        allowed = self._beam_contacts()
+        moves = self._grip_beam(allowed)
+        before = self.pose("beam")[0]
+        self._raise_beam(height, allowed)
+        self.stage = "The forklift drives with the beam in its hands"
+        self.stabilizers(False, allowed)
+        self.drive(CARRY_BACK, allowed)
+        if not self._beam_held():
+            raise DualBodyError("A clamp lost the beam while driving.")
+        self.drive(0.0, allowed)
+        self.stabilizers(True, allowed)
+        self.stage = "The beam goes back on its stands"
+        self.carriage(3.0, allowed, lift=0.0)
+        self._release_beam(moves, allowed)
         final, _ = self.pose("beam")
         shift = float(np.linalg.norm(final - before))
         if shift > 0.02 or not all(self._touching("beam", f"stand_{i}") for i in range(2)):
             raise DualBodyError(f"The beam did not settle on its stands (moved {shift:.3f} m).")
         self._receipt("lower", "beam", "all", shift_mm=round(shift * 1000, 2))
+
+    def set_roof_beam(self, seat: int) -> None:
+        """Pick up the roof beam, raise it outside the bay, drive in over the rafters, set it."""
+        distance, seat_z = SEATS_M[seat]
+        allowed = self._beam_contacts()
+        self.carriage(1.5, lift=ROOF_PICK_LIFT)
+        moves = self._grip_beam(allowed)
+        self._raise_beam(0.3, allowed)
+        self.stage = "The boom lifts the roof beam above the rafters"
+        underside = self.pose("beam")[0][2] - self.job.depth_m / 2
+        height = self.lift_height() + seat_z + ROOF_CLEARANCE - underside
+        self.carriage(12.0, allowed, lift=height)
+        self.stage = "It drives in with the boom up"
+        self.stabilizers(False, allowed)
+        here = float(self.data.joint("drive").qpos[0])
+        target = CENTRELINE_X_M - distance
+        self.drive(here + target - ROOF_REACH - self.pose("beam")[0][0], allowed)
+        if not self._beam_held():
+            raise DualBodyError("A clamp lost the beam while driving.")
+        self.stabilizers(True, allowed)
+        self.stage = "The boom reaches out over the seats"
+        self.carriage(6.0, allowed, reach=ROOF_REACH)
+        # The levelled girder sags a few millimetres under load; take that out of the reach.
+        miss = target - float(self.pose("beam")[0][0])
+        self.carriage(1.0, allowed, reach=ROOF_REACH + miss)
+        loaded = self._balance()
+        self.stage = f"The beam goes down on its seats, {seat_z:.2f} m up"
+        gap = self.pose("beam")[0][2] - self.job.depth_m / 2 - seat_z
+        # 5 mm past contact takes the weight off the jaw toes.
+        self.carriage(3.0, allowed, lift=self.lift_height() - gap - 0.005)
+        self._release_beam(moves, allowed)
+        self.carriage(1.5, lift=self.lift_height() + 0.3)
+        pos, rot = self.pose("beam")
+        on_seats = all(self._touching("beam", f"frame_{i}") for i in range(2))
+        off = pos - np.array([target, 0, seat_z + self.job.depth_m / 2])
+        yaw = float(np.arctan2(-rot[0, 1], rot[1, 1]))
+        dof = int(self.model.joint("free_beam").dofadr[0])
+        still = np.linalg.norm(self.data.qvel[dof : dof + 6]) < 0.01
+        if not on_seats or not still or abs(off[0]) > 0.02 or abs(off[2]) > 0.01:
+            raise DualBodyError(f"The roof beam is not resting on its seats (off {off.round(3)}).")
+        self._receipt(
+            "set_roof_beam",
+            "beam",
+            "all",
+            beam_kg=round(self.job.mass_kg, 1),
+            seat_height_m=seat_z,
+            from_centreline_m=distance,
+            across_error_mm=round(float(off[0]) * 1000, 1),
+            along_error_mm=round(float(off[1]) * 1000, 1),
+            skew_mrad=round(yaw * 1000, 1),
+            reached_out_m=ROOF_REACH,
+            tipping_margin_m=round(loaded[0], 2),
+            slope_to_tip_deg=round(float(np.degrees(np.arctan2(*loaded))), 1),
+        )
+        self.stage = "It backs out and lowers the boom"
+        self.carriage(6.0, reach=0.0)
+        self.stabilizers(False)
+        self.drive(0.0)
+        self.stabilizers(True)
+        self.carriage(12.0, lift=0.0)
 
     def _torque_use(self, arm: Arm) -> np.ndarray:
         """Each joint's servo torque as a share of its limit."""
@@ -896,12 +1062,12 @@ class DualBodyRobot:
 
     def demonstrate(self) -> None:
         """Hands on, shared lift, hands back, second tools on, twist, everything back."""
-        self.stage = "A tracked carrier brings both bodies to the work"
+        self.stage = "A reach forklift brings both bodies to the work"
         self.drive(0.0)
-        self.outriggers(True)
+        self.stabilizers(True)
         self.stage = "Each body takes two hands from its belt"
         self.attach({arm: "clamp" for arm in self.arms})
-        self.stage = "Four hands and one lift raise a 224 kg I-beam"
+        self.stage = "Four hands and one boom raise a 224 kg I-beam"
         self.carry_beam()
         self.stage = "Hands go back on the belts"
         self.ready()
@@ -925,5 +1091,22 @@ class DualBodyRobot:
         self.stow(self.arms)
         self.ready()
         self.hold(1.0)
+        if not self.belt_ready():
+            raise DualBodyError("A belt tool moved after it was returned.")
+
+    def demonstrate_roof(self, seat: int = 3) -> None:
+        """Hands on, one roof beam set at its real height, hands back."""
+        self.stage = "The forklift drives up to a roof beam"
+        self.drive(0.0)
+        self.stabilizers(True)
+        self.stage = "Each body takes two hands from its belt"
+        self.attach({arm: "clamp" for arm in self.arms})
+        self.stage = "Four hands take a 72 kg roof beam"
+        self.set_roof_beam(seat)
+        self.stage = "Hands go back on the belts"
+        self.ready()
+        self.stow(self.arms)
+        self.ready()
+        self.hold(0.5)
         if not self.belt_ready():
             raise DualBodyError("A belt tool moved after it was returned.")

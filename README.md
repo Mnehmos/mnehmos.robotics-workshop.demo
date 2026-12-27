@@ -83,20 +83,22 @@ headless results use `artifacts/run-SEED.json`. Earlier reports are preserved in
 
 ### Dual-body tool-belt robot
 
-![Two armored torsos on a tracked carrier holding an I-beam](docs/dual-body.png)
+![Two armored torsos on a reach forklift setting a roof beam](docs/dual-body.png)
 
-One robot: two torsos on a tracked carrier. Each torso wears a tool belt and has two arms, and
+One robot: two torsos on the forks of an extended-reach forklift. Each torso wears a tool belt and has two arms, and
 each wrist is an attachment point that locks onto whatever it takes from the belt.
 
 ```powershell
 uv run python scripts/run_dual_body.py                       # watch it
 uv run python scripts/run_dual_body.py --headless --seeds 0 1 2
+uv run python scripts/run_dual_body.py --roof 3              # set a roof beam by the ridge
 uv run --extra video python scripts/run_dual_body.py --record artifacts/dual-body.mp4
 ```
 
 It drives up, takes four beam clamps from its belts, lifts and carries a 224 kg W12x26 I-beam,
-sets it down, then swaps to a driver and a hook and puts everything back. Contact alone holds a
-tool to a wrist. Design, dimensions, and limits: [ADR 008](docs/decisions/008-dual-body-tool-belt.md).
+sets it down, then swaps to a driver and a hook and puts everything back. With
+`--roof` it raises a roof beam on its boom, drives in between two frames, and sets it up to 5.83 m
+high. Contact alone holds a tool to a wrist. Design, dimensions, and limits: [ADR 008](docs/decisions/008-dual-body-tool-belt.md).
 
 ## What is implemented
 
