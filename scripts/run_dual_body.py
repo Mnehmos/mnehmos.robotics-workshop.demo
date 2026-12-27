@@ -32,6 +32,17 @@ SHOTS = {
     "Same wrists": ((0.15, 1.0, 1.10), 1.85, 135, -9),
     "Drivers run": ((0.25, 0, 1.10), 3.5, 165, -6),
     "Every tool": ((0.25, 0, 1.05), 3.7, 200, -7),
+    "Register": ((2.1, 0, 2.78), 4.7, 140, -24),
+    "Reach for loose": ((2.05, 1.125, 2.68), 0.92, 234, -22),
+    "Pinch": ((2, 1.125, 2.62), 0.31, 240, -33),
+    "Lift bolts": ((2, 1.125, 2.64), 0.38, 240, -30),
+    "Open and": ((2, 1.125, 2.64), 0.38, 240, -30),
+    "Reacquire": ((2, 1.125, 2.64), 0.38, 240, -30),
+    "Roll": ((2, 1.125, 2.66), 0.25, 258, -12),
+    "Carry bolts": ((2.065, 1.125, 2.635), 0.43, 232, -29),
+    "Insert": ((2.125, 1.125, 2.605), 0.27, 246, -12),
+    "Withdraw and": ((2.125, 1.125, 2.605), 0.27, 246, -12),
+    "Clear the plate": ((2.1, 0, 2.785), 4.8, 151, -16),
     # Setting a roof beam.
     "Slide hardware": ((2.22, -1.125, 2.63), 0.62, 90, -14),
     "Drive eave": ((2.22, -1.125, 2.63), 0.46, 90, -9),
@@ -113,7 +124,7 @@ class Film:
 def attempt(robot: DualBodyRobot, seat: int | None = None) -> dict:
     started, error = time.perf_counter(), None
     try:
-        if robot.erect:
+        if robot.erect or robot.manual:
             robot.demonstrate_roof(0)
         elif robot.bay:
             robot.demonstrate_bay()
@@ -174,8 +185,11 @@ def main() -> int:
     parser.add_argument("--report", type=Path, default=Path("artifacts/dual-body.json"))
     jobs = parser.add_mutually_exclusive_group()
     jobs.add_argument(
-        "--erect", action="store_true", help="Lift and bolt the eave member on both seats"
+        "--erect",
+        action="store_true",
+        help="Lift steel and insert loose bolts with opposing fingers",
     )
+    jobs.add_argument("--guided", action="store_true", help="Legacy tray and spindle experiment")
     jobs.add_argument("--bay", action="store_true", help="Load and set all four roof beams")
     jobs.add_argument(
         "--roof",
@@ -183,14 +197,30 @@ def main() -> int:
         choices=range(len(SEATS_M)),
         help="Set a roof beam on this seat instead (0 is the eave, 3 is by the ridge)",
     )
-    args = parser.parse_args()
-    job = (
-        "erect" if args.erect else "bay" if args.bay else ("bench" if args.roof is None else "roof")
+    parser.add_argument(
+        "--miss-first", action="store_true", help="Disable the left pinch on attempt one"
     )
+    args = parser.parse_args()
+    if args.miss_first and not args.erect:
+        parser.error("--miss-first requires --erect")
+    job = (
+        "manual"
+        if args.erect
+        else "erect"
+        if args.guided
+        else "bay"
+        if args.bay
+        else ("bench" if args.roof is None else "roof")
+    )
+
+    def build(seed):
+        robot = DualBodyRobot(seed, job)
+        robot.miss_first = args.miss_first
+        return robot
 
     results = []
     if args.record:
-        robot = DualBodyRobot(args.seeds[0], job)
+        robot = build(args.seeds[0])
         robot.on_step = film = Film(robot, args.record, args.speed)
         try:
             results.append(attempt(robot, args.roof))
@@ -198,9 +228,9 @@ def main() -> int:
             film.close()
     elif args.headless:
         for seed in args.seeds:
-            results.append(attempt(DualBodyRobot(seed, job), args.roof))
+            results.append(attempt(build(seed), args.roof))
     else:
-        results.append(watch(DualBodyRobot(args.seeds[0], job), args.roof))
+        results.append(watch(build(args.seeds[0]), args.roof))
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     for result in results:

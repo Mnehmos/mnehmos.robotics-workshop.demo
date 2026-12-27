@@ -156,3 +156,20 @@ def test_forklift_fasten_and_withdraw():
         assert row["evidence"]["travel_mm"] > 100
         assert robot._touching(row["subject"], "beam")
         assert robot._touching(row["evidence"]["nut"], "base" + row["subject"][-2:])
+
+
+@pytest.mark.scenario
+def test_reacquire_missed_bolt_without_reset():
+    robot = DualBodyRobot(0, "manual")
+    robot.miss_first = True
+    robot.demonstrate_roof(0)
+    assert [e["subject"] for e in robot.receipts if e["action"] == "missed_grip"] == ["bolt0"]
+    assert [
+        (e["subject"], e["evidence"]["attempt"])
+        for e in robot.receipts
+        if e["action"] == "lift_bolt"
+    ] == [("bolt1", 1), ("bolt0", 2)]
+    for i in range(2):
+        assert robot._touching(f"bolt{i}", "beam")
+        assert robot._touching(f"nut{i}", f"bin{i}")
+    assert robot.belt_ready()

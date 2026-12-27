@@ -1,6 +1,6 @@
 # Mnehmos · Robotic Workshop
 
-**[Steel building erection](docs/erection/README.md)** · [Watch the four-arm forklift install an eave beam](docs/erection/Eave.mp4)
+**[Steel building erection](docs/recovery/README.md)** · [Watch the four-arm forklift recover a missed bolt pickup](docs/recovery/Retry.mp4)
 
 One fixed arm. Six scattered wrenches. One verified outcome.
 
