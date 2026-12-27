@@ -11,6 +11,7 @@ import mujoco
 import numpy as np
 
 from .dual_body import (
+    BAY_PITCH,
     BODIES,
     CENTRELINE_X_M,
     CLAMP_SEAT,
@@ -128,6 +129,7 @@ class DualBodyRobot:
     leg_reach = STABILIZER_REACH * SCALE  # m the front stabilizers slide out
 
     def __init__(self, seed: int = 0, job: str = "bench"):
+        self.bay = job == "bay"
         self.job = JOBS[job]
         xml = build_dual_body(job=job)
         self.model = mujoco.MjModel.from_xml_string(xml)
@@ -192,10 +194,13 @@ class DualBodyRobot:
         self.data.qpos[self.model.joint("drive").qposadr[0]] = START_BACK
         self.data.ctrl[self.model.actuator("drive_servo").id] = START_BACK
         self._forks = np.zeros(2)  # commanded reach and lift, metres
-        adr = self._free("beam")
-        self.data.qpos[adr : adr + 2] += rng.uniform((-0.015, -0.03), (0.015, 0.03))
-        yaw = rng.uniform(-0.012, 0.012)
-        self.data.qpos[adr + 3 : adr + 7] = (np.cos(yaw / 2), 0, 0, np.sin(yaw / 2))
+        self.beam = "beam"
+        for index in range(len(SEATS_M) if self.bay else 1):
+            name = f"beam_{index}" if index else "beam"
+            adr = self._free(name)
+            self.data.qpos[adr : adr + 2] += rng.uniform((-0.015, -0.03), (0.015, 0.03))
+            yaw = rng.uniform(-0.012, 0.012)
+            self.data.qpos[adr + 3 : adr + 7] = (np.cos(yaw / 2), 0, 0, np.sin(yaw / 2))
         for arm in self.arms.values():
             arm.attached = arm.grip = arm.clear_of_belt = None
             arm.trim = np.zeros(7)
@@ -952,6 +957,11 @@ class DualBodyRobot:
             raise DualBodyError("A clamp did not close under the flange.")
         return moves
 
+    def _stands(self) -> tuple[str, str]:
+        """The pair of stands the current beam waits on."""
+        lane = self.beam.removeprefix("beam")
+        return f"stand_0{lane}", f"stand_1{lane}"
+
     def _raise_beam(self, height: float, allowed) -> None:
         """Lift the gripped beam and confirm that the clamps alone hold it, level."""
         before = self.pose(self.beam)[0]
@@ -959,7 +969,7 @@ class DualBodyRobot:
         after, rot = self.pose(self.beam)
         rise = float(after[2] - before[2])
         roll = float(np.arcsin(np.clip(rot[2, 1], -1, 1)))
-        on_stand = any(self._touching(self.beam, f"stand_{i}") for i in range(2))
+        on_stand = any(self._touching(self.beam, stand) for stand in self._stands())
         if not self._beam_held() or on_stand or abs(rise - height) > 0.03 or abs(roll) > 0.02:
             raise DualBodyError(
                 f"The beam lift failed (rose {rise:.3f} m, tilt {roll:.3f} rad, "
@@ -971,7 +981,7 @@ class DualBodyRobot:
         }
         self._receipt(
             "lift",
-            "beam",
+            self.beam,
             "all",
             beam_kg=round(float(self.model.body(self.beam).mass[0]), 1),
             rise_mm=round(rise * 1000, 1),
@@ -1005,9 +1015,9 @@ class DualBodyRobot:
         self._release_beam(moves, allowed)
         final, _ = self.pose(self.beam)
         shift = float(np.linalg.norm(final - before))
-        if shift > 0.02 or not all(self._touching(self.beam, f"stand_{i}") for i in range(2)):
+        if shift > 0.02 or not all(self._touching(self.beam, s) for s in self._stands()):
             raise DualBodyError(f"The beam did not settle on its stands (moved {shift:.3f} m).")
-        self._receipt("lower", "beam", "all", shift_mm=round(shift * 1000, 2))
+        self._receipt("lower", self.beam, "all", shift_mm=round(shift * 1000, 2))
 
     def set_roof_beam(self, seat: int) -> None:
         """Pick up the roof beam, raise it outside the bay, drive in over the rafters, set it."""
@@ -1044,13 +1054,13 @@ class DualBodyRobot:
         on_seats = all(self._touching(self.beam, f"frame_{i}") for i in range(2))
         off = pos - np.array([target, 0, seat_z + self.job.depth_m / 2])
         yaw = float(np.arctan2(-rot[0, 1], rot[1, 1]))
-        dof = int(self.model.joint("free_beam").dofadr[0])
+        dof = int(self.model.joint("free_" + self.beam).dofadr[0])
         still = np.linalg.norm(self.data.qvel[dof : dof + 6]) < 0.01
         if not on_seats or not still or abs(off[0]) > 0.02 or abs(off[2]) > 0.01:
             raise DualBodyError(f"The roof beam is not resting on its seats (off {off.round(3)}).")
         self._receipt(
             "set_roof_beam",
-            "beam",
+            self.beam,
             "all",
             beam_kg=round(self.job.mass_kg, 1),
             seat_height_m=seat_z,
@@ -1067,7 +1077,7 @@ class DualBodyRobot:
         self.stabilizers(False)
         self.drive(0.0)
         self.stabilizers(True)
-        self.carriage(12.0, lift=0.0)
+        self.carriage(12.0, lift=0.60 if self.bay and seat else 0.0)
 
     def _torque_use(self, arm: Arm) -> np.ndarray:
         """Each joint's servo torque as a share of its limit."""
@@ -1126,3 +1136,88 @@ class DualBodyRobot:
         self.hold(0.5)
         if not self.belt_ready():
             raise DualBodyError("A belt tool moved after it was returned.")
+
+    def _check_bay(self, count: int) -> list[dict]:
+        """Inspect all delivered members again, including previously released ones."""
+        results = []
+        for i in range(count):
+            name = f"beam_{i}" if i else "beam"
+            distance, z = SEATS_M[-i - 1]
+            pos, rot = self.pose(name)
+            err = pos - np.array([CENTRELINE_X_M - distance, 0, z + self.job.depth_m / 2])
+            yaw = float(np.arctan2(-rot[0, 1], rot[1, 1]))
+            speed = np.linalg.norm(self.data.joint("free_" + name).qvel)
+            beam = self.model.body(name).id
+            contacts = set()
+            for contact in self.data.contact[: self.data.ncon]:
+                pair = set(self.model.geom_bodyid[contact.geom])
+                if beam in pair:
+                    contacts.update(pair - {beam})
+            seats = {self.model.body(f"frame_{j}").id for j in range(2)}
+            if (
+                contacts != seats
+                or speed >= 0.01
+                or abs(yaw) > 0.016
+                or rot[2, 2] < 0.9998
+                or np.any(np.abs(err) > [0.020, 0.005, 0.010])
+            ):
+                raise DualBodyError(
+                    f"{name} failed roof check: offset {err}, skew {yaw}, "
+                    f"speed {speed}, contacts {contacts}"
+                )
+            results.append(
+                dict(
+                    beam=name,
+                    seat_m=z,
+                    offset_mm=(err * 1000).round(3).tolist(),
+                    skew_mrad=round(1000 * yaw, 3),
+                )
+            )
+        return results
+
+    def _feed(self, index: int):
+        """Bring the next loaded stands into the pickup lane, then centre to measurement."""
+        self.stage = "The shuttle indexes the next beam"
+        if index:
+            self.carriage(9.0, feed=BAY_PITCH * index)
+        self.hold(0.4)
+        offset = float(self.pose(self.beam)[0][1])
+        if abs(offset) > 0.05:
+            raise DualBodyError("Shuttle missed its pickup lane")
+        self.carriage(1.5, feed=BAY_PITCH * index + offset)
+        self.hold(0.4)
+        residual = float(self.pose(self.beam)[0][1])
+        supported = all(self._touching(self.beam, stand) for stand in self._stands())
+        if abs(residual) > 0.002 or not supported:
+            raise DualBodyError(f"{self.beam} not centred and supported: {residual}")
+        self._receipt(
+            "feed",
+            self.beam,
+            "shuttle",
+            initial_mm=round(offset * 1000, 3),
+            residual_mm=round(residual * 1000, 3),
+        )
+
+    def demonstrate_bay(self):
+        """One uninterrupted ridge-to-eave run with four distinct free beams."""
+        if not self.bay:
+            raise DualBodyError("Requires bay scene")
+        self.stage = "The forklift drives up to the rack"
+        self.drive(0.0)
+        self.stabilizers(True)
+        self.stage = "Each body takes two hands from its belt"
+        self.attach({arm: "clamp" for arm in self.arms})
+        for index in range(len(SEATS_M)):
+            self.beam = f"beam_{index}" if index else "beam"
+            self._feed(index)
+            self.stage = "Four hands take a roof beam"
+            self.set_roof_beam(len(SEATS_M) - 1 - index)
+            self._check_bay(index + 1)
+        self.stage = "Hands go back on the belts"
+        self.ready()
+        self.stow(self.arms)
+        self.ready()
+        self.hold(1.0)
+        if not self.belt_ready():
+            raise DualBodyError("Unseated tool")
+        self._receipt("bay", "roof", "all", members=self._check_bay(len(SEATS_M)))

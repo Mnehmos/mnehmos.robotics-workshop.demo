@@ -377,6 +377,9 @@ class SiteRobot(DualBodyRobot):
             finally:
                 arm.limits = full
 
+    def _stands(self):
+        return "stand_0", "stand_1"  # every beam on this site waits on the same pair
+
     def _beam_held(self):
         """Every hand carries load; on a stiff beam one jaw of a pair can momentarily unload."""
         return all(

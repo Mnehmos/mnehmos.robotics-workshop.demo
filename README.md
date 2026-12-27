@@ -138,6 +138,18 @@ Clamps hold the steel by contact, column feet drop over real anchor bolts, and a
 bolted only where the measured holes line up. Weights, order of work, and limits:
 [ADR 009](docs/decisions/009-first-bay-erection.md).
 
+## Assembly experiments
+
+[Loose hardware](docs/joint/) shows two opposed grippers moving a parts drawer and fitting
+individual bolt and nut pairs. [Roof placement](docs/bay/) shows the four-arm reach
+forklift loading and seating four beams. These experiments run separately.
+
+```powershell
+uv run --extra video python scripts/run_loose.py --pairs 4 --record artifacts/joint.mp4
+uv run python scripts/run_loose.py --pairs 16
+uv run python scripts/run_dual_body.py --bay --headless
+```
+
 ## What is implemented
 
 - One fixed Menagerie Panda with a parallel gripper, tabletop, rack, and six wrenches:
