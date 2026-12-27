@@ -43,6 +43,19 @@ def test_rods_drop_into_their_brackets_and_stay_upright(left_wall):
         assert np.linalg.norm(robot.data.joint(f"free_{rod}").qvel) < 0.01
 
 
+@pytest.mark.parametrize("upper, lower", [(0.010, 0.0), (0.0, 0.010), (0.010, 0.010)])
+def test_a_rod_that_arrives_short_of_the_wall_still_slides_in(left_wall, upper, lower):
+    rod = ROBOT_RODS[0]
+    middle, turn = installed(rod)
+    askew = (upper - lower) / 4.3  # over the length between the brackets, near enough
+    c, s = math.cos(askew), math.sin(askew)
+    around = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+    _put(left_wall, rod, middle + [-(upper + lower) / 2, 0, 0.040], around @ turn)
+    mujoco.mj_forward(left_wall.model, left_wall.data)
+    left_wall.crane.hold(1.5)
+    assert left_wall.robot.seated(rod)
+
+
 def test_a_take_up_tightens_its_rod_and_does_not_run_back(left_wall):
     crane, robot, rod = left_wall.crane, left_wall.robot, ROBOT_RODS[0]
     _put(left_wall, rod, *installed(rod))

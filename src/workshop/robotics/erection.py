@@ -51,6 +51,8 @@ ROD_THETA = math.atan2(140, 162)  # slope of the wall rods
 LUG_Y, LUG_HALF = 9.0, 0.25  # in; bracket face from the web's centre, clear of the flange tips
 ROD_FLAT = 0.0145  # m; half width of the square ends that keep a wall rod from rolling
 LUG_GAP = 0.65  # in; from a rod's centreline to each side of its open pocket
+LIP = 0.6  # in; straight part of the lip a rod drops behind
+LUG_ARM = 1.1  # in; from the centreline back to the arm that holds a pocket
 ROD_SLACK = 100.0  # m; a rod this long never pulls, so it stands for one not fitted yet
 
 STEEL = "0.55 0.17 0.12 1"
@@ -138,10 +140,10 @@ class _Steel:
         angle = -math.atan2(d[1], d[0])
         self._rotated(c, angle, (length / 2, width * IN / 2, thickness * IN / 2))
 
-    def _rotated(self, c, angle, half):
+    def _rotated(self, c, angle, half, y=0.0):
         quat = (math.cos(angle / 2), 0, math.sin(angle / 2), 0)
         self.geoms.append(
-            f'<geom class="steel" type="box" pos="{_f((c[0], 0, c[1]))}" quat="{_f(quat)}" '
+            f'<geom class="steel" type="box" pos="{_f((c[0], y, c[1]))}" quat="{_f(quat)}" '
             f'size="{_f(half)}" rgba="{self.rgba}"/>'
         )
 
@@ -220,9 +222,19 @@ def _lug(s, x, z, way):
 
     seat = z - (ROD_FLAT / IN / math.cos(ROD_THETA) + LUG_HALF * math.tan(ROD_THETA))
     near, far = LUG_Y - LUG_HALF, LUG_Y + LUG_HALF
-    box(x + LUG_GAP, x + LUG_GAP + 0.375, 0.1875, far, z - 2.0, z + 2.5)
+    # The arm from the web stands back, so the ball on the rod's end meets only the pocket.
+    box(x + LUG_ARM, x + LUG_ARM + 0.375, 0.1875, far, z - 2.0, z + 2.5)
+    box(x + LUG_GAP, x + LUG_ARM, near, far, seat - 0.5, z + 2.5)
     box(x - LUG_GAP - 0.5, x + LUG_GAP, near, far, seat - 0.5, seat)
-    box(x - LUG_GAP - 0.5, x - LUG_GAP, near, far, seat, seat + 1.0)
+    box(x - LUG_GAP - 0.5, x - LUG_GAP, near, far, seat, seat + LIP)
+    # Above the lip the mouth flares, so a rod that arrives up to half an inch short slides in.
+    foot, top = np.array([x - LUG_GAP, seat + LIP]), np.array([x - LUG_GAP - 0.5, seat + LIP + 0.6])
+    run, thick = top - foot, 0.25
+    n = np.array([-run[1], run[0]]) / np.linalg.norm(run)
+    c = (foot + top) / 2 + n * thick / 2
+    half = np.array([np.linalg.norm(run) / 2, LUG_HALF, thick / 2]) * IN
+    angle = -math.atan2(run[1], s.side * run[0])
+    s._rotated(np.array([s.side * c[0], c[1]]) * IN, angle, half, way * LUG_Y * IN)
 
 
 def _rafter_steel(name, side):

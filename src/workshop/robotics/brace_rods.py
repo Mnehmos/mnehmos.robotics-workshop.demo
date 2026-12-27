@@ -1,6 +1,6 @@
 """Wall bracing rods as real pieces of steel for the robot to pick up, hang, and tighten.
 
-Each rod is one free body: a 3/4 in bar with a head at each end, two lifting tees for the crane's
+Each rod is one free body: a 3/4 in bar with a ball at each end, two lifting tees for the crane's
 clamps, two square spools for the robot's hooks, and a worm-geared take-up. Turning the take-up's
 hexagon head with a bolt driver shortens the rod. A rod body has its Y axis along the rod and its
 X axis away from the robot. The rods wait beside the roof beams, and the crane lays them on the
@@ -29,20 +29,23 @@ from .erection import (
 )
 
 ROBOT_RODS = ("rod_wall_l0", "rod_wall_l1")  # in the order they go in, farthest first
-HEAD_RADIUS, HEAD_LENGTH = 0.7 * IN, 0.8 * IN
-# Slack behind the upper and lower brackets when a rod is centred between them. The lower head's
-# rim leans toward its bracket, so it needs more room to drop in.
-UPPER_PLAY, LOWER_PLAY = 0.008, 0.016  # m
+HEAD_RADIUS = 0.95 * IN  # a ball, so it beds into its pocket at any slope
+HEAD_SINK = 0.017  # m from a ball's middle back to where the pocket's edges stop it
+# Slack behind each bracket when a rod is centred between them, so its balls clear the pockets on
+# the way down.
+UPPER_PLAY, LOWER_PLAY = 0.019, 0.019  # m
 SPOOL_AT = 1.00  # m from the rod's middle to each pick-up spool
 SPOOL_CORE, SPOOL_RIM = 0.017, 0.030  # half widths
 SPOOL_HALF = 0.024  # half the gap between the rims; the hook is 32 mm wide
 TAKE_UP_AT = 2.45  # m from the rod's middle, on its upper half
 TAKE_UP_HALF = (0.030, 0.050, 0.034)
+NECK = 0.012  # m between the take-up and its hexagon head; a socket may lean as the rod shifts
 LEAD = 0.002  # m of rod drawn in per turn of the hexagon head
 WORM_DRAG = 3.0  # Nm to turn the take-up with no load
 WORM_EFFICIENCY = 0.30  # self-locking, so the rod stays tight when the driver leaves
 REST_AT = 2.10  # m from the middle to the square blocks a rod rests on, so it cannot roll
 TEE_AT, TEE_LENGTH, TEE_TOP = 0.60, 0.15, 0.135  # m; as far apart as the crane's clamps
+KEEL_AT, KEEL_HALF, KEEL_DROP = 1.55, (0.012, 0.12, 0.035), 0.110  # m; steel, below the rod
 TEE_WIDTH = 3.94 * IN  # like a roof beam's flange
 
 STEEL = {"contype": 1, "conaffinity": 3, "solref": [0.005, 1.0], "friction": [0.4, 0.005, 0.0001]}
@@ -91,7 +94,7 @@ def add_rods(site: mujoco.MjSpec) -> None:
         plays = {1: UPPER_PLAY, -1: LOWER_PLAY}
         climb = 1 if lean(name) > 0 else -1
         faces = {s: head_face(plays[s * climb]) for s in (-1, 1)}
-        ends = {s: face + HEAD_LENGTH for s, face in faces.items()}
+        ends = {s: face + HEAD_SINK for s, face in faces.items()}
         body.add_geom(
             type=mujoco.mjtGeom.mjGEOM_CAPSULE,
             name=f"{name}_bar",
@@ -111,8 +114,8 @@ def add_rods(site: mujoco.MjSpec) -> None:
                 **STEEL,
             )
             body.add_geom(
-                type=bar,
-                fromto=[0, s * faces[s], 0, 0, s * ends[s], 0],
+                type=mujoco.mjtGeom.mjGEOM_SPHERE,
+                pos=[0, s * ends[s], 0],
                 size=[HEAD_RADIUS, 0, 0],
                 density=DENSITY,
                 rgba=gold,
@@ -123,6 +126,23 @@ def add_rods(site: mujoco.MjSpec) -> None:
                 pos=[0, s * REST_AT, 0],
                 size=[SPOOL_CORE, 0.035, SPOOL_CORE],
                 density=2700,
+                rgba=dark,
+                **STEEL,
+            )
+            # A weight under the rod keeps it from rolling over in the hooks and brackets.
+            body.add_geom(
+                type=box,
+                pos=[0, s * KEEL_AT, -KEEL_DROP],
+                size=list(KEEL_HALF),
+                density=DENSITY,
+                rgba=dark,
+                **STEEL,
+            )
+            body.add_geom(
+                type=box,
+                pos=[0, s * KEEL_AT, -KEEL_DROP / 2],
+                size=[0.005, 0.03, KEEL_DROP / 2],
+                density=DENSITY,
                 rgba=dark,
                 **STEEL,
             )
@@ -155,7 +175,7 @@ def add_rods(site: mujoco.MjSpec) -> None:
         body.add_geom(
             type=box, pos=[0, at, 0], size=list(TAKE_UP_HALF), density=5000, rgba=dark, **STEEL
         )
-        worm = body.add_body(name=f"{name}_worm", pos=[-TAKE_UP_HALF[0] - 0.003, at, 0])
+        worm = body.add_body(name=f"{name}_worm", pos=[-TAKE_UP_HALF[0] - NECK, at, 0])
         worm.quat = [math.sqrt(0.5), 0, -math.sqrt(0.5), 0]  # its Z axis points at the robot
         worm.add_joint(
             name=f"{name}_turn",
@@ -175,6 +195,15 @@ def add_rods(site: mujoco.MjSpec) -> None:
             solref=[0.004, 1.0],
             mass=0.12,
             rgba=gold,
+        )
+        worm.add_geom(
+            type=bar,
+            fromto=[0, 0, -NECK, 0, 0, 0],
+            size=[0.010, 0, 0],
+            contype=0,
+            conaffinity=0,
+            mass=0.03,
+            rgba=dark,
         )
         for s in (-1, 1):
             for half, z in (([0.08, 0.12, 0.05], 0.30), ([0.056, 0.096, 0.125], 0.125)):

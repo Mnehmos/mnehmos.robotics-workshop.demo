@@ -42,9 +42,9 @@ HOIST = 0.46  # m the hands raise a rod as they turn it, so its low end stays in
 TIGHTEN_LIFT, TIGHTEN_REACH = 0.48, 0.34  # m; puts both take-ups where the drivers can face them
 OVER_LIP = 0.042  # m a rod rides above its seat to clear the lip
 LEFT_WALL_DONE = "left wall braced"  # signal to the crane
-SEAT_OFF = 0.020  # m a seated rod may sit from centre; it slides down onto its upper head
+SEAT_OFF = 0.022  # m a seated rod may sit from centre; it slides down onto its upper head
 CREEP = 4.0  # rad/s asked of a driver once its rod pulls; the load slows it further
-PUSH_ROOM = 0.008  # m a hung rod can be pushed back in its brackets
+PUSH_ROOM = 0.004  # m a hung rod can be pushed back in its brackets
 IDLE = SCALE * np.array([0.24, 0.42, 0.50])  # where the outer hands wait, clear of the columns
 
 
@@ -90,9 +90,10 @@ class RodRobot(SiteRobot):
     def _carried(self, rod):
         return all(self._touching(rod, self.arms[arm].attached) for arm in HOOKS)
 
-    def _swing_path(self, arms, rod, turn, shift, allowed, starts=None):
+    def _swing_path(self, arms, rod, turn, shift, allowed, starts=None, yaw=0.0):
         """Joint paths that turn a hooked rod about its middle and shift it, all hands in step.
 
+        The turn is about the world's X axis and the yaw about its Z axis.
         None if a hand cannot follow, or anything would touch.
         """
         centre, facing = self.pose(rod)
@@ -107,7 +108,9 @@ class RodRobot(SiteRobot):
         paths = {a.id: [np.asarray(begin[a.id])] for a in arms}
         adr, quat = self._free(rod), np.zeros(4)
         for k in range(1, count + 1):
-            spin = turn_x(turn * k / count)
+            c, s = math.cos(yaw * k / count), math.sin(yaw * k / count)
+            around = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+            spin = around @ turn_x(turn * k / count)
             move = np.asarray(shift) * k / count
             mujoco.mju_mat2Quat(quat, (spin @ facing).ravel())
             self.plan.qpos[adr : adr + 3] = centre + move
@@ -124,9 +127,9 @@ class RodRobot(SiteRobot):
                 return None
         return {i: np.array(p) for i, p in paths.items()}
 
-    def _swing(self, rod, turn, shift, allowed, speed=0.4):
+    def _swing(self, rod, turn, shift, allowed, speed=0.4, yaw=0.0):
         arms = [self.arms[i] for i in HOOKS]
-        paths = self._swing_path(arms, rod, turn, shift, allowed)
+        paths = self._swing_path(arms, rod, turn, shift, allowed, yaw=yaw)
         if paths is None:
             raise DualBodyError(f"{rod}: the two hooks cannot turn it together.")
         steps = np.max([np.abs(np.diff(p, axis=0)).max(axis=1) for p in paths.values()], axis=0)
@@ -216,6 +219,12 @@ class RodRobot(SiteRobot):
         along = facing[:, 1]
         return goal - at, slope - math.atan2(along[2], along[1])
 
+    def _askew(self, rod):
+        """How far a held rod must yaw to lie along the wall, one end no nearer than the other."""
+        a, b = self.crane.rod_ends(rod)
+        wall, bar = b - a, self.pose(rod)[1][:, 1]
+        return float(bar[0] / bar[1] - wall[0] / wall[1])
+
     def hang_rod(self, rod, allowed):
         """Bring a hooked rod to the wall, over the bracket lips, and let its weight seat it."""
         off, _ = self._off(rod)
@@ -224,19 +233,22 @@ class RodRobot(SiteRobot):
         self.stabilizers(True, allowed)
         off, _ = self._off(rod)
         self.carriage(3.0, allowed, lift=self.lift_height() + off[2] + OVER_LIP)
-        for stage in range(5):
+        for stage in range(9):
             off, slope = self._off(rod)
             off = off + [-0.10 if stage < 2 else 0.0, 0, OVER_LIP]
-            if stage > 2 and np.abs(off).max() < 0.0015 and abs(slope) < 0.0006:
+            askew = self._askew(rod)
+            if stage > 2 and np.abs(off).max() < 0.0015 and max(abs(slope), abs(askew)) < 0.0004:
                 break
-            self.carriage(1.5, allowed, reach=float(self._forks[0]) + off[0])
-            self._swing(rod, slope, [0, off[1], off[2]], allowed, 0.1)
+            if abs(off[0]) > 0.001:
+                self.carriage(1.5, allowed, reach=float(self._forks[0]) + off[0])
+                askew = self._askew(rod)
+            self._swing(rod, slope, [0, off[1], off[2]], allowed, 0.1, yaw=askew)
         self.load_rests = frozenset(self.crane.rods[rod].parts)  # it lands in their brackets
         self.carriage(3.0, allowed, lift=self.lift_height() - OVER_LIP - 0.004)
         self.hold(0.3, allowed)
         # The hooks leave square to the rod and centred in the spools, so nothing catches. As they
         # let go the rod slides down a little, until its upper head bears on its bracket.
-        for drop in (0.004, UNDER):
+        for drop in (0.004, 0.003, 0.003, UNDER):
             axes = self.pose(rod)[1]
             aside = -self._hook_offset(rod) * axes[:, 1]
             self._swing(rod, 0.0, aside - drop * axes[:, 2], allowed, 0.1)
@@ -256,6 +268,7 @@ class RodRobot(SiteRobot):
             rod,
             "a_right+b_left",
             off_seat_mm=round(float(np.linalg.norm(off)) * 1000, 2),
+            roll_deg=round(math.degrees(self.roll(rod)), 2),
         )
 
     def _hook_offset(self, rod):
@@ -267,11 +280,16 @@ class RodRobot(SiteRobot):
             off.append(axes[:, 1] @ (tool + facing @ HOOK_SEAT - at) - spool)
         return float(np.mean(off))
 
+    def roll(self, rod):
+        """How far a rod has turned about its own length, in radians."""
+        return math.acos(min(1.0, float(self.pose(rod)[1][0, 0])))
+
     def seated(self, rod):
-        """Both ends rest in their brackets and nothing else holds the rod."""
+        """Both ends rest in their brackets, with the rod the right way up."""
         off, slope = self._off(rod)
         ends = [self._touching(rod, part) for part in self.crane.rods[rod].parts]
-        return all(ends) and np.linalg.norm(off) < SEAT_OFF and abs(slope) < 0.005
+        upright = self.roll(rod) < 0.06
+        return all(ends) and upright and np.linalg.norm(off) < SEAT_OFF and abs(slope) < 0.005
 
     # Drivers ---------------------------------------------------------------------------------
 
@@ -350,7 +368,7 @@ class RodRobot(SiteRobot):
             return all(self.crane.rod_tension(rod) >= ROD_TENSION for rod in rods)
 
         self.beam = rods[0]
-        self._until(tight, 12.0, "a rod did not come tight")
+        self._until(tight, 18.0, "a rod did not come tight")
         self._spin_drivers(0.0)
         self.hold(0.5)
         self.crane.accept_rods(rods, off, before)
