@@ -1,5 +1,7 @@
 # Mnehmos · Robotic Workshop
 
+**[Steel building erection](docs/erection/README.md)** · [Watch the four-arm forklift install an eave beam](docs/erection/Eave.mp4)
+
 One fixed arm. Six scattered wrenches. One verified outcome.
 
 A Python + MuJoCo demonstration in which a Franka Panda physically picks up six metric

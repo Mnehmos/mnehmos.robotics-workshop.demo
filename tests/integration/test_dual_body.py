@@ -142,3 +142,30 @@ def test_four_roof_members_survive_the_next_lifts_and_tool_return():
     assert robot.belt_ready()
     robot.hold(1.0)
     assert len(robot._check_bay(4)) == 4
+
+
+def test_eave_hardware_starts_loose_in_passive_trays():
+    robot = DualBodyRobot(0, "erect")
+    m = robot.model
+    assert not robot.fasteners
+    for tag in ("00", "01", "10", "11"):
+        for part in ("bolt", "nut"):
+            name = part + tag
+            assert m.joint(name).type[0] == mujoco.mjtJoint.mjJNT_FREE
+            assert m.body_gravcomp[m.body(name).id] == 0
+            assert abs(robot.pose(name)[0][0] - robot.pose("tray" + tag)[0][0]) < 0.001
+        assert abs(robot.data.joint("travel" + tag).qpos[0]) < 0.001
+        assert m.joint("travel" + tag).id not in m.actuator_trnid[:, 0]
+
+
+@pytest.mark.scenario
+def test_forklift_fasten_and_withdraw():
+    robot = DualBodyRobot(0, "erect")
+    robot.demonstrate_roof(0)
+    fastened = [row for row in robot.receipts if row["action"] == "fasten"]
+    assert {row["subject"] for row in fastened} == {"bolt00", "bolt01", "bolt10", "bolt11"}
+    assert robot.belt_ready()
+    for row in fastened:
+        assert row["evidence"]["travel_mm"] > 100
+        assert robot._touching(row["subject"], "beam")
+        assert robot._touching(row["evidence"]["nut"], "base" + row["subject"][-2:])
