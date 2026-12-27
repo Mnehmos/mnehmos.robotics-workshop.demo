@@ -16,24 +16,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import mujoco
 import numpy as np
 
+from workshop.robotics.dual_body import SCALE
 from workshop.robotics.dual_body_control import DualBodyError, DualBodyRobot
 
 SIZE = (720, 1280)
-# (lookat, distance, azimuth, elevation) for each stage of the demonstration.
+# (lookat, distance, azimuth, elevation) for each stage, in the design units of dual_body.py.
 SHOTS = {
-    "Ready": ((0.25, 0, 1.05), 3.7, 152, -14),
-    "Each body": ((0.25, 1.0, 1.10), 1.75, 158, -14),
-    "Four hands": ((0.25, 0, 1.10), 3.7, 150, -13),
-    "Hands go": ((0.25, -1.0, 1.10), 1.75, 200, -16),
-    "Same wrists": ((0.15, 1.0, 1.10), 1.85, 135, -15),
-    "Drivers run": ((0.25, 0, 1.10), 3.5, 165, -13),
-    "Every tool": ((0.25, 0, 1.05), 3.7, 200, -14),
+    "Ready": ((-0.9, 0, 0.75), 4.4, 140, -9),
+    "A tracked": ((-0.55, 0, 0.75), 4.6, 140, -9),
+    "The carrier": ((-0.55, 0, 0.85), 4.7, 128, -9),
+    "The beam goes": ((0.20, 0, 0.95), 3.9, 150, -7),
+    "Each body": ((0.25, 1.0, 1.10), 1.75, 158, -9),
+    "Four hands": ((0.25, 0, 1.10), 3.7, 150, -6),
+    "Hands go": ((0.25, -1.0, 1.10), 1.75, 200, -9),
+    "Same wrists": ((0.15, 1.0, 1.10), 1.85, 135, -9),
+    "Drivers run": ((0.25, 0, 1.10), 3.5, 165, -6),
+    "Every tool": ((0.25, 0, 1.05), 3.7, 200, -7),
 }
 
 
 def shot(stage: str) -> np.ndarray:
     look, distance, azimuth, elevation = next(v for k, v in SHOTS.items() if stage.startswith(k))
-    return np.array([*look, distance, azimuth, elevation], dtype=float)
+    return np.array([*(SCALE * x for x in look), SCALE * distance, azimuth, elevation], dtype=float)
 
 
 def camera_at(view: np.ndarray) -> mujoco.MjvCamera:
