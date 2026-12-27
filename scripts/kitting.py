@@ -14,7 +14,17 @@ from workshop.robotics.kitting import Shop
 from workshop.robotics.relay import Layout
 
 
-def trial(layout, controller, fixture, offline, retire, trace=None, learned=False, batch=False):
+def trial(
+    layout,
+    controller,
+    fixture,
+    offline,
+    retire,
+    trace=None,
+    learned=False,
+    batch=False,
+    prefer_own=False,
+):
     solver = MujocoAdapter(0, scene="002", controller=controller)
     shop = Shop(layout, solver, fixture)
     if batch:
@@ -35,7 +45,7 @@ def trial(layout, controller, fixture, offline, retire, trace=None, learned=Fals
     )
     error = None
     try:
-        placed = shop.run(offline, retire, record if trace else None, weights)
+        placed = shop.run(offline, retire, record if trace else None, weights, prefer_own)
     except MotionError as exc:
         error = str(exc)
         placed = [j for j in sorted(shop.completed) if shop.verify(j)]
@@ -44,6 +54,7 @@ def trial(layout, controller, fixture, offline, retire, trace=None, learned=Fals
         **asdict(layout),
         learned=learned,
         batch=batch,
+        prefer_own=prefer_own,
         decisions=shop.decisions,
         controller=controller,
         fixture=fixture,
@@ -78,7 +89,9 @@ if __name__ == "__main__":
     p.add_argument("--offline", nargs="*", type=int, default=[])
     p.add_argument("--retire", type=int)
     p.add_argument("--batch", action="store_true")
-    p.add_argument("--learned", action="store_true")
+    rule = p.add_mutually_exclusive_group()
+    rule.add_argument("--learned", action="store_true")
+    rule.add_argument("--prefer-own", action="store_true")
     p.add_argument("--trace", type=Path)
     a = p.parse_args()
     if any(i < 0 or i >= a.arms for i in a.offline + ([] if a.retire is None else [a.retire])):
@@ -94,6 +107,7 @@ if __name__ == "__main__":
                 a.trace,
                 a.learned,
                 a.batch,
+                a.prefer_own,
             )
         )
     )

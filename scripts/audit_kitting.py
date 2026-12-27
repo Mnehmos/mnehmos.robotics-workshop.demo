@@ -16,6 +16,13 @@ def audit(row, weights):
     layout = Layout(row["n"], row["pitch"], row["seed"], row["shape"], row["depth"])
     jobs = orders(layout)
     base, yaw, _, _ = layout.geometry()
+    for job, (tool, release) in zip(jobs, row["orders"], strict=True):
+        assert tool == job.tool.id
+        assert release == (100 if row.get("batch") else job.release)
+    assert not (row.get("learned") and row.get("prefer_own"))
+    rejected = set()
+    first_attempts = set()
+    decisions = []
     busy = set()
     held = set()
     offline = set(row["offline"])
@@ -24,6 +31,32 @@ def audit(row, weights):
     counts = [0] * layout.n
     placed = set()
     for t, i, j, event in row["events"]:
+        if event not in ("stored", "offline"):
+            assert i not in offline and i not in busy
+            assert (i, j) not in rejected
+            if (t, i) not in first_attempts and "decisions" in row:
+                first_attempts.add((t, i))
+                options = sorted(
+                    (row["orders"][k][1], k)
+                    for bay in (i, (i - 1) % layout.n)
+                    for k in (2 * bay, 2 * bay + 1)
+                    if row["orders"][k][1] <= t
+                    and bay not in held
+                    and k not in placed
+                    and (i, k) not in rejected
+                )
+                fifo = options[0][1]
+                if row.get("learned"):
+                    options.sort(
+                        key=lambda opt: -predict(features(base, yaw, i, jobs[opt[1]]), weights)
+                    )
+                if row.get("prefer_own"):
+                    options.sort(key=lambda opt: jobs[opt[1]].bay != i)
+                assert options[0][1] == j
+                if len(options) > 1:
+                    decisions.append([t, i, fifo, j])
+            if event != "start":
+                rejected.add((i, j))
         if event == "start":
             assert jobs[j].bay in (i, (i - 1) % layout.n)
             assert t >= row["orders"][j][1] and i not in offline
@@ -48,7 +81,7 @@ def audit(row, weights):
     if row["success"]:
         assert not held and not busy and kits == layout.n
         assert len(starts) == row["grips"] == row["lifts"] == 2 * layout.n
-    decisions = row.get("decisions", [])
+    assert decisions == row.get("decisions", [])
     changes = sum(x != y for _, _, x, y in decisions)
     return changes, len(decisions), float(np.mean(errors)) if errors else None
 
@@ -73,6 +106,8 @@ if __name__ == "__main__":
         inputs, arms = pairs.setdefault(key, (r["orders"], set()))
         assert inputs == r["orders"]
         mode = "learned" if r.get("learned") else r["controller"]
+        if r.get("prefer_own"):
+            mode += "_own"
         assert mode not in arms
         arms.add(mode)
         print(key, mode, r["kits"], r["time_s"], audit(r, weights))

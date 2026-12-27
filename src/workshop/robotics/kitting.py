@@ -316,7 +316,9 @@ class Shop:
         if not self.verify(j):
             raise MotionError(f"bad placement {j}")
 
-    def run(self, offline=(), fail_after=None, capture=None, weights=None):
+    def run(self, offline=(), fail_after=None, capture=None, weights=None, prefer_own=False):
+        if weights is not None and prefer_own:
+            raise ValueError("Select one ranking rule")
         self.guard(self.d)
         disabled = set(offline)
         self.stopped = disabled
@@ -354,7 +356,9 @@ class Shop:
                     )
                     if len(choices) > 1:
                         fifo = choices[0][1]
-                        if weights is not None:
+                        if prefer_own:
+                            choices.sort(key=lambda item: self.jobs[item[1]].bay != i)
+                        elif weights is not None:
                             choices.sort(
                                 key=lambda item: (
                                     -predict(

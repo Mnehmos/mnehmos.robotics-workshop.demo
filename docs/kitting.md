@@ -45,7 +45,7 @@ dispatch. The model sees no arm count, station size or robot ID.
 
 ## Results
 
-The two motion controllers agreed on kit counts in all ten paired cases.
+The two motion controllers agreed on kit counts in all ten initial paired cases.
 Both completed nine entire stations. Of 152 kits per controller across the ten
 cases, 151 passed. These are deliberately selected probes including a development
 case and a structural failure. They do not estimate a population success rate.
@@ -100,6 +100,40 @@ when all jobs arrive together.
 Elapsed times use physics time. The initial display calculation counted one
 extra 10 ms tick at termination. The published logs correct that offset.
 
+
+## Does a simpler queue explain the speedup?
+
+After seeing the two batch results, I added a stronger programmed comparison.
+Arm i first looks for work in bay i. If neither job is available, it can still
+help the adjacent bay. Within a bay, ties follow the original release order and
+job index. Neither controller receives a new route, a larger workspace or a
+different speed limit. The two batch seeds and the retirement case are reused.
+Seed 989 was added after defining this comparison. Its nominal pitch is 0.99 m.
+
+| Case | Uniform, own bay first | Attention, own bay first | Attention, trained ranking |
+|---|---:|---:|---:|
+| 12 batch, 5001 | 44.24 | 45.31 | 35.53 |
+| 24 batch, 811 | 36.21 | 37.12 | 37.12 |
+| 14 retirement, 931 | 54.34 | 56.15 | 53.92 |
+| 12 wide batch, 989 | 47.88 | 48.03 | 54.75 |
+
+Every row completed every kit. The 24-arm speedup over oldest-first disappears
+with the own-bay comparison at fixed motion control. A simple tie break sufficed.
+On the wider station, oldest-first took 45.24 s with uniform IK and 45.33 s with
+attention. The trained ranking took 54.75 s. It encountered three infeasible
+approaches and finished with four arms doing three jobs each. Oldest-first
+encountered two such rejections and had two arms do three jobs each.
+The seed and geometry both changed, so the experiment does not isolate pitch
+as the cause. These cases support transfer of completion, with no reliable
+speed advantage across layouts. All 37 records, including the missing kits,
+are retained.
+
+For the programmed comparisons, repeat the commands for seeds 931, 5001 and
+811 with `--prefer-own`, once with each motion controller. For the wider case
+run `python scripts/kitting.py --shape jitter --batch --arms 12 --seed 989 --pitch .99`
+with both controllers and both programmed queues, then with `--learned`.
+The audit reconstructs the available local jobs and the first attempted candidate
+from recorded event sequences wherever decision fields exist.
 
 ## Reproduction
 
