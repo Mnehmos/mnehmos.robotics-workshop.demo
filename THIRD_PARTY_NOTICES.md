@@ -9,3 +9,7 @@ licensed MIT. Its license is retained in `.specify/UPSTREAM-LICENSE`.
 
 Original code, primitive geometry, and generated text labels use the root MIT license.
 The local Bible skill adapts supplied doctrine; no unidentified upstream package is imported.
+
+`sim/policies/unseen_arms.json` holds joint axes, joint positions, and limits measured from five
+other MuJoCo Menagerie models (UR5e, UR10e, KUKA iiwa 14, Kinova Gen3, xArm7) at the revision
+named in the file. It is used only to evaluate arm policies; no files from those models are included.

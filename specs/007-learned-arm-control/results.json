@@ -1,0 +1,838 @@
+{
+ "kinematic_goals": {
+  "goals_per_arm": 400,
+  "step_budget": 100,
+  "goal_seed": 90001,
+  "training_seeds_per_row": 1,
+  "results": [
+   {
+    "kind": "analytic",
+    "scores": {
+     "arm1": {
+      "reached": 0.635,
+      "median_steps": 23.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.6425,
+      "median_steps": 24.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.56,
+      "median_steps": 36.0,
+      "median_error_mm": 0.0
+     },
+     "iiwa14": {
+      "reached": 0.5825,
+      "median_steps": 29.0,
+      "median_error_mm": 0.0
+     },
+     "gen3": {
+      "reached": 0.59,
+      "median_steps": 31.0,
+      "median_error_mm": 0.0
+     },
+     "ur10e": {
+      "reached": 0.53,
+      "median_steps": 36.0,
+      "median_error_mm": 0.0
+     },
+     "xarm7": {
+      "reached": 0.5275,
+      "median_steps": 33.0,
+      "median_error_mm": 0.018
+     }
+    }
+   },
+   {
+    "kind": "screw",
+    "arms": "all",
+    "seed": 0,
+    "updates": 5000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 18953,
+    "train_seconds": 1415.8,
+    "file": "screw-all-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.7475,
+      "median_steps": 24.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.695,
+      "median_steps": 22.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.3725,
+      "median_steps": 39.0,
+      "median_error_mm": 5.781
+     },
+     "iiwa14": {
+      "reached": 0.63,
+      "median_steps": 31.0,
+      "median_error_mm": 0.0
+     },
+     "gen3": {
+      "reached": 0.645,
+      "median_steps": 32.0,
+      "median_error_mm": 0.0
+     },
+     "ur10e": {
+      "reached": 0.425,
+      "median_steps": 38.0,
+      "median_error_mm": 6.428
+     },
+     "xarm7": {
+      "reached": 0.53,
+      "median_steps": 39.0,
+      "median_error_mm": 0.169
+     }
+    }
+   },
+   {
+    "kind": "screw",
+    "arms": "arm1",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 18953,
+    "train_seconds": 1008.3,
+    "file": "screw-arm1-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.7475,
+      "median_steps": 21.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.725,
+      "median_steps": 22.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.285,
+      "median_steps": 51.0,
+      "median_error_mm": 21.381
+     },
+     "iiwa14": {
+      "reached": 0.615,
+      "median_steps": 30.0,
+      "median_error_mm": 0.0
+     },
+     "gen3": {
+      "reached": 0.64,
+      "median_steps": 32.0,
+      "median_error_mm": 0.0
+     },
+     "ur10e": {
+      "reached": 0.3375,
+      "median_steps": 47.0,
+      "median_error_mm": 23.96
+     },
+     "xarm7": {
+      "reached": 0.4275,
+      "median_steps": 42.0,
+      "median_error_mm": 2.937
+     }
+    }
+   },
+   {
+    "kind": "screw",
+    "arms": "arm2",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 18953,
+    "train_seconds": 1151.7,
+    "file": "screw-arm2-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.75,
+      "median_steps": 21.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.725,
+      "median_steps": 22.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.2175,
+      "median_steps": 45.0,
+      "median_error_mm": 54.52
+     },
+     "iiwa14": {
+      "reached": 0.6325,
+      "median_steps": 31.0,
+      "median_error_mm": 0.0
+     },
+     "gen3": {
+      "reached": 0.6175,
+      "median_steps": 31.0,
+      "median_error_mm": 0.0
+     },
+     "ur10e": {
+      "reached": 0.2525,
+      "median_steps": 44.0,
+      "median_error_mm": 64.95
+     },
+     "xarm7": {
+      "reached": 0.3775,
+      "median_steps": 40.0,
+      "median_error_mm": 9.076
+     }
+    }
+   },
+   {
+    "kind": "screw",
+    "arms": "both",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 18953,
+    "train_seconds": 797.1,
+    "file": "screw-both-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.7425,
+      "median_steps": 21.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.7175,
+      "median_steps": 22.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.2775,
+      "median_steps": 45.0,
+      "median_error_mm": 21.999
+     },
+     "iiwa14": {
+      "reached": 0.62,
+      "median_steps": 29.5,
+      "median_error_mm": 0.0
+     },
+     "gen3": {
+      "reached": 0.6125,
+      "median_steps": 30.0,
+      "median_error_mm": 0.0
+     },
+     "ur10e": {
+      "reached": 0.335,
+      "median_steps": 44.0,
+      "median_error_mm": 15.438
+     },
+     "xarm7": {
+      "reached": 0.415,
+      "median_steps": 40.5,
+      "median_error_mm": 4.065
+     }
+    }
+   },
+   {
+    "kind": "screw",
+    "arms": "fleet",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 18953,
+    "train_seconds": 801.4,
+    "file": "screw-fleet-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.7,
+      "median_steps": 28.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.655,
+      "median_steps": 27.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.3375,
+      "median_steps": 43.0,
+      "median_error_mm": 8.785
+     },
+     "iiwa14": {
+      "reached": 0.5925,
+      "median_steps": 34.0,
+      "median_error_mm": 0.011
+     },
+     "gen3": {
+      "reached": 0.6,
+      "median_steps": 34.0,
+      "median_error_mm": 0.001
+     },
+     "ur10e": {
+      "reached": 0.37,
+      "median_steps": 38.5,
+      "median_error_mm": 9.334
+     },
+     "xarm7": {
+      "reached": 0.5175,
+      "median_steps": 45.0,
+      "median_error_mm": 0.316
+     }
+    }
+   },
+   {
+    "kind": "screw",
+    "arms": "both",
+    "seed": 0,
+    "updates": 1500,
+    "batch": 128,
+    "horizon": 12,
+    "travel": 0.02,
+    "parameters": 18953,
+    "train_seconds": 431.9,
+    "file": "arm_policy.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.7575,
+      "median_steps": 20.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.725,
+      "median_steps": 21.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.2675,
+      "median_steps": 45.0,
+      "median_error_mm": 29.699
+     },
+     "iiwa14": {
+      "reached": 0.6425,
+      "median_steps": 29.0,
+      "median_error_mm": 0.0
+     },
+     "gen3": {
+      "reached": 0.645,
+      "median_steps": 29.5,
+      "median_error_mm": 0.0
+     },
+     "ur10e": {
+      "reached": 0.27,
+      "median_steps": 46.0,
+      "median_error_mm": 45.969
+     },
+     "xarm7": {
+      "reached": 0.375,
+      "median_steps": 42.0,
+      "median_error_mm": 25.199
+     }
+    },
+    "note": "shipped"
+   },
+   {
+    "kind": "token",
+    "arms": "arm1",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "travel": 0.0,
+    "parameters": 20797,
+    "train_seconds": 1500.8,
+    "file": "token-arm1-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.705,
+      "median_steps": 30.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.665,
+      "median_steps": 30.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 398.629
+     },
+     "iiwa14": {
+      "reached": 0.235,
+      "median_steps": 55.0,
+      "median_error_mm": 21.228
+     },
+     "gen3": {
+      "reached": 0.0925,
+      "median_steps": 74.0,
+      "median_error_mm": 83.159
+     },
+     "ur10e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 571.732
+     },
+     "xarm7": {
+      "reached": 0.015,
+      "median_steps": 80.5,
+      "median_error_mm": 197.113
+     }
+    }
+   },
+   {
+    "kind": "token",
+    "arms": "arm2",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "travel": 0.0,
+    "parameters": 20797,
+    "train_seconds": 1432.2,
+    "file": "token-arm2-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.7025,
+      "median_steps": 30.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.7,
+      "median_steps": 31.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.0025,
+      "median_steps": 75.0,
+      "median_error_mm": 486.736
+     },
+     "iiwa14": {
+      "reached": 0.2225,
+      "median_steps": 57.0,
+      "median_error_mm": 19.829
+     },
+     "gen3": {
+      "reached": 0.11,
+      "median_steps": 70.5,
+      "median_error_mm": 49.927
+     },
+     "ur10e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 675.548
+     },
+     "xarm7": {
+      "reached": 0.02,
+      "median_steps": 71.0,
+      "median_error_mm": 231.823
+     }
+    }
+   },
+   {
+    "kind": "token",
+    "arms": "both",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 20797,
+    "train_seconds": 655.8,
+    "file": "token-both-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.695,
+      "median_steps": 28.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.675,
+      "median_steps": 30.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 364.359
+     },
+     "iiwa14": {
+      "reached": 0.2375,
+      "median_steps": 59.0,
+      "median_error_mm": 22.83
+     },
+     "gen3": {
+      "reached": 0.0475,
+      "median_steps": 68.0,
+      "median_error_mm": 137.006
+     },
+     "ur10e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 451.806
+     },
+     "xarm7": {
+      "reached": 0.01,
+      "median_steps": 91.5,
+      "median_error_mm": 185.314
+     }
+    }
+   },
+   {
+    "kind": "token",
+    "arms": "fleet",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 20797,
+    "train_seconds": 648.2,
+    "file": "token-fleet-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.4875,
+      "median_steps": 54.0,
+      "median_error_mm": 0.512
+     },
+     "arm2": {
+      "reached": 0.48,
+      "median_steps": 54.5,
+      "median_error_mm": 0.829
+     },
+     "ur5e": {
+      "reached": 0.1375,
+      "median_steps": 68.0,
+      "median_error_mm": 43.099
+     },
+     "iiwa14": {
+      "reached": 0.3425,
+      "median_steps": 60.0,
+      "median_error_mm": 5.583
+     },
+     "gen3": {
+      "reached": 0.375,
+      "median_steps": 61.0,
+      "median_error_mm": 3.024
+     },
+     "ur10e": {
+      "reached": 0.2025,
+      "median_steps": 70.0,
+      "median_error_mm": 51.871
+     },
+     "xarm7": {
+      "reached": 0.165,
+      "median_steps": 75.0,
+      "median_error_mm": 19.175
+     }
+    }
+   },
+   {
+    "kind": "mlp",
+    "arms": "arm1",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "travel": 0.0,
+    "parameters": 582663,
+    "train_seconds": 611.6,
+    "file": "mlp-arm1-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.77,
+      "median_steps": 24.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.7725,
+      "median_steps": 24.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 529.191
+     },
+     "iiwa14": {
+      "reached": 0.2075,
+      "median_steps": 50.0,
+      "median_error_mm": 125.597
+     },
+     "gen3": {
+      "reached": 0.0225,
+      "median_steps": 73.0,
+      "median_error_mm": 436.341
+     },
+     "ur10e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 729.661
+     },
+     "xarm7": {
+      "reached": 0.0275,
+      "median_steps": 87.0,
+      "median_error_mm": 267.576
+     }
+    }
+   },
+   {
+    "kind": "mlp",
+    "arms": "arm2",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "travel": 0.0,
+    "parameters": 582663,
+    "train_seconds": 606.2,
+    "file": "mlp-arm2-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.755,
+      "median_steps": 23.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.76,
+      "median_steps": 23.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 602.04
+     },
+     "iiwa14": {
+      "reached": 0.1725,
+      "median_steps": 47.0,
+      "median_error_mm": 138.699
+     },
+     "gen3": {
+      "reached": 0.0175,
+      "median_steps": 79.0,
+      "median_error_mm": 457.661
+     },
+     "ur10e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 849.037
+     },
+     "xarm7": {
+      "reached": 0.0225,
+      "median_steps": 62.0,
+      "median_error_mm": 295.048
+     }
+    }
+   },
+   {
+    "kind": "mlp",
+    "arms": "both",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 582663,
+    "train_seconds": 319.9,
+    "file": "mlp-both-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.7675,
+      "median_steps": 24.0,
+      "median_error_mm": 0.0
+     },
+     "arm2": {
+      "reached": 0.76,
+      "median_steps": 24.0,
+      "median_error_mm": 0.0
+     },
+     "ur5e": {
+      "reached": 0.0025,
+      "median_steps": 70.0,
+      "median_error_mm": 583.067
+     },
+     "iiwa14": {
+      "reached": 0.2125,
+      "median_steps": 52.0,
+      "median_error_mm": 114.215
+     },
+     "gen3": {
+      "reached": 0.01,
+      "median_steps": 81.0,
+      "median_error_mm": 421.036
+     },
+     "ur10e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 825.182
+     },
+     "xarm7": {
+      "reached": 0.0425,
+      "median_steps": 79.0,
+      "median_error_mm": 239.817
+     }
+    }
+   },
+   {
+    "kind": "mlp",
+    "arms": "fleet",
+    "seed": 0,
+    "updates": 3000,
+    "batch": 128,
+    "horizon": 12,
+    "parameters": 582663,
+    "train_seconds": 467.7,
+    "file": "mlp-fleet-0.npz",
+    "scores": {
+     "arm1": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 377.594
+     },
+     "arm2": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 373.212
+     },
+     "ur5e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 469.796
+     },
+     "iiwa14": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 295.588
+     },
+     "gen3": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 398.359
+     },
+     "ur10e": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 667.204
+     },
+     "xarm7": {
+      "reached": 0.0,
+      "median_steps": null,
+      "median_error_mm": 350.355
+     }
+    }
+   }
+  ]
+ },
+ "scene_001_physics": {
+  "seeds": [
+   0,
+   1,
+   2,
+   7,
+   19,
+   42,
+   73,
+   101,
+   2026,
+   9999
+  ],
+  "neural_complete": 10,
+  "analytic_complete": 10
+ },
+ "scene_002_physics": {
+  "neural": [
+   {
+    "seed": 0,
+    "stored": 21,
+    "complete": false,
+    "simulation_seconds": 284.7,
+    "error": "arm_environment: left_finger / wrench_m12; Contact class or depth is not recoverable",
+    "controller": {
+     "policy": "arm_policy.npz",
+     "kind": "screw",
+     "trained_on": "both",
+     "parameters": 18953,
+     "solves": 644,
+     "unreachable": 1,
+     "decisions": 24374
+    }
+   },
+   {
+    "seed": 1,
+    "stored": 33,
+    "complete": false,
+    "simulation_seconds": 592.2,
+    "error": "arm_environment: a2_right_finger / sae_rack; Contact class or depth is not recoverable",
+    "controller": {
+     "policy": "arm_policy.npz",
+     "kind": "screw",
+     "trained_on": "both",
+     "parameters": 18953,
+     "solves": 795,
+     "unreachable": 8,
+     "decisions": 31706
+    }
+   },
+   {
+    "seed": 2,
+    "stored": 37,
+    "complete": true,
+    "simulation_seconds": 629.0,
+    "error": null,
+    "controller": {
+     "policy": "arm_policy.npz",
+     "kind": "screw",
+     "trained_on": "both",
+     "parameters": 18953,
+     "solves": 832,
+     "unreachable": 2,
+     "decisions": 32447
+    }
+   },
+   {
+    "seed": 7,
+    "stored": 36,
+    "complete": false,
+    "simulation_seconds": 592.9,
+    "error": "Every arm is idle but 1 tools are not stored: wrench_sae_eleven_sixteenths (set aside after repeated blockers: wrench_sae_eleven_sixteenths)",
+    "controller": {
+     "policy": "arm_policy.npz",
+     "kind": "screw",
+     "trained_on": "both",
+     "parameters": 18953,
+     "solves": 737,
+     "unreachable": 2,
+     "decisions": 28869
+    }
+   }
+  ],
+  "analytic": [
+   {
+    "seed": 0,
+    "stored": 37,
+    "complete": true,
+    "simulation_seconds": 575
+   },
+   {
+    "seed": 1,
+    "stored": 37,
+    "complete": true,
+    "simulation_seconds": 613
+   },
+   {
+    "seed": 2,
+    "stored": 37,
+    "complete": true,
+    "simulation_seconds": 583
+   },
+   {
+    "seed": 7,
+    "stored": 37,
+    "complete": true,
+    "simulation_seconds": 625
+   }
+  ]
+ }
+}

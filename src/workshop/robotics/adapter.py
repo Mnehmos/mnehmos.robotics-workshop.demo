@@ -18,6 +18,7 @@ from dataclasses import dataclass
 import mujoco
 import numpy as np
 
+from workshop.learning.policy import ArmPolicy
 from workshop.scenes import SceneManifest, get_scene
 from workshop.world.catalog import PEG_GRASP_SHIFT, grip_shift, rest_half_height
 from workshop.world.layout import footprint, overlaps, random_layout, sample_scatter
@@ -109,7 +110,15 @@ class MotionSegment:
 
 
 class MujocoAdapter:
-    def __init__(self, seed: int = 7, scene: str = "001", scatter: str = "clear"):
+    def __init__(
+        self,
+        seed: int = 7,
+        scene: str = "001",
+        scatter: str = "clear",
+        policy: ArmPolicy | None = None,
+    ):
+        """``policy`` replaces the analytic inverse kinematics with a trained network."""
+        self.policy = policy
         self.manifest: SceneManifest = get_scene(scene)
         self.profile_name = scatter
         self.model = mujoco.MjModel.from_xml_string(build_scene(manifest=self.manifest))
@@ -131,6 +140,9 @@ class MujocoAdapter:
                 grip_ctrl=self.model.actuator(f"{prefix}actuator8").id,
                 finger_joints=(f"{prefix}finger_joint1", f"{prefix}finger_joint2"),
             )
+            if policy is not None:
+                base_id = self.model.body(f"{prefix}link0").id
+                policy.register(spec.id, self.model, joints, self.arms[spec.id].site_id, base_id)
         self._hinge_qpos = None
         self._hinge_ctrl = None
         if any(arm.spec.mount == "pedestal_hinge" for arm in self.arms.values()):
@@ -149,6 +161,16 @@ class MujocoAdapter:
                 pass
         self.robot_mask = np.zeros(self.model.nbody, dtype=bool)
         self.robot_mask[list(robot_bodies)] = True
+        self._own_bodies = {
+            spec.id: np.isin(
+                np.arange(self.model.nbody),
+                [
+                    self.model.body(f"{spec.prefix}{name}").id
+                    for name in (*[f"link{i}" for i in range(8)], "hand")
+                ],
+            )
+            for spec in self.manifest.arms
+        }
         finger_ids = set()
         for spec in self.manifest.arms:
             for name in ("left_finger", "right_finger"):
@@ -980,6 +1002,8 @@ class MujocoAdapter:
         )
         if not any(np.allclose(aimed, seed) for seed in seeds):
             seeds.append(aimed)
+        if self.policy is not None:
+            return self._policy_joints(arm, base, seeds, position, target)
         for seed in seeds:
             q = seed.copy()
             for _ in range(250):
@@ -997,6 +1021,36 @@ class MujocoAdapter:
                 update *= min(1.0, 0.12 / max(float(np.max(np.abs(update))), 1e-9))
                 q = np.clip(q + update, arm.limits[:, 0] + 0.015, arm.limits[:, 1] - 0.015)
         raise MotionError(f"No legal IK solution for {position.round(4).tolist()}")
+
+    def _policy_joints(self, arm: ArmRuntime, base, seeds, position, target) -> np.ndarray:
+        """The network's smallest move that MuJoCo confirms reaches the pose without self-contact.
+
+        There is no analytic fallback: a pose the network cannot reach is unreachable. The peg for
+        wrench_m8 is folded close to arm 1's base, where the network's first choice put link 5
+        into link 1 (scene 002, seed 0, 2/37); it is trained on kinematics, not on volumes.
+        """
+        proposals = self.policy.propose(
+            arm.spec.id, base.xpos, base.xmat.reshape(3, 3), seeds, position, target
+        )
+        own = self._own_bodies[arm.spec.id]
+        for q in proposals:
+            self.scratch.qpos[arm.qpos] = q
+            mujoco.mj_kinematics(self.model, self.scratch)
+            error_p = position - self.scratch.site_xpos[arm.site_id]
+            error_r = rotation_error(target, self.scratch.site_xmat[arm.site_id].reshape(3, 3))
+            if np.linalg.norm(error_p) >= 0.0004 or np.linalg.norm(error_r) >= 0.003:
+                continue
+            mujoco.mj_comPos(self.model, self.scratch)
+            mujoco.mj_collision(self.model, self.scratch)
+            contacts = self.scratch.contact
+            a = self.model.geom_bodyid[contacts.geom1]
+            b = self.model.geom_bodyid[contacts.geom2]
+            if not np.any(own[a] & own[b] & (contacts.dist < -0.0005)):
+                return q
+        raise MotionError(
+            f"The policy found no joints for {position.round(4).tolist()} "
+            f"({len(proposals)} proposals rejected)"
+        )
 
     # --------------------------------------------------------------- contacts
 
