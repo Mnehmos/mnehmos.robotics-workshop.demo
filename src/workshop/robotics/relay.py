@@ -67,8 +67,8 @@ def plan(layout, solver, observed_xy=None):
     return np.swapaxes(paths, 0, 1)
 
 
-def build(layout, visual=False):
-    base, yaw, pads, angles = layout.geometry()
+def station_xml(layout, visual=False):
+    base, yaw, _, _ = layout.geometry()
     root = _scene_skeleton(SCENE_001)
     root.find("size").attrib.clear()
     root.find("size").set("memory", "128M")
@@ -109,6 +109,13 @@ def build(layout, visual=False):
         for item in assets.findall("mesh"):
             if item.get("name") not in used:
                 assets.remove(item)
+    return root
+
+
+def build(layout, visual=False):
+    root = station_xml(layout, visual)
+    world = root.find("worldbody")
+    _, _, pads, angles = layout.geometry()
     for i, p in enumerate(pads):
         ET.SubElement(
             world,

@@ -190,3 +190,15 @@ decisions, results, and the roadmap. The root `AGENTS.md` is the engineering con
 
 Original code is MIT licensed. The Panda retains its Apache-2.0 license and per-file
 SHA-256 provenance. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Shared tool kitting
+
+[Watch the 12-arm run](docs/Kitting.mp4) or [inspect the paired trials](docs/kitting.md).
+Each bay needs its own metric wrench and torpedo level. Neighboring arms can cover
+each other's work as orders open and robots leave service.
+
+```sh
+uv run python scripts/kitting.py --fixture --retire 3 --trace kits.npz
+uv run --extra video python scripts/render_kitting.py kits.npz kits.mp4
+uv run python scripts/kitting.py --arms 14 --shape jitter --seed 214 --retire 6 --learned
+```
