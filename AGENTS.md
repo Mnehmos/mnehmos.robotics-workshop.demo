@@ -7,6 +7,8 @@ Read `specs/001-hardmount-wrench-rack/spec.md`, its plan, and
   correct holders. Scene 002: all 37 catalog tools stored by two arms moving at the same
   time, handing tools the storing arm cannot reach across a two-spot pad
   (`specs/004-dual-arm-handoff/`, `docs/decisions/004-dual-arm-handoff.md`).
+- The dual-body robot (`specs/008-dual-body-tool-belt/`, `scripts/run_dual_body.py`) is a separate
+  scene: four wrists swap belt tools through contact-only locks and share one beam lift.
 - The first-bay erection (`specs/009-first-bay-erection/`, `scripts/erect_bay.py`) is a separate
   full-scale scene. Steel is held by clamp contact; constraints only stand for bolts, after a
   measured fit check.

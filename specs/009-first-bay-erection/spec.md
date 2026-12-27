@@ -27,11 +27,19 @@ joined by eight roof beams. The result stands with the crane let go.
 - **FR-009** The crane's combined centre of gravity must stay inside its outriggers.
 - **FR-010** Delivery positions vary by seed (8 mm, 1 mrad).
 
+- **FR-011** With the robot on site, crane and robot share one physics state. The robot sets the
+  four left roof beams from beams the crane hands over, and the crane sets the right four.
+- **FR-012** The robot measures bolt-hole offsets above the seats and corrects them before
+  lowering. Its beams pass the same bolting gate, and it lets go only after both ends are bolted.
+- **FR-013** Contact between the two machines, or between either and unrelated steel, stops the run.
+
 ## Acceptance
 
 - **SC-001** Seeds 0 to 3 bolt all 26 joints. Evidence: `results.json`.
 - **SC-002** A 2 kN push at one eave, along the building, moves the finished bay under 5 mm.
 - **SC-003** The same push with every bolt removed brings it down (negative control).
+- **SC-004** With the robot, seeds 0 and 1 bolt all 26 joints and every belt tool returns to its
+  holster. Evidence: `results-robot.json`.
 
 ## Out of scope
 

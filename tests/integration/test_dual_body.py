@@ -1,0 +1,110 @@
+import mujoco
+import numpy as np
+import pytest
+
+from workshop.robotics.dual_body import BODIES, HOLSTERS, arm_prefix, build_dual_body, tool_name
+from workshop.robotics.dual_body_control import DualBodyError, DualBodyRobot
+from workshop.robotics.reach_forklift import boom_joints
+
+
+def test_two_bodies_each_have_a_belt_and_two_attachment_points():
+    model = mujoco.MjModel.from_xml_string(build_dual_body())
+    for body in BODIES:
+        assert model.body(f"{body}_torso").id > 0
+        for side in ("left", "right"):
+            assert model.site(f"{arm_prefix(body, side)}flange").id >= 0
+        for holster in HOLSTERS:
+            assert model.body(f"{body}_{holster.name}_holster").id > 0
+            joint = model.joint(f"free_{tool_name(body, holster)}")
+            assert joint.type[0] == mujoco.mjtJoint.mjJNT_FREE
+
+
+def test_nothing_but_contact_can_hold_a_tool():
+    model = mujoco.MjModel.from_xml_string(build_dual_body())
+    assert model.neq == 0  # no weld, connect, or coupling anywhere
+    for body in BODIES:
+        for holster in HOLSTERS:
+            root = model.body(tool_name(body, holster)).id
+            assert not model.body_gravcomp[model.body_rootid == root].any()
+
+
+def test_a_locked_hand_falls_when_its_pawls_open():
+    robot = DualBodyRobot(0)
+    arm = robot.arms["a_left"]
+    robot.attach({"a_left": "clamp"})
+    before = robot.pose(arm.attached)[0][2]
+    robot.hold(0.5)
+    assert abs(robot.pose(arm.attached)[0][2] - before) < 0.001
+    robot._pawls([arm], False)
+    robot._collision = lambda *args: None  # the dropped hand may brush the robot
+    robot.hold(0.4)
+    assert before - robot.pose(arm.attached)[0][2] > 0.05
+    with pytest.raises(DualBodyError, match="not locked"):
+        robot._check_attached(arm)
+
+
+def test_the_beam_is_a_real_structural_section():
+    model = mujoco.MjModel.from_xml_string(build_dual_body())
+    beam = model.body("beam")
+    assert beam.mass[0] == pytest.approx(38.7 * 5.8, rel=1e-3)  # W12x26, 5.8 m
+    assert model.body_gravcomp[beam.id] == 0
+
+
+def test_the_forklift_will_not_drive_on_its_stabilizers():
+    robot = DualBodyRobot(0)
+    robot.stabilizers(True)
+    with pytest.raises(DualBodyError, match="stabilizers"):
+        robot.drive(0.0)
+
+
+def test_the_boom_keeps_the_forks_level_on_a_straight_lift():
+    robot = DualBodyRobot(0)
+    start, _ = robot.pose("yoke")
+    robot.stabilizers(True)
+    robot.carriage(4.0, lift=2.0)
+    here, facing = robot.pose("yoke")
+    assert here - start == pytest.approx([0, 0, 2.0], abs=0.01)
+    assert facing[2, 2] == pytest.approx(1.0, abs=1e-5)
+    with pytest.raises(DualBodyError, match="outside its travel"):
+        robot.carriage(1.0, reach=6.0)
+
+
+def test_reaching_out_brings_the_tipping_edge_closer():
+    robot = DualBodyRobot(0)
+    margins = []
+    for reach in (0.0, 1.0, 2.0):
+        for name, value in boom_joints(reach / 2, 1.0).items():
+            robot.data.joint(name).qpos[0] = value * (2 if name.startswith("boom_") else 1)
+        mujoco.mj_forward(robot.model, robot.data)
+        robot.data.qacc[:] = 0
+        margins.append(robot.balance())
+    assert margins[0] > margins[1] > margins[2] > 0.3
+
+
+@pytest.mark.scenario
+@pytest.mark.parametrize("seed, seat", [(4, 0), (7, 3)])
+def test_roof_beam_is_set_on_its_seats(seed, seat):
+    # Both seeds once hung a clamp crooked: it had slid in its bore on the way to the belt.
+    robot = DualBodyRobot(seed, "roof")
+    robot.demonstrate_roof(seat)
+    (placed,) = (r["evidence"] for r in robot.receipts if r["action"] == "set_roof_beam")
+    assert abs(placed["across_error_mm"]) < 5
+    assert placed["tipping_margin_m"] > 1.0
+    assert not any(robot._touching("beam", f"{arm}_clamp") for arm in robot.arms)
+    assert robot.belt_ready()
+
+
+@pytest.mark.scenario
+@pytest.mark.parametrize("seed", [0, 5])
+def test_full_belt_and_beam_sequence(seed):
+    # Both seeds once jammed a hand on its fork: servo sag left it 1.9 mm off the slot.
+    robot = DualBodyRobot(seed)
+    robot.demonstrate()
+    actions = [receipt["action"] for receipt in robot.receipts]
+    assert actions.count("attach") == actions.count("stow") == 8
+    assert "lift" in actions and "lower" in actions
+    drives = [r["evidence"] for r in robot.receipts if r["action"] == "drive"]
+    assert [("beam" in drive["carrying"]) for drive in drives] == [False, True, True]
+    assert min(drive["least_tipping_margin_m"] for drive in drives) > 1.0
+    assert robot.belt_ready()
+    assert np.abs(robot.data.qvel).max() < 0.05

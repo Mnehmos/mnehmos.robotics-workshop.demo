@@ -25,6 +25,7 @@ import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 from workshop.robotics.erection import build_erection  # noqa: E402
+from workshop.robotics.first_bay import compile_first_bay  # noqa: E402
 
 FPS = 30
 JOINTS = 26
@@ -39,6 +40,69 @@ VIEWS = {
     "roof": ((0.0, 4.6, 2.4), 22.0, 56.0, -24.0),
     "hero": ((0.0, 3.0, 2.6), 21.5, 65.0, -11.0),
 }
+
+# With the robot on site the frames go up quicker on screen, and the camera follows the robot.
+ROBOT_VIEWS = {
+    "equip": ((-14.2, 2.3, 1.9), 11.0, 128.0, -12.0),
+    "takes": ((-10.4, 3.0, 3.7), 20.0, 66.0, -12.0),
+    "sets": ((-5.0, 2.6, 4.2), 20.5, 50.0, -15.0),
+    "hangs": ((-14.2, 2.3, 1.9), 11.0, 128.0, -12.0),
+    "both": ((-4.5, 3.0, 2.4), 27.0, 62.0, -12.0),
+}
+VIEW_OF = {"returns": "takes", "backs": "takes"}
+
+
+def robot_timeline(events, end):
+    """Frames in brief, then the roof, captioned with what each machine is doing."""
+    start = next(e["time"] for e in events if e["text"].startswith("Robot"))
+    before = [e for e in events if e["time"] < start]
+    rows = [(t, text, "", rate, view) for t, text, _, rate, view in timeline(before, start, 2.0)]
+    camera, seen = rows[-1][4] if rows else None, 0
+    jobs = [e for e in events if e["text"].startswith(("Robot", "First"))]
+    # Follow it back to the stands once its beam is bolted and the hands are off.
+    done = {e["bolted"]: e["time"] for e in events if "bolted" in e}
+    jobs += [
+        {"time": t + 8.0, "text": "Robot returns for its next beam"}
+        for name, t in done.items()
+        if name.startswith("beam_l") and name.endswith("_b") and t + 8.0 < end
+    ]
+    jobs.sort(key=lambda e: e["time"])
+    last = [job for job in jobs if job["text"].startswith("Robot returns")][-1:]
+    for job in last:
+        job["text"] = "Robot backs out"
+    for i, job in enumerate(jobs):
+        stop = jobs[i + 1]["time"] if i + 1 < len(jobs) else end
+        words = job["text"].split()
+        action = "equip" if "belts" in job["text"] and words[1] == "takes" else words[1]
+        final = words[0] == "First"
+        seen += action == "takes"
+        rate = 1.0 if final else 4.0 if seen < 2 else 9.0
+        look = ROBOT_VIEWS["both" if final else VIEW_OF.get(action, action)]
+        target = np.array([*look[0], *look[1:]])
+        begin = target if camera is None else camera
+        n = max(1, round((stop - job["time"]) / rate * FPS))
+        for k in range(n):
+            s = min(1.0, k / (2.0 * FPS))
+            s = s * s * (3 - 2 * s)
+            camera = begin + s * (target - begin)
+            time = job["time"] + k / n * (stop - job["time"])
+            crane = [
+                e["text"]
+                for e in events
+                if start <= e["time"] <= time
+                and "bolted" not in e
+                and not e["text"].startswith(("Robot", "First"))
+            ]
+            doing = crane[-1].removeprefix("Crane ") if crane and not final else ""
+            note = f"Crane: {doing[0].lower()}{doing[1:]}" if doing else ""
+            rows.append((time, job["text"], note, rate, camera))
+    return rows
+
+
+def film(events, end):
+    if any(e["text"].startswith("Robot") for e in events):
+        return robot_timeline(events, end)
+    return timeline(events, end)
 
 
 def shots(events, end):
@@ -64,11 +128,12 @@ def shots(events, end):
     return out
 
 
-def timeline(events, end):
-    """One entry per video frame: simulated time, caption, rate, camera."""
+def timeline(events, end, hurry=1.0):
+    """One entry per video frame: simulated time, caption, note, rate, camera."""
     rows = []
     camera = None
     for start, stop, text, view, rate in shots(events, end):
+        rate *= hurry
         n = max(1, round((stop - start) / rate * FPS))
         target = np.array([*VIEWS[view][0], *VIEWS[view][1:]])
         begin = target if camera is None else camera
@@ -79,7 +144,7 @@ def timeline(events, end):
             shown = camera.copy()
             if view == "hero":
                 shown[4] += 40 * (0.5 - 0.5 * math.cos(math.pi * k / n)) * s
-            rows.append((start + k / n * (stop - start), text, rate, shown))
+            rows.append((start + k / n * (stop - start), text, "", rate, shown))
         camera = shown
     return rows
 
@@ -104,8 +169,11 @@ def _font(size, bold=False):
 def render_chunk(recording, first, last, path, size, step):
     data = np.load(recording, allow_pickle=False)
     frames, events = data["frames"], json.loads(str(data["events"]))
-    rows = timeline(events, float(frames[-1, 0]))[first:last:step]
-    model = mujoco.MjModel.from_xml_string(build_erection()[0])
+    rows = film(events, float(frames[-1, 0]))[first:last:step]
+    if any(e["text"].startswith("Robot") for e in events):
+        model = compile_first_bay()
+    else:
+        model = mujoco.MjModel.from_xml_string(build_erection()[0])
     state = mujoco.MjData(model)
     width, height = size
     bolts = {}
@@ -115,7 +183,7 @@ def render_chunk(recording, first, last, path, size, step):
             bolts.setdefault(name[5:].rsplit("_", 1)[0], []).append(i)
             model.geom_group[i] = 4
     done = [(e["time"], e["bolted"]) for e in events if "bolted" in e]
-    renderer = mujoco.Renderer(model, height, width, max_geom=4000)
+    renderer = mujoco.Renderer(model, height, width, max_geom=8000)
     camera = mujoco.MjvCamera()
     big, small = _font(round(height * 0.036), True), _font(round(height * 0.024))
     writer = subprocess.Popen(
@@ -127,8 +195,8 @@ def render_chunk(recording, first, last, path, size, step):
         ],
         stdin=subprocess.PIPE,
     )  # fmt: skip
-    feet, heads = model.site("ram_foot").id, model.site("ram_head").id
-    for time, text, rate, view in rows:
+    feet, heads = model.site("crane_ram_foot").id, model.site("crane_ram_head").id
+    for time, text, extra, rate, view in rows:
         index = min(np.searchsorted(frames[:, 0], time), len(frames) - 1)
         state.qpos[:] = frames[index, 1:]
         mujoco.mj_kinematics(model, state)
@@ -152,6 +220,7 @@ def render_chunk(recording, first, last, path, size, step):
         x, y = round(width * 0.025), height - band
         draw.text((x, y + band * 0.13), text, font=big, fill=(255, 255, 255))
         note = f"{len(fitted)} of {JOINTS} joints bolted   |   shown at {rate:g}x speed"
+        note += f"   |   {extra}" if extra else ""
         draw.text((x, y + band * 0.58), note, font=small, fill=(205, 212, 222))
         writer.stdin.write(np.asarray(image).tobytes())
     writer.stdin.close()
@@ -170,7 +239,7 @@ def main():
     parser.add_argument("--stills", type=int, help="save this many sample PNGs instead")
     args = parser.parse_args()
     data = np.load(args.recording, allow_pickle=False)
-    total = len(timeline(json.loads(str(data["events"])), float(data["frames"][-1, 0])))
+    total = len(film(json.loads(str(data["events"])), float(data["frames"][-1, 0])))
     print(f"{total} frames, {total / FPS:.0f} s")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as folder:

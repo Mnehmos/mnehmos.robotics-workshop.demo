@@ -81,6 +81,25 @@ seed, versions, and failure reason. Viewer results go to `artifacts/viewer-lates
 headless results use `artifacts/run-SEED.json`. Earlier reports are preserved in `artifacts/history/`.
 `--report PATH` chooses a destination. Reset is the only live-world pose initialization boundary.
 
+### Dual-body tool-belt robot
+
+![Two armored torsos on a reach forklift setting a roof beam](docs/dual-body.png)
+
+One robot: two torsos on the forks of an extended-reach forklift. Each torso wears a tool belt and has two arms, and
+each wrist is an attachment point that locks onto whatever it takes from the belt.
+
+```powershell
+uv run python scripts/run_dual_body.py                       # watch it
+uv run python scripts/run_dual_body.py --headless --seeds 0 1 2
+uv run python scripts/run_dual_body.py --roof 3              # set a roof beam by the ridge
+uv run --extra video python scripts/run_dual_body.py --record artifacts/dual-body.mp4
+```
+
+It drives up, takes four beam clamps from its belts, lifts and carries a 224 kg W12x26 I-beam,
+sets it down, then swaps to a driver and a hook and puts everything back. With
+`--roof` it raises a roof beam on its boom, drives in between two frames, and sets it up to 5.83 m
+high. Contact alone holds a tool to a wrist. Design, dimensions, and limits: [ADR 008](docs/decisions/008-dual-body-tool-belt.md).
+
 ### Metal building: first bay
 
 ![Two portal frames joined by roof beams, with the crane alongside](docs/first-bay.png)
@@ -92,6 +111,15 @@ columns, two rafters joined on the ground and lifted at 1.3 t, and eight roof be
 uv run python scripts/erect_bay.py --report artifacts/erection.json
 uv run python scripts/erect_bay.py --record artifacts/erection.npz
 uv run --extra video python scripts/render_erection.py artifacts/erection.npz artifacts/first-bay.mp4
+```
+
+With `--robot`, the dual-body robot sets the left half of the roof from its forklift while the
+crane feeds it beams and sets the right half:
+
+![The robot on its forklift setting a roof beam between the frames](docs/first-bay-robot.png)
+
+```powershell
+uv run python scripts/erect_bay.py --robot --record artifacts/first-bay-robot.npz
 ```
 
 Clamps hold the steel by contact, column feet drop over real anchor bolts, and a joint is

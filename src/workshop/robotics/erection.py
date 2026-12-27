@@ -26,7 +26,7 @@ PITCH = math.atan(SLOPE)
 # Crane layout.
 PEDESTAL = np.array([0.0, 10.5])
 PIVOT_Z = 2.8
-BOOM_MIN, SECTION_STROKE = 5.4, 3.4
+BOOM_MIN, SECTION_STROKE = 5.4, 4.2
 MAST = 1.8
 BAR_DROP, HEAD = 0.45, 0.50
 JAW_OPEN_DROP = 0.060
@@ -410,7 +410,7 @@ ACTUATORS = {
     "luff": (3e8, 2.2e7, 6e5),
     "extend1": (6e6, 3e5, 1.5e5),
     "extend2": (6e6, 3e5, 1.5e5),
-    "level": (1.6e7, 8e5, 1.2e5),
+    "tip_level": (1.6e7, 8e5, 1.2e5),
     "yaw": (2e7, 1.2e6, 1.2e5),
     "tilt": (2e7, 1.0e6, 1.2e5),
     "roll": (2e7, 1.0e6, 1.2e5),
@@ -468,12 +468,12 @@ def build_erection():
       {_box((-1.15, 0, 0.42), (0.38, 0.75, 0.42), DARK)}
       {_box((0, 0.36, 0.72), (0.32, 0.06, 0.34), YELLOW)}
       {_box((0, -0.36, 0.72), (0.32, 0.06, 0.34), YELLOW)}
-      <site name="ram_foot" pos="0.62 0 0.30"/>
-      <body name="boom" pos="0 0 {PIVOT_Z - 1.96}">
+      <site name="crane_ram_foot" pos="0.62 0 0.30"/>
+      <body name="crane_boom" pos="0 0 {PIVOT_Z - 1.96}">
         <joint name="luff" type="hinge" axis="0 -1 0" range="-0.3 1.35" armature="2000"/>
         {_box((2.45, 0, 0), (2.75, 0.21, 0.27), YELLOW, extra='density="420"')}
         {_box((5.12, 0, 0), (0.09, 0.235, 0.295), DARK, "look")}
-        <site name="ram_head" pos="2.5 0 -0.28"/>
+        <site name="crane_ram_head" pos="2.5 0 -0.28"/>
         <body name="boom2">
           <joint name="extend1" type="slide" axis="1 0 0" range="0 {SECTION_STROKE}" armature="200"/>
           {_box((2.75, 0, 0), (2.52, 0.165, 0.215), "0.90 0.60 0.06 1", extra='density="480"')}
@@ -482,7 +482,7 @@ def build_erection():
             <joint name="extend2" type="slide" axis="1 0 0" range="0 {SECTION_STROKE}" armature="200"/>
             {_box((2.85, 0, 0), (2.55, 0.125, 0.165), "0.98 0.72 0.15 1", extra='density="560"')}
             <body name="mast" pos="{BOOM_MIN} 0 0">
-              <joint name="level" type="hinge" axis="0 -1 0" armature="200"/>
+              <joint name="tip_level" type="hinge" axis="0 -1 0" armature="200"/>
               <geom class="crane" type="cylinder" fromto="0 -0.2 0 0 0.2 0" size="0.19" rgba="{DARK}" density="1500"/>
               <body name="wrist">
                 <joint name="yaw" type="hinge" axis="0 0 1" armature="200"/>
@@ -524,7 +524,7 @@ def build_erection():
   </visual>
   <statistic center="0 6 2" extent="12"/>
   <asset>
-    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.80 0.87 0.94" rgb2="0.30 0.48 0.70" width="512" height="512"/>
+    <texture name="site_sky" type="skybox" builtin="gradient" rgb1="0.80 0.87 0.94" rgb2="0.30 0.48 0.70" width="512" height="512"/>
     <texture name="soil" type="2d" builtin="flat" rgb1="0.47 0.42 0.35" width="512" height="512"/>
     <texture name="slab" type="2d" builtin="checker" rgb1="0.66 0.66 0.64" rgb2="0.63 0.63 0.61" mark="edge" markrgb="0.52 0.52 0.5" width="512" height="512"/>
     <material name="soil" texture="soil" texrepeat="1 1" texuniform="true" specular="0" shininess="0"/>
@@ -556,7 +556,7 @@ def build_erection():
     {motors}
   </actuator>
 </mujoco>"""
-    for body in ("turret", "boom", "boom2", "boom3", "mast", "wrist", "spreader"):
+    for body in ("turret", "crane_boom", "boom2", "boom3", "mast", "wrist", "spreader"):
         xml = xml.replace(f'<body name="{body}"', f'<body name="{body}" gravcomp="1"')
     for t in ("i", "o"):
         for body in (

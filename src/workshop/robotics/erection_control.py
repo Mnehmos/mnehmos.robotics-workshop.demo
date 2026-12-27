@@ -46,11 +46,14 @@ def rot(yaw, tilt):
 
 
 class Erector:
-    def __init__(self, seed=0, record_hz=30):
+    def __init__(self, seed=0, record_hz=30, scene=None):
+        """`scene` is (model, data) when the site is shared with another machine."""
         self.xml, self.parts, joints = build_erection()
         self.joints = {j.name: j for j in joints}
-        self.model = mujoco.MjModel.from_xml_string(self.xml)
-        self.data = mujoco.MjData(self.model)
+        if scene is None:
+            model = mujoco.MjModel.from_xml_string(self.xml)
+            scene = model, mujoco.MjData(model)
+        self.model, self.data = scene
         self.seed = seed
         m, d = self.model, self.data
         self.qadr = {j: m.joint(j).qposadr[0] for j in ACTUATORS}
@@ -61,8 +64,11 @@ class Erector:
             i: m.body(m.geom_bodyid[i]).name if m.geom_bodyid[i] else "site" for i in range(m.ngeom)
         }
         self.pads = {i for i in range(m.ngeom) if m.geom(i).name.startswith(("pad_", "guide_"))}
-        self.crane = {i for i in range(m.ngeom) if m.geom_contype[i] == 2}
-        self.crane_bodies = [i for i in range(1, m.nbody) if m.body(i).name not in self.parts]
+        self.crane = {
+            i for i in range(m.ngeom) if m.geom_contype[i] & 2 and not m.geom_conaffinity[i]
+        }
+        turret = m.body("turret").id
+        self.crane_bodies = [i for i in range(1, m.nbody) if m.body_rootid[i] == turret]
         self.eq = {
             j.name: [m.equality(f"{j.name}_{k}").id for k in range(len(j.points))] for j in joints
         }
@@ -122,7 +128,7 @@ class Erector:
             "luff": luff,
             "extend1": extend,
             "extend2": extend,
-            "level": -luff,
+            "tip_level": -luff,
             "yaw": yaw - (slew - math.pi / 2),
             "tilt": tilt,
             "roll": roll,
@@ -169,7 +175,7 @@ class Erector:
     def step(self, state):
         q, _ = self._ik(state)
         self._set(q)
-        mujoco.mj_step(self.model, self.data)
+        self._advance()
         self.state = np.array(state, float)
         self.steps += 1
         if self.steps % 5 == 0:
@@ -178,6 +184,10 @@ class Erector:
             self._stability()
         if self.record_every and self.steps % self.record_every == 0:
             self.frames.append(np.r_[self.data.time, self.data.qpos].astype(np.float32))
+
+    def _advance(self):
+        """One physics step; a scene shared with another machine overrides this."""
+        mujoco.mj_step(self.model, self.data)
 
     def hold(self, seconds):
         for _ in range(round(seconds / self.model.opt.timestep)):
